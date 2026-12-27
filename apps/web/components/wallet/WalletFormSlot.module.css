@@ -1,0 +1,33 @@
+.form {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  animation: slide-in 0.45s var(--ease-out);
+}
+.form[hidden] {
+  display: none;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+/** The close button lies over the right end of the form's strip. */
+.form :global(.card-strip) {
+  padding-right: 52px;
+}
+.close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+}
+@media (max-width: 1023px) {
+  .close {
+    top: 4px;
+  }
+}
+/** A form that has shrunk behind its list of coins takes its strip with it, and the list has its own way to close. */
+.form:has([data-open="true"]) > .close {
+  visibility: hidden;
+}

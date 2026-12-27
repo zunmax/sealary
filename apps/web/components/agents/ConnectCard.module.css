@@ -1,0 +1,106 @@
+/** As tall as the steps, so the card keeps its size when an agent is connected or turned off. */
+.well {
+  min-height: 344px;
+}
+.off {
+  flex: 1;
+}
+
+.steps {
+  counter-reset: step;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 24px;
+  padding-left: 36px;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+.steps p {
+  padding-top: 1px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.well code {
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.note {
+  margin-top: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+/** The status line is as wide as its sentence, and the two buttons end on the card's right edge line, all equally tall. */
+.top {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.top > :global(.btn) {
+  flex: none;
+  height: auto;
+  min-height: 40px;
+}
+.status {
+  min-width: 0;
+  min-height: 40px;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px 8px 14px;
+  border-radius: 20px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition:
+    background-color 0.3s var(--ease-ios),
+    color 0.3s var(--ease-ios);
+}
+.status[data-tone="good"] {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.status[data-tone="bad"] {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.status > svg {
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .status {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,274 @@
+/** The form is the tallest state; the others keep most of its height, so the card does not jump when a budget is set. */
+.well {
+  min-height: 344px;
+}
+.reading {
+  flex: 1;
+}
+.form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lead {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.fields > :last-child {
+  grid-column: 1 / -1;
+}
+
+.pickerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.pickerHead > span > span {
+  margin-left: 4px;
+  color: var(--muted);
+}
+.people li {
+  border-top: 1px solid var(--line);
+}
+.people li:first-child {
+  border-top: 0;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 52px;
+  cursor: pointer;
+}
+.person[data-off] {
+  cursor: not-allowed;
+}
+.person[data-off] b {
+  color: var(--muted);
+}
+.person input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: inherit;
+}
+.person > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+.person b {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.person > span > span {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.newKey {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.newKey > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.newKey b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+}
+.foot > .small {
+  flex: 1;
+  min-width: 0;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.left p {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.left b {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.6s var(--ease-ios);
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  min-height: 48px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.facts dt {
+  flex: none;
+  color: var(--muted);
+}
+.facts dd {
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.facts .fees {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/** The list holds the columns and each payment is a subgrid of it, so every payment's cells line up. */
+.list {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1.2fr) minmax(110px, auto);
+  column-gap: 16px;
+  align-content: start;
+}
+.list li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.date,
+.reference {
+  color: var(--muted);
+}
+.name,
+.reference {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.name {
+  font-weight: 600;
+}
+.amount {
+  font-weight: 700;
+  text-align: right;
+}
+
+/** Narrow, a payment is two lines: who and what for, over the date, with the amount beside them. */
+.payments {
+  container-type: inline-size;
+}
+@container (max-width: 560px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+  .list li {
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    padding: 8px 0;
+    line-height: 1.4;
+  }
+  .name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .reference {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 13px;
+  }
+  .date {
+    grid-column: 1;
+    grid-row: 3;
+    font-size: 13px;
+  }
+  .amount {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+  .list > li[data-head] {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foot {
+    flex-wrap: wrap;
+  }
+  .foot > .small {
+    flex: 1 0 100%;
+  }
+  .foot > :global(.btn) {
+    flex: 1;
+  }
+}

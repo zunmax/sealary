@@ -1,0 +1,41 @@
+/** Its own width, not the window's, decides whether the ways stand side by side, because the sidebar takes a part. */
+.card {
+  container-type: inline-size;
+}
+.ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.way {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.way + .way {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.way h3 {
+  font-size: 16px;
+}
+.way p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+/** The buttons of both ways stand on one line. */
+.way > :global(.btn) {
+  margin-top: auto;
+}
+@container (min-width: 760px) {
+  .ways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .way + .way {
+    padding: 0 0 0 24px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}

@@ -1,0 +1,9 @@
+[package]
+name = "claim"
+type = "bin"
+authors = ["Sealary"]
+compiler_version = "=1.0.0"
+
+# The tag is the commit of v0.8.0, because the name of a tag can be moved to other code.
+[dependencies]
+stellar_confidential_lib = { git = "https://github.com/OpenZeppelin/stellar-contracts", tag = "ddc327eb92d63709436da3a8455f641c2d5476c5", directory = "packages/confidential/circuits/lib" }

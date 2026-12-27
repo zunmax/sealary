@@ -1,0 +1,92 @@
+/** Sits in the roster card above the list: the fields in two columns while the roster is wide, stacked when narrow. */
+.editor {
+  padding: 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--accent-line);
+  background: color-mix(in oklab, var(--accent-soft) 55%, var(--surface));
+  animation: var(--keyframes-rise) 0.4s var(--ease-out) both;
+}
+.fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.title {
+  margin-bottom: 14px;
+  font-size: 16px;
+}
+.fields > [role="alert"] {
+  margin-bottom: 14px;
+}
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 24px;
+}
+.account {
+  grid-column: 1 / -1;
+}
+.editor [aria-invalid="true"],
+.unit:has([aria-invalid="true"]) {
+  border-color: var(--bad);
+}
+
+/** The box draws the field, so the number and its unit sit in one input. */
+.unit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+}
+.unit:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.unit input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.unit > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.fixed {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  word-break: break-all;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/** The roster is the size container (see Roster.module.css). */
+@container (max-width: 560px) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foot :global(.btn) {
+    flex: 1;
+  }
+}

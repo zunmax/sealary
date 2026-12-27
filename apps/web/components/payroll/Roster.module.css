@@ -1,0 +1,224 @@
+/** The gap and the right edge of each row's buttons, so the icons above the list stand over those in it. */
+.actions,
+.rowActions {
+  display: flex;
+  gap: 6px;
+}
+.actions {
+  text-transform: none;
+  letter-spacing: 0;
+}
+/** On a phone the icon alone stands for showing salaries, so the buttons stay on one line with the count. */
+@media (max-width: 640px) {
+  .actionText {
+    display: none;
+  }
+}
+/** The list holds the columns and each person is a subgrid of it, so every row's cells line up. The first column is
+the 40px avatar plus the row's 8px left padding, which a subgrid takes out of its outer columns. */
+.people {
+  --row-pad: 8px;
+  display: grid;
+  grid-template-columns:
+    48px minmax(160px, 1.4fr) minmax(150px, 1fr) minmax(130px, auto) minmax(100px, auto)
+    auto;
+  column-gap: 16px;
+  align-content: start;
+}
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: var(--row);
+  padding-left: var(--row-pad);
+  border-top: 1px solid var(--line);
+}
+/** As wide as two icon buttons and their gap, so asking to confirm a removal moves nothing. */
+.rowActions {
+  width: 70px;
+}
+@media (max-width: 1023px) {
+  .rowActions {
+    width: 78px;
+  }
+}
+/** The row fades while the person is being removed. */
+.row > * {
+  transition: opacity 0.3s var(--ease-ios);
+}
+.row[data-removing] > :not(.rowActions) {
+  opacity: 0.4;
+}
+.rowActions .confirm {
+  width: 100%;
+  padding: 0;
+  color: var(--bad);
+  border-color: var(--bad);
+}
+/** The person whose details are open in the form above the list. */
+.row[data-editing] {
+  background: var(--accent-soft);
+  border-radius: var(--r-md);
+  border-top-color: transparent;
+}
+.row[data-editing] + .row {
+  border-top-color: transparent;
+}
+.row[data-editing] .avatar {
+  background: var(--surface);
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+.who b {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.who span {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.address {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.salary {
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  animation: var(--keyframes-rise) 0.3s var(--ease);
+}
+
+/** The import dialog lies over the dimmed list in the same grid cell, so the card grows to whichever of them is taller. */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stack:empty {
+  display: none;
+}
+.stack > * {
+  grid-area: 1 / 1;
+}
+.stack > section {
+  z-index: 1;
+  justify-self: center;
+  align-self: start;
+  margin-top: 20px;
+}
+.under {
+  min-width: 0;
+  transition: opacity 0.3s var(--ease-ios);
+}
+.stack[data-importing] > .under {
+  opacity: 0.28;
+}
+
+/** The full row needs about 730px; the roster switches by its own width, since the sidebar takes part of the window. */
+.roster {
+  container-type: inline-size;
+}
+/** Narrow, the address goes and the status takes the place of the role under the name; the salary and the buttons stay
+level with each other, in the middle of the row. */
+@container (max-width: 760px) {
+  .people {
+    --head-h: 0px;
+    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    column-gap: 12px;
+  }
+  .row {
+    grid-template-rows: auto auto;
+    row-gap: 2px;
+    align-content: center;
+  }
+  .people > li[data-head],
+  .address,
+  .who span {
+    display: none;
+  }
+  .avatar {
+    grid-row: 1 / 3;
+  }
+  .who {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .who b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .row {
+    padding-block: 8px;
+  }
+  .row > :global(.chip) {
+    grid-column: 2;
+    grid-row: 2;
+    display: block;
+    max-width: 100%;
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+    line-height: 20px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .salary {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .rowActions {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+}
+/** On phones the initials give their place to the name and the status; what is left of their column is the row's padding. */
+@container (max-width: 420px) {
+  .people {
+    grid-template-columns: var(--row-pad) minmax(0, 1fr) auto auto;
+    column-gap: 8px;
+  }
+  .avatar {
+    display: none;
+  }
+  .who,
+  .row > :global(.chip) {
+    grid-column: 1 / 3;
+  }
+}
+/** Too narrow to show the list beside the dialog's edges, so the dialog takes the width and the list is hidden behind it. */
+@container (max-width: 560px) {
+  .stack > section {
+    margin-top: 0;
+  }
+  .stack[data-importing] > .under {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.wasm binary
+*.bin binary
+
+# Written by tools. GitHub folds them in a comparison and leaves them out of the language statistics.
+contracts/**/test_snapshots/** linguist-generated
+packages/sdk/src/compiled/** linguist-generated

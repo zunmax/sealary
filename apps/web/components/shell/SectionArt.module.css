@@ -1,0 +1,44 @@
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/** The stroke matches the fill so neighbouring triangles leave no hairline seams. */
+.art polygon {
+  fill: var(--shade);
+  stroke: var(--shade);
+  stroke-width: 0.6;
+}
+.column {
+  animation: art-in 0.8s var(--ease-out) both;
+  animation-delay: calc(var(--column) * 28ms);
+}
+@keyframes art-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/** Dark to light violet; the banner behind is dark in both themes, so the shades are the same in both. */
+.shade0 {
+  --shade: #1f1d27;
+}
+.shade1 {
+  --shade: #2a2638;
+}
+.shade2 {
+  --shade: #3b3160;
+}
+.shade3 {
+  --shade: #56439a;
+}
+.shade4 {
+  --shade: #7654c9;
+}
+.shade5 {
+  --shade: #a48bf6;
+}
+.shade6 {
+  --shade: #d3c7ff;
+}

@@ -1,0 +1,171 @@
+.matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--shine-top) inset;
+}
+.table th,
+.table td {
+  padding: 16px 18px;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  transition: background-color 0.35s var(--ease-ios);
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.table th:first-child {
+  width: 34%;
+  text-align: left;
+  font-weight: 500;
+}
+.table thead th {
+  padding: 20px 18px;
+  background: var(--surface-2);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.table thead th:first-child {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+/** Role headings start on one line even when a subtitle wraps onto two. */
+.table thead th[data-col] {
+  vertical-align: top;
+}
+.table thead small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.roleIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 8px;
+  border-radius: var(--r-md);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/** A tick on a soft green disc, or a muted cross on a grey one. */
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+.mark[data-yes] {
+  color: var(--good);
+  background: var(--good-soft);
+}
+/** Before the table scrolls in the marks are hidden; then they pop in one after another, row by row. */
+.matrix[data-shown="no"] .mark {
+  opacity: 0;
+  scale: 0;
+}
+.matrix[data-shown="yes"] .mark {
+  animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  animation-delay: calc(var(--d) * 40ms);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+/** Hovering any cell of a role's column tints the whole column. */
+.table:has([data-col="1"]:hover) [data-col="1"],
+.table:has([data-col="2"]:hover) [data-col="2"],
+.table:has([data-col="3"]:hover) [data-col="3"],
+.table:has([data-col="4"]:hover) [data-col="4"] {
+  background: var(--accent-soft);
+}
+
+.switch {
+  display: none;
+}
+
+/** Phones: a switch picks one role, and the table shows only that role's column beside the actions. */
+@media (max-width: 640px) {
+  .switch {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .switch button {
+    height: 36px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    transition:
+      background-color 0.3s var(--ease-ios),
+      color 0.3s var(--ease-ios),
+      box-shadow 0.3s var(--ease-ios);
+  }
+  .switch button[aria-pressed="true"] {
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 1px 0 var(--shine-top) inset;
+  }
+  .table [data-col]:not([data-picked]) {
+    display: none;
+  }
+  .table th:first-child {
+    width: auto;
+  }
+  .table th,
+  .table td {
+    padding: 14px;
+  }
+  .table thead th {
+    padding: 20px 14px;
+  }
+  .table [data-col] {
+    width: 42%;
+  }
+  .table:has([data-col]:hover) [data-col] {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matrix[data-shown] .mark {
+    opacity: 1;
+    scale: 1;
+    animation: none;
+  }
+}

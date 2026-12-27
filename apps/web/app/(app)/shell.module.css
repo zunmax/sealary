@@ -1,0 +1,58 @@
+/** A full-height sidebar on the page colour beside the work area on the surface colour, which has the top bar. --pad, the
+work area's side padding, grows on wide windows so the content stops at 1280px; the top bar uses it too, so both keep
+the same left and right edges. */
+.shell {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--bg);
+}
+.side {
+  border-right: 1px solid var(--line);
+}
+.main {
+  --pad: max(28px, calc((100% - 1280px) / 2));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+}
+/** A column, so a page can stretch to the bottom of the window when its content is short. */
+.sheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px var(--pad) 48px;
+}
+.mobileTabs {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  /** The work area takes all spare height; the tab bar's own row is empty, since the bar is fixed to the window. */
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .side {
+    display: none;
+  }
+  .main {
+    --pad: 20px;
+  }
+  .sheet {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .mobileTabs {
+    display: block;
+  }
+}
+@media (max-width: 640px) {
+  .main {
+    --pad: 16px;
+  }
+  .sheet {
+    padding-top: 20px;
+  }
+}

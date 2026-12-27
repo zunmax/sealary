@@ -1,0 +1,252 @@
+.form {
+  gap: 12px;
+}
+
+/** Two boxes of one height with a round arrow over the seam between them, as in a swap. */
+.legs {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.leg {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+.leg:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.legHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.legBody {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+}
+.amount {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  outline: none;
+  font-family: var(--font-display);
+  font-size: 30px;
+  letter-spacing: -0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/** A longer amount is smaller here, so that it fits beside the coin. A digit is a little over half as wide as it is tall. */
+@media (max-width: 420px) {
+  .amount {
+    font-size: clamp(16px, calc(126px / var(--length)), 28px);
+  }
+}
+.amount::placeholder {
+  color: var(--muted);
+}
+output.amount {
+  color: var(--muted);
+}
+.recipient {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  outline: none;
+  font-size: var(--field-text);
+}
+.recipient::placeholder {
+  color: var(--muted);
+}
+.token {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.token:has(.coin) {
+  height: 44px;
+  gap: 10px;
+  padding: 0 14px 0 7px;
+}
+.coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  line-height: 1.25;
+}
+.coin b {
+  display: block;
+  font-weight: 600;
+}
+.place {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.token {
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+button.token:hover:not(:disabled) {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+button.token:focus-visible {
+  border-radius: 999px;
+}
+button.token:disabled {
+  cursor: not-allowed;
+}
+button.token > svg {
+  flex: none;
+  transition: rotate 0.3s var(--ease-ios);
+}
+button.token[aria-expanded="true"] > svg {
+  rotate: 180deg;
+}
+@media (max-width: 420px) {
+  .legBody {
+    gap: 8px;
+  }
+  .token:has(.coin) {
+    padding: 0 10px 0 6px;
+  }
+  .coin,
+  .token:has(.coin) {
+    gap: 7px;
+  }
+}
+@media (max-width: 360px) {
+  .legHead {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .place {
+    max-width: 58px;
+  }
+}
+.max {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: right;
+}
+/** A text button in a leg's head; the overlay makes it easy to tap without making the leg taller. */
+.link {
+  position: relative;
+  flex: none;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+.link::after {
+  content: "";
+  position: absolute;
+  inset: -10px -8px;
+}
+.link:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.arrow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.fee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  font-size: 13px;
+  color: var(--muted);
+}
+.fee b {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fee > div {
+  flex: none;
+}
+/** Buttons that fill in an amount. */
+.amounts {
+  display: flex;
+  gap: 8px;
+}
+.amounts button {
+  flex: 1;
+}
+
+/** Three lines for every form, the longest text in this narrow card, so changing the form does not move the button. */
+.help {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  min-height: 59px;
+}
+/** At the card's foot, level with the foot of the card beside it. */
+.buttons {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+}
+.buttons button {
+  flex: 1;
+  height: 44px;
+  padding: 0 12px;
+}

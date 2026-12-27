@@ -1,0 +1,74 @@
+.calendar {
+  --day: 38px;
+  min-width: min(300px, calc(100vw - 16px));
+  padding: 12px;
+  font-weight: 400;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.turn[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.days {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.days th {
+  height: 28px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.days button {
+  display: block;
+  width: 100%;
+  height: var(--day);
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s var(--ease);
+}
+.days button:hover {
+  background: var(--accent-soft);
+}
+.days button:focus-visible {
+  outline-offset: -2px;
+}
+.days button[data-outside] {
+  color: var(--muted);
+  font-weight: 400;
+}
+.days button[aria-current="date"] {
+  color: var(--accent-strong);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.days td[aria-selected="true"] button {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.days td[aria-selected="true"] button:focus-visible {
+  outline-color: var(--on-accent);
+  outline-offset: -4px;
+}
+.days button:disabled {
+  background: none;
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+@media (max-width: 1023px) {
+  .calendar {
+    --day: 44px;
+  }
+}

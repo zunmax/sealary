@@ -1,0 +1,55 @@
+.actions {
+  display: flex;
+  gap: 6px;
+}
+:is(.actions, .end) [aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+.row {
+  display: grid;
+  /** Beside a button that names its step, the amount goes above it instead of taking the room of the name. */
+  grid-template-columns: 36px minmax(0, 1fr) fit-content(56%);
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.row:first-child {
+  border-top: 0;
+}
+.name {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+.name b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.name span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+}
+.end > b {
+  font-size: 14px;
+  font-weight: 700;
+}
+/** At the card's foot, level with the button of the form beside it. */
+.foot {
+  container-type: inline-size;
+  margin-top: auto;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

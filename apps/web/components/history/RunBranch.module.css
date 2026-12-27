@@ -1,0 +1,160 @@
+/** --rail, the middle of the rail, comes from the list. The branch runs --bend to the right of it, and each end is a curve
+of --curve. The box is wider than the list by the space beside the arrow of an explorer link, which it would cut off. */
+.branch {
+  --bend: 24px;
+  --curve: 36px;
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  grid-template-columns: subgrid;
+  min-height: 0;
+  overflow: hidden;
+  margin-right: -8px;
+  padding-right: 8px;
+}
+.branch::before,
+.branch::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+}
+.branch::before {
+  inset: 0 auto 0 calc(var(--rail) - 1px);
+  background: var(--line-strong);
+}
+.branch::after {
+  inset: var(--curve) auto var(--curve) calc(var(--rail) + var(--bend) - 1px);
+  background: var(--accent);
+  transform-origin: top;
+}
+.out,
+.back {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--rail) - 1px);
+  width: calc(var(--bend) + 2px);
+  height: var(--curve);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+}
+.out {
+  top: 0;
+}
+.back {
+  bottom: 0;
+}
+
+.parts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  padding: 24px 0;
+  list-style: none;
+}
+.part {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 38px;
+  font-size: 14px;
+}
+.part::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--rail) + var(--bend) - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+}
+.part[data-extra]::before {
+  background: var(--accent);
+}
+.name,
+.more {
+  grid-column: text;
+  margin-left: calc(var(--bend) - 2px);
+  padding-right: 12px;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.name > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.more {
+  justify-self: start;
+  align-self: stretch;
+  text-align: left;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+.more:hover {
+  text-decoration: underline;
+}
+
+/** The line grows out of the rail, each part appears as it passes, and it comes back to the rail last. */
+[data-open] .out path {
+  animation: draw 0.35s linear backwards;
+}
+[data-open] .branch::after {
+  animation: grow 0.6s 0.25s var(--ease-out) backwards;
+}
+[data-open] .back path {
+  animation: draw 0.35s 0.75s linear backwards;
+}
+[data-open] .part {
+  animation: appear 0.35s 0.6s backwards;
+}
+[data-open] .part:nth-child(1) {
+  animation-delay: 0.3s;
+}
+[data-open] .part:nth-child(2) {
+  animation-delay: 0.36s;
+}
+[data-open] .part:nth-child(3) {
+  animation-delay: 0.42s;
+}
+[data-open] .part:nth-child(4) {
+  animation-delay: 0.48s;
+}
+[data-open] .part:nth-child(5) {
+  animation-delay: 0.54s;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@container (max-width: 640px) {
+  .name > span:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .part {
+    min-height: 46px;
+  }
+}

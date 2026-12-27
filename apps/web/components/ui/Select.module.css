@@ -1,0 +1,69 @@
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+.field > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.field svg {
+  flex: none;
+  color: var(--muted);
+  transition: rotate 0.2s var(--ease);
+}
+.field[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field[role="combobox"][aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+.field:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/** Seven rows and half of the next, which shows that the list scrolls. */
+.list {
+  --option: 38px;
+  max-height: min(calc(var(--option) * 7.5 + 12px), calc(100dvh - 16px));
+}
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: var(--option);
+  /** With the menu's own padding, the names start where the text of the field does. */
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  font-size: var(--field-text);
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.list li > svg {
+  flex: none;
+}
+.list li[data-active="true"] {
+  background: var(--accent-soft);
+}
+.list li[aria-selected="true"] {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+@media (max-width: 1023px) {
+  .list {
+    --option: 44px;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "service-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc"
+  },
+  "dependencies": {
+    "@sealary/sdk": "workspace:*",
+    "@stellar/stellar-sdk": "catalog:",
+    "stellar-confidential-token-sdk": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

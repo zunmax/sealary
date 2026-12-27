@@ -1,0 +1,22 @@
+/** Small enough to keep a card's strip one line tall. */
+.account {
+  gap: 5px;
+  margin: -2px 0;
+  padding: 0 8px 0 6px;
+  font-size: 12px;
+}
+.account img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+@media (max-width: 360px) {
+  .account {
+    padding: 0 8px;
+  }
+  .account img {
+    display: none;
+  }
+}

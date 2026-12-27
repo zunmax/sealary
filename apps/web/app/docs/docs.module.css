@@ -1,0 +1,35 @@
+/** --pad lines the header up with the columns below it; --header is the height of the sticky header with its border. */
+.docs {
+  --pad: max(16px, calc((100% - 1360px) / 2));
+  --header: 109px;
+  min-height: 100dvh;
+  background: var(--surface);
+}
+.columns {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 56px;
+  padding: 0 var(--pad);
+}
+.main {
+  min-width: 0;
+}
+/** The tight letters of the display font also shrink its spaces, so short words would run together. */
+.main :is(h1, h2) {
+  word-spacing: 0.1em;
+}
+@media (min-width: 1024px) {
+  .docs {
+    --pad: max(32px, calc((100% - 1360px) / 2));
+  }
+}
+/** One column as wide as the text gets, so the header, the menu and the text share their left and right edges. */
+@media (max-width: 1023px) {
+  .docs {
+    --pad: max(16px, calc((100% - 760px) / 2));
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

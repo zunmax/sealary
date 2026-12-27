@@ -1,0 +1,825 @@
+/** A colour that differs between the themes is a light-dark() pair; data-theme on <html> overrides the OS setting. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f6f4, #161616);
+  --surface: light-dark(#ffffff, #1c1c1c);
+  --surface-2: light-dark(#f0f0ee, #222222);
+  --line: light-dark(#e3e3e0, #2a2a2a);
+  --line-strong: light-dark(#cfcfcb, #3a3a3a);
+  --ink: light-dark(#141414, #f5f5f5);
+  --muted: light-dark(#5c5c58, #a1a1a1);
+  --accent: light-dark(#7654c9, #a48bf6);
+  --accent-strong: light-dark(#5f3fb2, #c2b1ff);
+  --accent-soft: light-dark(#f1ecff, #241f38);
+  --accent-line: light-dark(#c4b8f2, #43396e);
+  --accent-lip: light-dark(#5a3ca8, #7a62c9);
+  --on-accent: light-dark(#ffffff, #120e1f);
+  --good: light-dark(#047857, #3dd6a0);
+  --good-soft: light-dark(#e3f4ee, #13291f);
+  --bad: light-dark(#b91c1c, #f87f7f);
+  --bad-soft: light-dark(#fcebeb, #331c1c);
+
+  /** The silver edge on raised surfaces: a bright stop at the top-left and bottom-right corners fading into the plain
+  line colour, painted on the border box under a solid fill (see .btn-shine and .card). */
+  --shine-hi: light-dark(#b9b9b4, #8c8c8c);
+  --shine-lo: light-dark(#e3e3e0, #2e2e2e);
+  --shine-top: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.08));
+
+  --series-1: light-dark(#7654c9, #a48bf6);
+  --series-2: light-dark(#3e8fd0, #5fa8dd);
+  --series-3: light-dark(#0f8a64, #2fb98c);
+
+  --backdrop: light-dark(rgb(20 20 20 / 0.4), rgb(0 0 0 / 0.6));
+  --shadow-soft:
+    0 1px 0 var(--shine-top) inset, 0 1px 2px light-dark(rgb(20 20 20 / 0.06), rgb(0 0 0 / 0.35));
+  /** Under a bar on the page, a card that flies over it, a dialog, and a panel laid over a card. */
+  --shadow-bar: 0 20px 44px -26px rgb(0 0 0 / 0.45);
+  --shadow-flight: 0 18px 30px -14px rgb(0 0 0 / 0.4);
+  --shadow-dialog: 0 24px 60px -24px rgb(0 0 0 / 0.45);
+  --shadow-panel: 0 24px 60px -20px rgb(0 0 0 / 0.4);
+
+  /** On a solid badge or a solid error, which are light in dark mode. */
+  --on-badge: light-dark(#ffffff, #111111);
+  --on-bad: light-dark(#ffffff, #1a0b0b);
+  /** The recessed tile that holds an animation. */
+  --recess: light-dark(#eeeeea, #111111);
+
+  /** The banner of a page, and the closing panel of the landing page; both are dark in both themes. */
+  --banner: light-dark(#17161c, #1c1b22);
+  --on-banner: #f4f2fa;
+  --on-banner-muted: #b6b2c6;
+  --banner-label: #a99beb;
+  --closing: light-dark(#141414, #242424);
+  --on-closing: #f5f5f5;
+  --violet-on-dark: #a48bf6;
+  /** Shows around a card that has become smaller than its place. */
+  --floor: #0a0a0a;
+
+  --sky: url("/backgrounds/sky-light.webp");
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 28px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /** iOS sheet easing: quick start, long soft settle. */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --row: 56px;
+  --gap: 20px;
+  /** The text in a form field and in the menu that opens from it. */
+  --field-text: 14px;
+}
+@media (max-width: 640px) {
+  :root {
+    --gap: 16px;
+  }
+}
+/** Safari on iOS zooms the page into a focused field whose text is smaller than this. */
+@media (pointer: coarse) {
+  :root {
+    --field-text: 16px;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sky: url("/backgrounds/sky-dark.webp");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: url("/backgrounds/sky-dark.webp");
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+/** The scrollbar's room is kept on short pages too, so centred content does not shift between pages. */
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100dvh;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+svg {
+  display: block;
+}
+::selection {
+  background: var(--accent-line);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+/** A whole address inside text, for someone to compare before paying it: look-alikes can match its first and last characters. */
+.address {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/** Slim scrollbar for the few lists that scroll; scrollbar-width brings Chrome's arrows back, so it is gated. */
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 3px;
+}
+.scroll::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+/* ---------- Page grid: 12 columns with one gap, --gap, in both directions ---------- */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+/** Each span is a column of cards whose last card stretches, so cards side by side share their top and bottom edges.
+A row splits 3/3/3/3, 4/4/4, 6/6 or 8/4, so the column edges of stacked rows fall on the same lines. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: stretch;
+}
+.grid > * {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.grid > * > :last-child {
+  flex: 1;
+}
+.span-3 {
+  grid-column: span 3;
+}
+.span-4 {
+  grid-column: span 4;
+}
+.span-6 {
+  grid-column: span 6;
+}
+.span-8 {
+  grid-column: span 8;
+}
+@media (max-width: 1279px) {
+  .span-3 {
+    grid-column: span 6;
+  }
+  .span-4,
+  .span-6,
+  .span-8 {
+    grid-column: span 12;
+  }
+  /** In a stacked row, the card that holds the next thing to do comes first. */
+  .stacked-first {
+    order: -1;
+  }
+}
+
+/* ---------- Buttons: pills ---------- */
+.btn {
+  position: relative;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 0 var(--shine-top) inset;
+  transition:
+    background-color 0.3s var(--ease-ios),
+    border-color 0.3s var(--ease-ios),
+    box-shadow 0.3s var(--ease-ios),
+    scale 0.3s var(--ease-ios),
+    translate 0.3s var(--ease-ios);
+}
+.btn:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.btn:active {
+  scale: 0.97;
+}
+/** Raised accent button: a darker lip under the face, a light top edge, and a soft accent glow that fades in on hover.
+The lip is a hard shadow, so pressing the button sinks the face onto it. */
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.28) inset,
+    0 3px 0 var(--accent-lip),
+    0 6px 16px -8px var(--accent);
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 0 0 1px var(--accent-line),
+    0 0 22px -4px var(--accent);
+  transition: opacity 0.56s var(--ease-ios);
+}
+.btn-primary:hover {
+  background: var(--accent);
+  border-color: transparent;
+  translate: 0 -1px;
+}
+.btn-primary:hover::after {
+  opacity: 1;
+}
+.btn-primary:active {
+  scale: 1;
+  translate: 0 2px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.28) inset,
+    0 1px 0 var(--accent-lip),
+    0 4px 10px -8px var(--accent);
+}
+/** Dark pill with a silver edge: the fill is painted on the padding box and a 150deg gradient on the border box, so
+the gradient shows only through the transparent 1px border, brightest at two opposite corners. Listed with :hover
+so .btn:hover's background cannot replace the fill and the edge. */
+.btn-shine,
+.btn-shine:hover {
+  --fill: light-dark(#1c1c1c, #232323);
+  color: #f5f5f5;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--fill), var(--fill)) padding-box,
+    linear-gradient(
+        150deg,
+        light-dark(#d6d6d6, #b5b5b5),
+        #5a5a5a 26%,
+        #2e2e2e 50%,
+        #2e2e2e 68%,
+        light-dark(#a8a8a8, #8a8a8a)
+      )
+      border-box;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.1) inset,
+    0 6px 18px -8px rgb(0 0 0 / 0.6);
+  transition:
+    --fill 0.3s var(--ease-ios),
+    scale 0.3s var(--ease-ios);
+}
+.btn-shine:hover {
+  --fill: light-dark(#2a2a2a, #2e2e2e);
+}
+@property --fill {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #232323;
+}
+.btn-quiet {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.btn-quiet:hover {
+  background: var(--surface-2);
+  border-color: transparent;
+}
+.btn-sm {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.btn-icon {
+  width: 40px;
+  padding: 0;
+}
+.btn-sm.btn-icon {
+  width: 32px;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  translate: none;
+  scale: 1;
+}
+/** A button whose action is running keeps its full colour and shows a spinner in place of its icon beside the step it names. */
+.btn[aria-busy="true"] {
+  opacity: 1;
+  cursor: progress;
+}
+.btn[aria-busy="true"] > svg {
+  display: none;
+}
+.btn[aria-busy="true"]::before {
+  content: "";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in oklab, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+/** A label longer than its button ends in an ellipsis, so a step's name never widens the page. */
+.btn {
+  max-width: 100%;
+}
+.btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn .swap {
+  display: inline-block;
+}
+/** The action has just succeeded: full colour again, and the check mark pops in. */
+.btn[data-done] {
+  opacity: 1;
+}
+.btn[data-done] > svg {
+  animation: pop 0.45s var(--ease-out) both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+/* ---------- Cards: a labelled strip over a well, with the silver edge ---------- */
+.card {
+  border: 1px solid transparent;
+  border-radius: var(--r-lg);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(
+        150deg,
+        var(--shine-hi),
+        var(--shine-lo) 26%,
+        var(--shine-lo) 68%,
+        var(--shine-hi)
+      )
+      border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+/** As high as a strip with tabs in it, so the lines under the strips of two cards in a row meet. */
+.card-strip {
+  min-height: 45px;
+  padding: 4px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.card-strip :is(.btn, .chip, .tabs) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.card-strip > span:first-child {
+  white-space: nowrap;
+}
+.card-well {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Chips ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  width: fit-content;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--accent-line);
+}
+.chip-good {
+  background: var(--good-soft);
+  color: var(--good);
+  border-color: transparent;
+}
+.chip-plain {
+  background: var(--surface-2);
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+/* ---------- Warning note ---------- */
+.warn-note {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--accent-line);
+}
+
+/* ---------- Tabs (segmented) ---------- */
+.tabs {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs button {
+  white-space: nowrap;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  transition:
+    background-color 0.3s var(--ease-ios),
+    color 0.3s var(--ease-ios),
+    box-shadow 0.3s var(--ease-ios);
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 0 var(--shine-top) inset,
+    0 2px 6px -3px rgb(0 0 0 / 0.25);
+}
+
+/* ---------- Form fields ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.input {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: var(--field-text);
+  font-weight: 400;
+  min-width: 0;
+  transition:
+    border-color 0.3s var(--ease-ios),
+    box-shadow 0.3s var(--ease-ios);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field-error {
+  color: var(--bad);
+  font-weight: 500;
+  font-size: 12px;
+  min-height: 18px;
+}
+.field-error:not(:empty) {
+  animation: swap 0.3s var(--ease-out) both;
+}
+
+/* ---------- Menus: popovers in the top layer, placed by use-anchored-popover.ts ---------- */
+.menu {
+  inset: auto;
+  margin: 0;
+  max-width: calc(100vw - 16px);
+  list-style: none;
+  padding: 6px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.35);
+}
+.menu:popover-open {
+  animation: menu-in 0.2s var(--ease-out);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -6px;
+  }
+}
+
+/* ---------- Touch sizes, wherever the tab bar replaces the sidebar ---------- */
+@media (max-width: 1023px) {
+  .tabs button,
+  .btn-sm {
+    height: 36px;
+  }
+  .btn-sm.btn-icon {
+    width: 36px;
+  }
+}
+@media (max-width: 400px) {
+  .tabs button {
+    padding: 0 9px;
+  }
+}
+
+/* ---------- Empty state ---------- */
+.empty {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  padding: 24px;
+}
+
+/* ---------- Dialogs: rise in on open, sink out on close ---------- */
+/** display and overlay transition discretely so the dialog stays in the top layer until its exit ends. */
+dialog {
+  opacity: 0;
+  translate: 0 18px;
+  scale: 0.97;
+  transition-property: opacity, translate, scale, display, overlay;
+  transition-duration: 0.32s;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+dialog[open] {
+  opacity: 1;
+  translate: 0;
+  scale: 1;
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.97;
+  }
+}
+dialog::backdrop {
+  background: transparent;
+  backdrop-filter: blur(0);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.32s;
+  transition-behavior: allow-discrete;
+}
+dialog[open]::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(4px);
+}
+@starting-style {
+  dialog[open]::backdrop {
+    background: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+
+/* ---------- Motion ---------- */
+/** The @keyframes of this file for CSS modules, which rename every animation name they contain but not a variable's value. */
+:root {
+  --keyframes-spin: spin;
+  --keyframes-pop: pop;
+  --keyframes-rise: rise;
+  --keyframes-grow-x: grow-x;
+  --keyframes-pulse: pulse;
+  --keyframes-swap: swap;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+/** Text or a figure that has just replaced another one; give it a `key` so it mounts again. */
+.swap {
+  animation: swap 0.3s var(--ease-out) both;
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+/** Children of .stagger rise one after another. */
+.stagger > * {
+  animation: rise 0.6s var(--ease-out) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 140ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 210ms;
+}
+.stagger > :nth-child(n + 5) {
+  animation-delay: 280ms;
+}
+
+/** Scroll reveals set up by ScrollReveals; only elements below the fold on load are hidden, so nothing on screen flashes.
+"rise" lifts in, "fade" fades in, "stagger" lifts children one by one, "draw" fades in while SealOutline draws its lines,
+"cells" is described below. */
+[data-reveal][data-revealed="no"] {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-reveal="rise"][data-revealed="no"] {
+  translate: 0 24px;
+}
+[data-reveal="stagger"][data-revealed] > * {
+  transition:
+    opacity 1.4s var(--ease-out),
+    translate 1.4s var(--ease-out),
+    scale 1.4s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+[data-reveal="stagger"][data-revealed="no"] {
+  opacity: 1;
+  visibility: visible;
+}
+[data-reveal="stagger"][data-revealed="no"] > * {
+  opacity: 0;
+  translate: 0 40px;
+  scale: 0.98;
+  transform-origin: 50% 100%;
+}
+[data-reveal]:not([data-reveal="stagger"])[data-revealed] {
+  transition:
+    opacity 1.4s var(--ease-out),
+    translate 1.4s var(--ease-out),
+    visibility 0s;
+}
+/** "cells": the cells never move, so the grid's lines stay whole. Inside each cell the art settles in from slightly small
+and blurred, then the text fades up; --col (set by ScrollReveals) delays later columns. */
+[data-reveal="cells"] > [data-revealed] > * {
+  transition:
+    opacity 1s var(--ease-out),
+    translate 1s var(--ease-out),
+    scale 1s var(--ease-out),
+    filter 1s var(--ease-out);
+  transition-delay: calc(var(--col, 0) * 110ms);
+}
+[data-reveal="cells"] > [data-revealed] > * + * {
+  transition-delay: calc(var(--col, 0) * 110ms + 140ms);
+}
+[data-reveal="cells"] > [data-revealed="no"] > * {
+  opacity: 0;
+  translate: 0 14px;
+}
+[data-reveal="cells"] > [data-revealed="no"] > :first-child {
+  translate: none;
+  scale: 0.94;
+  filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,14 @@
+/** Stays beside the text below the header, and scrolls by itself only when the window is shorter than the list. */
+.column {
+  position: sticky;
+  top: var(--header);
+  align-self: start;
+  max-height: calc(100dvh - var(--header));
+  padding: 32px 12px 32px 0;
+}
+
+@media (max-width: 1023px) {
+  .column {
+    display: none;
+  }
+}

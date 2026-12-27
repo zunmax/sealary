@@ -1,0 +1,124 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+/** The mark and the disconnect button stand in for the sidebar's on screens too narrow for the sidebar. */
+.home {
+  display: none;
+  flex: none;
+}
+.end .disconnect {
+  display: none;
+}
+.mark {
+  width: 28px;
+  height: 28px;
+}
+.crumbs {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+}
+.crumbs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.crumbs a {
+  color: var(--muted);
+  transition: color 0.2s var(--ease);
+}
+.crumbs a:hover {
+  color: var(--ink);
+}
+.crumbs li[aria-current] {
+  font-weight: 600;
+}
+.crumbs svg {
+  color: var(--muted);
+}
+.end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.docs {
+  padding: 4px 8px;
+  font-size: 14px;
+  color: var(--muted);
+  transition: color 0.2s var(--ease);
+}
+.docs:hover {
+  color: var(--ink);
+}
+/** A green dot on a soft green pill, like a live status. */
+.network {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--good-soft);
+  color: var(--good);
+  font-size: 13px;
+  font-weight: 600;
+}
+.network::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (max-width: 1023px) {
+  /** The padding makes the 28px mark a 44px target without moving it. */
+  .home {
+    display: block;
+    padding: 8px;
+    margin: -8px;
+  }
+  .end .disconnect {
+    display: inline-flex;
+  }
+  .docs {
+    display: none;
+  }
+  .crumbs li:first-child {
+    display: none;
+  }
+  .crumbs li[aria-current] svg {
+    display: none;
+  }
+}
+/** On the smallest phones the green dot alone stands for the network, and the page's name gets the room. */
+@media (max-width: 360px) {
+  .bar {
+    gap: 10px;
+  }
+  .end {
+    gap: 2px;
+  }
+  .network {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+  }
+}

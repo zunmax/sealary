@@ -1,0 +1,33 @@
+.list {
+  list-style: none;
+}
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+.list a {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color 0.18s var(--ease);
+}
+.list a:hover {
+  background: var(--surface-2);
+}
+.list a > svg {
+  color: var(--muted);
+}
+.icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  display: grid;
+  place-items: center;
+}

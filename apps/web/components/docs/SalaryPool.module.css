@@ -1,0 +1,276 @@
+/** --blue is Company B's colour, as --accent is Company A's. --stage is how long each stage stays. */
+.figure {
+  --blue: light-dark(#2f7bc0, #6fb2ea);
+  --blue-soft: light-dark(#e6f1fb, #10202e);
+  --blue-line: light-dark(#b3d1ec, #26465f);
+  --blue-ink: light-dark(#0f3a5f, #cfe6fa);
+  --stage: 8s;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bar > :first-child {
+  background: var(--surface);
+}
+.bar > :first-child button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.play {
+  flex: none;
+}
+
+/** Text in the picture shrinks with it, so a narrow place gets the picture that runs down. */
+.picture {
+  container-type: inline-size;
+}
+.canvas {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-size: 13px;
+}
+.canvas[data-direction="down"] {
+  display: none;
+  max-width: 400px;
+  margin: 0 auto;
+  font-size: 12px;
+}
+@container (max-width: 599px) {
+  .canvas[data-direction="across"] {
+    display: none;
+  }
+  .canvas[data-direction="down"] {
+    display: block;
+  }
+}
+.canvas text {
+  dominant-baseline: central;
+  fill: var(--ink);
+}
+.canvas .head {
+  font-weight: 600;
+  fill: var(--muted);
+}
+.name {
+  font-weight: 600;
+}
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+.canvas .note {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.box,
+.pool {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  transition: stroke 0.4s var(--ease-ios);
+}
+.pool {
+  stroke-width: 1.5;
+}
+.row {
+  fill: var(--surface-2);
+}
+/** Where the money of someone will be. */
+.place {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-dasharray: 3 4;
+}
+.wire {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition: stroke 0.4s var(--ease-ios);
+}
+:is(.box, .pool, .wire)[data-lit] {
+  stroke: var(--accent);
+}
+.relayerIcon,
+.companyIcon {
+  color: var(--accent);
+}
+.companyIcon[data-company="B"] {
+  color: var(--blue);
+}
+
+/** Without a company it is grey, because then nobody can tell who paid it. */
+.token {
+  --face: var(--surface-2);
+  --edge: var(--muted);
+  --text: var(--ink);
+  color: var(--text);
+}
+.token[data-company="A"] {
+  --face: var(--accent-soft);
+  --edge: var(--accent-line);
+  --text: var(--accent-strong);
+}
+.token[data-company="B"] {
+  --face: var(--blue-soft);
+  --edge: var(--blue-line);
+  --text: var(--blue-ink);
+}
+.token[data-proof] {
+  --face: var(--good-soft);
+  --edge: var(--good);
+  --text: var(--good);
+}
+.token rect {
+  fill: var(--face);
+  stroke: var(--edge);
+}
+.canvas .token text {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  fill: var(--text);
+}
+
+/** Each stage is a finished picture. What moves in it plays its way there once, from --x0, --y0 to --x3, --y3. */
+.paid,
+.moves,
+.rests {
+  transform: translate(var(--x3), var(--y3));
+}
+.paid {
+  transition: opacity 0.6s var(--ease-ios);
+}
+.paid[data-gone] {
+  opacity: 0.25;
+}
+.canvas[data-stage="pay"] .paid {
+  animation: travel 2s var(--ease-ios) both;
+}
+.moves {
+  animation: travel 2.6s linear 0.3s both;
+}
+/** The number changes when the last salary has reached its place. */
+.canvas:is([data-stage="pay"], [data-stage="receive"]) .count {
+  animation: arrive 0.4s var(--ease-ios) 2.7s both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes travel {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x0), var(--y0));
+  }
+  15% {
+    opacity: 1;
+    transform: translate(var(--x0), var(--y0));
+  }
+  35% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  75% {
+    transform: translate(var(--x2), var(--y2));
+  }
+  100% {
+    transform: translate(var(--x3), var(--y3));
+  }
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.stages button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: left;
+  transition: color 0.3s var(--ease-ios);
+}
+.stages button:hover,
+.stages button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.track {
+  height: 4px;
+  width: 100%;
+  border-radius: 2px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+.time,
+.full {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 0 50%;
+}
+/** The next stage starts when this line is full. */
+.time {
+  animation: var(--keyframes-grow-x) var(--stage) linear both;
+}
+.figure[data-playing="no"] :is(.time, .paid, .moves, .count) {
+  animation-play-state: paused;
+}
+
+.captions {
+  display: grid;
+}
+.captions p {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.captions p[data-shown] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.4s var(--ease-ios);
+}
+
+/** Someone who asked for less motion goes through the stages with the buttons. */
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    display: none;
+  }
+  .time,
+  .canvas[data-stage] .count {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .figure {
+    gap: 16px;
+    padding: 12px;
+  }
+  /** Both names of the views fit beside the play button on a screen of 360px. */
+  .bar > :first-child button {
+    padding: 0 9px;
+  }
+  .stages {
+    gap: 8px;
+  }
+  .stages button {
+    font-size: 13px;
+  }
+}

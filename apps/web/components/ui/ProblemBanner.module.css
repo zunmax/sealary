@@ -1,0 +1,38 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+  scroll-margin: 72px 0 12px;
+  animation: var(--keyframes-swap) 0.3s var(--ease-out) both;
+}
+.message {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+}
+/** Level with the first line of the text, which can take several. */
+.message > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.message > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1023px) {
+  /** Clear of the fixed tab bar. */
+  .banner {
+    scroll-margin-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}

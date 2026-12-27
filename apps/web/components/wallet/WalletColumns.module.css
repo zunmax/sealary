@@ -1,0 +1,14 @@
+.forms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  /** Room for the tab bar over the foot of a small screen. */
+  scroll-margin: 72px 0 calc(80px + env(safe-area-inset-bottom));
+}
+.convert {
+  display: grid;
+  min-width: 0;
+}
+.convert[hidden] {
+  display: none;
+}

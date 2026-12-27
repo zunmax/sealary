@@ -1,0 +1,146 @@
+/** Two panels side by side. Each spans the same three rows, so their pictures and results start level. */
+.cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+.case {
+  --tone: var(--good);
+  --tone-soft: var(--good-soft);
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+}
+.case[data-payer="wallet"] {
+  --tone: var(--bad);
+  --tone-soft: var(--bad-soft);
+}
+.case h3 {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+.picture {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.node,
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.account {
+  grid-column: span 2;
+}
+:is(.node, .account)[data-active] {
+  border: 1px solid var(--tone);
+  background: var(--surface);
+  color: var(--ink);
+}
+:is(.node, .account)[data-active] svg {
+  color: var(--tone);
+}
+
+/** The line starts under the middle of whoever pays. */
+.wire {
+  position: relative;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding-left: calc(50% + 12px);
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/** The words stand on the inner side of the line, where they stay within the panel. */
+.case[data-payer="relayer"] .wire {
+  grid-column: 2;
+  justify-content: flex-end;
+  padding: 0 calc(50% + 12px) 0 0;
+}
+.wire::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px solid var(--tone);
+}
+/** A dot that runs down the line. */
+.wire i {
+  position: absolute;
+  left: calc(50% - 3.25px);
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone);
+  animation: run-down 2.4s var(--ease-ios) infinite;
+}
+.cases[data-playing="no"] .wire i {
+  animation-play-state: paused;
+}
+@keyframes run-down {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(48px);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+
+.case p {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--tone-soft);
+  color: var(--tone);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.case p svg {
+  margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .cases {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .case {
+    grid-row: auto;
+    grid-template-rows: none;
+    padding: 16px;
+  }
+}

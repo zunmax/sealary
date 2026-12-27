@@ -1,0 +1,19 @@
+.address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.address code {
+  font-size: 13px;
+  word-break: break-all;
+  line-height: 1.5;
+  flex: 1;
+  min-width: 0;
+}
+.address :global(.btn) {
+  flex: none;
+}

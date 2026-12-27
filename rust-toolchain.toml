@@ -1,0 +1,5 @@
+# The compiler version changes the wasm hashes that the deployment file lists.
+[toolchain]
+channel = "1.101.0"
+targets = ["wasm32v1-none"]
+profile = "minimal"

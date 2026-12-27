@@ -1,0 +1,51 @@
+{
+  "name": "sealary",
+  "description": "Confidential payroll on Stellar: pay salaries in private cUSDC from a wallet or an AI agent.",
+  "license": "MIT",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.22.1"
+  },
+  "scripts": {
+    "start": "node scripts/run.mjs start",
+    "demo": "node scripts/run.mjs demo",
+    "verify": "node scripts/run.mjs verify",
+    "dev": "pnpm --filter web dev",
+    "indexer": "pnpm --filter indexer start",
+    "keeper": "pnpm --filter keeper start",
+    "mcp": "pnpm --filter mcp start",
+    "relayer": "pnpm --filter relayer start",
+    "build": "pnpm --filter web build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint --max-warnings 0 .",
+    "check-types": "pnpm -r check-types",
+    "knip": "knip",
+    "prepare": "husky",
+    "test": "pnpm -r test",
+    "test:agents": "pnpm --filter scripts test:agents",
+    "test:contracts": "cargo test --manifest-path contracts/Cargo.toml",
+    "build:contracts": "stellar contract build --manifest-path contracts/Cargo.toml",
+    "compile-claim": "pnpm --filter @sealary/sdk compile-claim",
+    "deploy": "pnpm --filter scripts deploy:testnet",
+    "deploy:bridge": "pnpm --filter scripts deploy:bridge",
+    "collect-fees": "pnpm --filter scripts collect-fees",
+    "e2e": "pnpm --filter scripts e2e",
+    "e2e:budget": "pnpm --filter scripts e2e:budget",
+    "keep-alive": "pnpm --filter scripts keep-alive",
+    "example": "pnpm --filter @sealary/sdk example"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "husky": "9.1.7",
+    "knip": "6.58.0",
+    "lint-staged": "17.7.1",
+    "prettier": "3.10.3",
+    "typescript": "catalog:",
+    "typescript-eslint": "8.77.0"
+  }
+}

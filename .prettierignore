@@ -1,0 +1,12 @@
+# Generated, vendored or written by a tool.
+.next/
+dist/
+next-env.d.ts
+pnpm-lock.yaml
+apps/web/public/
+apps/web/lib/docs/recorded-run.json
+contracts/target/
+circuits/*/archives/
+circuits/*/libs/
+packages/sdk/src/compiled/
+contracts/**/test_snapshots/

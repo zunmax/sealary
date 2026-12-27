@@ -1,0 +1,39 @@
+/** --line-width is in units of the drawing, which is 42.8 wide, so a small outline needs a larger one. */
+.outline svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+/** The dash is longer than the line, so rounding never leaves a gap where a circle closes. */
+.lines > * {
+  stroke: color-mix(in oklab, var(--on-closing) 20%, transparent);
+  stroke-width: var(--line-width);
+  stroke-dasharray: 1.2;
+}
+.outline[data-revealed="no"] .lines > * {
+  stroke-dashoffset: 1.2;
+}
+.outline[data-revealed="yes"] .lines > * {
+  transition: stroke-dashoffset 2.6s var(--ease-ios);
+}
+
+.travellers > * {
+  stroke: var(--violet-on-dark);
+  stroke-width: calc(var(--line-width) * 1.8);
+  stroke-linecap: round;
+  stroke-dasharray: 0.09 0.91;
+  animation: lap 9s linear infinite;
+}
+.outline[data-playing="no"] .travellers > * {
+  animation-play-state: paused;
+}
+@keyframes lap {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

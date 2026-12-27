@@ -1,0 +1,32 @@
+.logo {
+  position: relative;
+  flex: none;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+}
+.logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+/** The ring and the gap inside it take their room from the coin, so every logo of one size is equally large. */
+.ringed {
+  border: calc(var(--size) * 0.0875) solid var(--accent);
+  padding: calc(var(--size) * 0.0625);
+}
+/** The ring in the surface colour separates the badge from the logo. */
+.badge {
+  --badge: min(20px, calc(var(--size) * 0.56));
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: var(--badge);
+  height: var(--badge);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+}

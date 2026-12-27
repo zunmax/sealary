@@ -1,0 +1,13 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.035em;
+}
+.mark {
+  width: 28px;
+  height: 28px;
+}

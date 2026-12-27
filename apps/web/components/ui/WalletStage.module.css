@@ -1,0 +1,97 @@
+.stage {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: 24px;
+  overflow: hidden;
+  color: var(--accent);
+  border-radius: var(--r-lg);
+  background: var(--recess);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.stage .tile {
+  position: absolute;
+  top: var(--centre);
+  left: 50%;
+  translate: -50% -50%;
+  width: 104px;
+  height: 104px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-flight);
+  animation: land 0.5s var(--ease-out);
+}
+.tile > * {
+  width: 64px;
+  height: 64px;
+}
+.tile img {
+  border-radius: var(--r-lg);
+  object-fit: contain;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+/** Above the dots, which fill the stage. */
+.name,
+.stage > :global(.btn),
+.stage > :global(.chip) {
+  position: relative;
+}
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.action {
+  min-width: 190px;
+}
+
+/** On a phone a tap on the list already connects or installs, so the button shows only while the wallet is asking, in place
+of the name. */
+@media (max-width: 640px) {
+  .stage {
+    gap: 8px;
+    padding: 18px;
+  }
+  .stage .tile {
+    width: 92px;
+    height: 92px;
+  }
+  .tile > * {
+    width: 56px;
+    height: 56px;
+  }
+  .name {
+    font-size: 18px;
+  }
+  .stage:not([data-pending]) > .action,
+  .stage[data-pending] > .name {
+    display: none;
+  }
+}
+@media (max-width: 640px) and (max-height: 600px) {
+  .stage .tile {
+    width: 72px;
+    height: 72px;
+  }
+  .tile > * {
+    width: 44px;
+    height: 44px;
+  }
+}

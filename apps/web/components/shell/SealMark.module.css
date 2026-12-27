@@ -1,0 +1,9 @@
+.mark {
+  flex: none;
+}
+.disc {
+  fill: var(--accent);
+}
+.seal {
+  fill: var(--on-accent);
+}

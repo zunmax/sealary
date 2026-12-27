@@ -1,0 +1,163 @@
+/** The text stays at a readable width in the middle, with the outline on the right edge. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 216px;
+  gap: 48px;
+}
+.page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 0 72px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.group {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.title h1 {
+  font-size: clamp(28px, 1.4rem + 1vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.title > :global(.btn) {
+  flex: none;
+}
+.head p {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/** A rule stands between two sections, so each reads as a part of its own. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin-top: 32px;
+}
+.section + .section {
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+/** Clears the sticky header when a link jumps to the heading. */
+.section h2 {
+  scroll-margin-top: calc(var(--header) + 24px);
+  font-size: 24px;
+  line-height: 1.3;
+}
+.section > ul {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.section > ul li::marker {
+  color: var(--accent);
+}
+
+.page :is(p, li, td) a {
+  font-weight: 600;
+  text-decoration: underline 1.5px var(--accent);
+  text-underline-offset: 4px;
+  transition: color 0.3s var(--ease-ios);
+}
+.page :is(p, li, td) a:hover {
+  color: var(--accent);
+}
+.page :is(p, li, td, th) code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  overflow-wrap: break-word;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+.page b {
+  font-weight: 600;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.ends a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  transition: color 0.3s var(--ease-ios);
+}
+.ends a:hover {
+  color: var(--accent);
+}
+.ends svg {
+  flex: none;
+}
+.ends .after {
+  margin-left: auto;
+  text-align: right;
+}
+
+@media (max-width: 1279px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1023px) {
+  .page {
+    padding: 28px 0 48px;
+  }
+}
+@media (max-width: 640px) {
+  .head p {
+    font-size: 17px;
+  }
+  /** The title takes the whole width, and the button moves below the sentence under it. */
+  .title {
+    display: contents;
+  }
+  .title h1 {
+    letter-spacing: -0.03em;
+  }
+  .title > :global(.btn) {
+    order: 1;
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+  .section h2 {
+    font-size: 22px;
+    letter-spacing: -0.025em;
+  }
+  .section + .section {
+    margin-top: 36px;
+    padding-top: 36px;
+  }
+}

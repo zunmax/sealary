@@ -1,0 +1,29 @@
+{
+  "name": "scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy:testnet": "tsx deployment/deploy.ts",
+    "deploy:bridge": "tsx deployment/deploy-bridge.ts",
+    "collect-fees": "tsx deployment/collect-fees.ts",
+    "demo": "tsx demo/run.ts",
+    "e2e": "tsx e2e/run.ts",
+    "e2e:budget": "tsx e2e/budget.ts",
+    "keep-alive": "tsx deployment/keep-alive.ts",
+    "test:agents": "tsx agent-attacks/run.ts",
+    "check-types": "tsc"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "catalog:",
+    "@modelcontextprotocol/server": "catalog:",
+    "@sealary/agent": "workspace:*",
+    "@sealary/sdk": "workspace:*",
+    "@stellar/stellar-sdk": "catalog:",
+    "stellar-confidential-token-sdk": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

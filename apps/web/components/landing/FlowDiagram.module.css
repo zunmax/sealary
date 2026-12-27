@@ -1,0 +1,190 @@
+/** The diagram is its own size container: one diagram unit is var(--u), so text and nodes scale with the canvas. Wide
+containers show the left-to-right canvas; below 460px the top-to-bottom one, whose text is capped in size.
+--cycle is the length of one loop of the lights. */
+.diagram {
+  --cycle: 6s;
+  width: 100%;
+  container-type: inline-size;
+}
+.canvas {
+  position: relative;
+  width: 100%;
+  --u: calc(100cqw / var(--units));
+}
+.canvas[data-layout="down"] {
+  display: none;
+  width: min(100%, 420px);
+  margin: 0 auto;
+  --u: min(calc(100cqw / var(--units)), 1.3px);
+}
+@container (max-width: 460px) {
+  .canvas[data-layout="across"] {
+    display: none;
+  }
+  .canvas[data-layout="down"] {
+    display: block;
+  }
+}
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wire,
+.striped,
+.beam {
+  fill: none;
+  stroke-linecap: round;
+}
+.wire {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+/** A dashed wire whose dashes creep along it, for links that run in the background. */
+.striped {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  animation: wire-creep 2.6s linear infinite;
+}
+/** A short light on a 100-unit path: it enters, runs the wire in 16% of the cycle, then waits for the next loop. */
+.beam {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 14 100;
+  stroke-dashoffset: 14;
+  opacity: 0;
+  animation: beam var(--cycle) linear infinite;
+  animation-delay: var(--at);
+}
+.diagram[data-playing="no"] :is(.beam, .striped),
+.diagram[data-playing="no"] .node::after {
+  animation-play-state: paused;
+}
+@keyframes beam {
+  0% {
+    stroke-dashoffset: 14;
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 1;
+  }
+  16%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+@keyframes wire-creep {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+.node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 7);
+  padding: 0 calc(var(--u) * 10);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 0 var(--shine-top) inset,
+    0 calc(var(--u) * 4) calc(var(--u) * 10) calc(var(--u) * -6) rgb(0 0 0 / 0.3);
+  font-size: calc(var(--u) * 11);
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--ink);
+}
+/** An accent ring that fades in when a light reaches the node, holds, then fades before the next loop. */
+.node::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 calc(var(--u) * 16) calc(var(--u) * -4) var(--accent);
+}
+.node[data-lit]::after {
+  animation: lit var(--cycle) var(--ease-ios) infinite;
+  animation-delay: var(--at);
+}
+@keyframes lit {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  34% {
+    opacity: 1;
+  }
+  48%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  flex: none;
+}
+.icon svg {
+  width: calc(var(--u) * 13);
+  height: calc(var(--u) * 13);
+}
+.label {
+  min-width: 0;
+  font-weight: 600;
+}
+
+/** The hub: a rounded square with the label under it. */
+.node[data-hub] {
+  justify-content: center;
+  padding: 0;
+  border-radius: calc(var(--u) * 16);
+  background: var(--surface-2);
+  box-shadow:
+    0 0 0 1px var(--accent-line),
+    0 0 0 calc(var(--u) * 5) color-mix(in oklab, var(--accent) 8%, transparent),
+    0 1px 0 var(--shine-top) inset;
+}
+.node[data-hub] .icon {
+  color: var(--accent);
+}
+.node[data-hub] .icon svg {
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
+}
+.hubLabel {
+  position: absolute;
+  top: calc(100% + var(--u) * 8);
+  left: 50%;
+  translate: -50% 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/** Top to bottom, the wire leaves the hub downward, so its label sits beside it instead of under it. */
+.canvas[data-layout="down"] .hubLabel {
+  top: 50%;
+  left: calc(100% + var(--u) * 10);
+  translate: 0 -50%;
+}
+/** Pills share a row three to a line here, so they get tighter padding and center their text. */
+.canvas[data-layout="down"] .node:not([data-hub]) {
+  justify-content: center;
+  gap: calc(var(--u) * 5);
+  padding: 0 calc(var(--u) * 6);
+}

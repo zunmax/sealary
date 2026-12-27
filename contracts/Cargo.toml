@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = ["account", "account-factory", "auditor-registry", "bridge", "budget", "payroll", "token", "verifier"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+version = "0.1.0"
+publish = false
+
+# soroban-poseidon, soroban-sdk and the OpenZeppelin crates are pinned to the versions stellar-confidential 0.8.0 was audited with.
+[workspace.dependencies]
+soroban-poseidon = "=28.0.0"
+soroban-sdk = "=28.0.0"
+stellar-confidential = "=0.8.0"
+stellar-contract-utils = "=0.8.0"
+ultrahonk_soroban_verifier = "=0.1.1"
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

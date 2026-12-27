@@ -1,0 +1,36 @@
+.pill {
+  height: 34px;
+  padding: 0 12px 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 0.3s var(--ease-ios);
+}
+.pill:hover {
+  border-color: var(--accent);
+}
+.pill:focus-visible {
+  border-radius: 999px;
+}
+.pill > svg {
+  color: var(--muted);
+}
+.pill[data-done] > svg {
+  color: var(--good);
+}
+/** As wide as a shortened address, so the pill keeps its size while it says "Copied". */
+.text {
+  min-width: 88px;
+  text-align: center;
+}
+@media (max-width: 1023px) {
+  .pill {
+    height: 36px;
+  }
+}

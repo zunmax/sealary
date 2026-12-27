@@ -1,0 +1,97 @@
+.help {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.help b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/** Numbered steps like the ones that connect an agent, with the number on an accent disc beside the text. */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.steps li {
+  position: relative;
+  min-height: 24px;
+  padding: 1px 0 0 36px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+.steps a {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.steps a:hover {
+  text-decoration: underline;
+}
+.build {
+  width: fit-content;
+}
+.area {
+  height: 96px;
+  padding: 10px 14px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.result {
+  animation: var(--keyframes-rise) 0.3s var(--ease);
+}
+.verified {
+  border: 1px solid var(--good);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--good-soft);
+  animation: var(--keyframes-rise) 0.3s var(--ease);
+}
+.verifiedHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--good);
+}
+.verified dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding: 6px 0;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.verified dt {
+  flex: none;
+  color: var(--muted);
+}
+.verified dd {
+  font-weight: 600;
+  text-align: right;
+}

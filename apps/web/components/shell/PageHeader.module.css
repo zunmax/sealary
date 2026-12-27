@@ -1,0 +1,118 @@
+/** The actions stay on the title's line at every width; the title and lede wrap in the space left beside them. */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.text h1 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  animation: var(--keyframes-rise) 0.7s var(--ease-out) both;
+}
+.text p {
+  max-width: 72ch;
+  color: var(--muted);
+  font-size: 14px;
+  animation: var(--keyframes-rise) 0.7s var(--ease-out) 80ms both;
+}
+.actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .text h1 {
+    font-size: 22px;
+  }
+}
+
+/** The section banner: a dark panel in both themes, copy on the left and the art on the right behind a slanted edge. */
+.banner {
+  container-type: inline-size;
+}
+.panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 188px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--banner);
+  color: var(--on-banner);
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 28px;
+  min-width: 0;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--banner-label);
+}
+.kicker::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--violet-on-dark);
+}
+.copy h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.copy p {
+  max-width: 56ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--on-banner-muted);
+}
+.bannerActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+.art {
+  position: relative;
+  min-width: 0;
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/** Narrow: the art becomes a strip above the copy, its slanted edge at the bottom. */
+@container (max-width: 560px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 88px auto;
+    min-height: 0;
+  }
+  .art {
+    order: -1;
+    clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%);
+  }
+  .copy {
+    padding: 14px 20px 20px;
+  }
+  .copy h1 {
+    font-size: 26px;
+  }
+}

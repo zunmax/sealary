@@ -1,0 +1,174 @@
+.home {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 0 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/** The landing page's clouds, faded into the panel so the title stays readable. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 380px;
+  padding: 56px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  text-align: center;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sky) center bottom / cover no-repeat;
+  opacity: 0.6;
+}
+.hero h1 {
+  font-size: clamp(36px, 1.6rem + 2.4vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+.hero p {
+  max-width: 56ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+  align-items: center;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.text h2,
+.part h2 {
+  font-size: 26px;
+  line-height: 1.25;
+}
+.text p {
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1.5px solid var(--accent);
+  font-weight: 600;
+  transition: color 0.3s var(--ease-ios);
+}
+.more:hover {
+  color: var(--accent);
+}
+/** Cut off at the bottom, because the top of each screenshot says what it is. */
+.picture {
+  height: 340px;
+  padding: 24px 24px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 56px;
+  border-top: 1px solid var(--line);
+}
+.verify {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.verify svg {
+  flex: none;
+  color: var(--accent);
+}
+.verify a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline 1.5px var(--accent);
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1023px) {
+  .home {
+    gap: 64px;
+  }
+  .row {
+    gap: 40px;
+  }
+}
+@media (max-width: 760px) {
+  .home {
+    gap: 48px;
+    padding: 20px 0 56px;
+  }
+  .hero {
+    min-height: 320px;
+    padding: 40px 20px;
+  }
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  /** The text comes first in every row once they stack. */
+  .text {
+    order: -1;
+  }
+  .picture {
+    height: 280px;
+  }
+  .part {
+    padding-top: 40px;
+  }
+  .verify {
+    align-items: flex-start;
+  }
+  .verify svg {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 480px) {
+  .hero p {
+    font-size: 17px;
+  }
+  /** Stacked buttons share both edges. */
+  .actions {
+    flex-direction: column;
+    align-self: stretch;
+    align-items: stretch;
+  }
+  .actions > :global(.btn) {
+    height: 44px;
+  }
+}

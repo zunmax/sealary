@@ -1,0 +1,50 @@
+.links {
+  container-type: inline-size;
+}
+.about {
+  display: grid;
+  gap: 8px 32px;
+}
+.about p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--row-h);
+  border-top: 1px solid var(--line);
+}
+.row:first-child {
+  border-top: 0;
+}
+.row > :global(.btn) {
+  flex: none;
+}
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+.who > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.who b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.who span {
+  font-size: 13px;
+  color: var(--muted);
+}
+@container (min-width: 760px) {
+  .about {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

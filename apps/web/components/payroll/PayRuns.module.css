@@ -1,0 +1,106 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.details div:first-child {
+  border-top: 0;
+}
+.details dt {
+  color: var(--muted);
+}
+.details dd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-weight: 600;
+  text-align: right;
+}
+/** Pulls the copy button's padding past the edge, so its icon lines up with the right edge of the other values. */
+.details dd :global(.btn) {
+  margin-right: -8px;
+}
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+.total span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+.total b {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+/** The list holds the columns and each run is a subgrid of it, so the headings and every row's cells line up. */
+.runs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(110px, auto) minmax(120px, auto);
+  column-gap: 16px;
+  align-content: start;
+}
+.runs li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: var(--row);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.cell {
+  color: var(--muted);
+}
+.sum {
+  font-weight: 700;
+  text-align: right;
+}
+/** The date shows under the run's name only where its own column is hidden. */
+.run {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+.run b {
+  font-weight: 600;
+}
+.run span {
+  display: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+/** The full run row needs about 580px; the list switches by its own width, since the sidebar takes part of the window. */
+.past {
+  container-type: inline-size;
+}
+@container (max-width: 580px) {
+  .runs {
+    --head-h: 0px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .runs > li[data-head],
+  .cell {
+    display: none;
+  }
+  .run span {
+    display: block;
+  }
+}

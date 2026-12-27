@@ -1,0 +1,20 @@
+[package]
+name = "sealary-payroll"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[package.metadata.stellar]
+cargo_inherit = true
+
+[lib]
+crate-type = ["cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+sealary-auditor-registry = { path = "../auditor-registry" }
+soroban-sdk = { workspace = true, features = ["testutils"] }

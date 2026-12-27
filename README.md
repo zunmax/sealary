@@ -1,0 +1,388 @@
+<div align="center">
+
+# Sealary
+
+**Private payroll on Stellar. Companies pay anyone in USDC with only their address, employees take their salaries without showing which one is theirs, accountants read the books without touching the money, and AI agents pay within a budget.**
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner-light.svg" width="100%" alt="The Sealary seal and name above 'Everyone sees that a salary was paid. Outsiders never see', which ends in turn with 'whose it is', 'how much it is' and 'where it goes', over four companies whose payments meet in Sealary and leave as locked salaries to four unknown people, with the caption 'Private payroll on Stellar · Built on zero-knowledge proofs'.">
+</picture>
+</p>
+
+🌐 **Website: [sealary.xyz](https://sealary.xyz)** · ▶️ **On your computer: [`npm start`](#how-to-run)** · 📜 **On Stellar testnet: [the contracts](#contracts-on-testnet)**
+
+Entry for Stellar Hacks: Full Orbit
+
+[What it does](#what-sealary-does) · [Why](#why-i-built-it) · [Features](#features) · [How to run](#how-to-run) · [How it works](#how-it-works) · [Fees](#what-sealary-charges) · [Stellar](#how-stellar-is-used) · [Proofs](#how-zero-knowledge-proofs-are-used) · [Privacy](#what-is-private) · [SDK](#sdk) · [Judging notes](JUDGING.md)
+
+</div>
+
+> [!NOTE]
+> **Judges:** [JUDGING.md](JUDGING.md) maps each judging criterion to where it is met, gives a five-minute walkthrough, and lists the transactions of a recorded run. You can test the app at [sealary.xyz](https://sealary.xyz), or run it on your computer with `npm start`.
+
+<a name="what-sealary-does"></a>
+
+<h2 align="center">🧭 What Sealary does 🧭</h2>
+
+On a public blockchain, everyone can read a salary: who paid it, who got it and how much it was. Sealary puts the salaries of all companies into one shared list, with every amount encrypted and every salary locked to one person. That person takes their salary out with a zero-knowledge proof. It shows that one salary in the list is theirs, but not which one. So everyone sees that salaries were paid, but not to whom, or how much.
+
+Three things set it apart: the list is part of the token itself, an employee needs nothing but an address, and Sealary has its own contract that checks proofs which hide their inputs. [What is different](JUDGING.md#what-is-different) explains them.
+
+It runs on **Stellar testnet** only, with Circle's testnet USDC, which has no value. Inside Sealary, USDC becomes **cUSDC**, its private form, and each cUSDC is backed by one USDC. The contracts are not audited.
+
+<table>
+  <tr>
+    <th width="50%">🏢 The company pays its team</th>
+    <th width="50%">👤 An employee takes out USDC</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/company-dark.webp">
+        <img src="assets/screenshots/company-light.webp" width="100%" alt="A company's dashboard with its private balance, 644.75 cUSDC of salaries paid in one run, and the five employees of that run with their amounts">
+      </picture>
+      <br>Five salaries in one run. Outsiders see no amount.
+    </td>
+    <td align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/employee-dark.webp">
+        <img src="assets/screenshots/employee-light.webp" width="100%" alt="An employee's wallet with 150 private cUSDC, and the form that unshields 50 of them into public USDC for free through the relayer">
+      </picture>
+      <br>They unshield what they want to spend, without XLM.
+    </td>
+  </tr>
+  <tr>
+    <th>📒 The books of the company</th>
+    <th>✅ Proof of one payment</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/books-dark.webp">
+        <img src="assets/screenshots/books-light.webp" width="100%" alt="A company's ledger with five salaries, the fee, the total of the run and a button that exports it, beside the card that gives an accountant access">
+      </picture>
+      <br>The company can let an accountant read them.
+    </td>
+    <td align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/proof-dark.webp">
+        <img src="assets/screenshots/proof-light.webp" width="100%" alt="The Verify a payment page, which checked a proof against Stellar and shows its amount of 150 cUSDC, who paid it, who received it and when">
+      </picture>
+      <br>A landlord or a bank sees one salary, and no other.
+    </td>
+  </tr>
+</table>
+
+<a name="why-i-built-it"></a>
+
+<h2 align="center">💡 Why I built it 💡</h2>
+
+Salaries in USDC are real. In a [survey of over 1,600 people who work in crypto](https://cointelegraph.com/news/crypto-salaries-triple-2024-stablecoins-payrolls-report), the share paid in digital assets tripled within a year, to 9.6% in 2024, and USDC made up 63% of those salaries. But a company that pays its team on a public blockchain also publishes its payroll:
+
+- **Anyone can look salaries up.** Whoever knows the company's address can read every salary, and whoever knows a colleague's address can find theirs. Stellar's documentation names payroll first among the uses that [need private transactions](https://developers.stellar.org/docs/build/apps/privacy).
+- **Hiding only the amounts is not enough.** Stellar's Confidential Tokens hide amounts and balances, and [keep the addresses of both sides public](https://stellar.org/blog/developers/developer-preview-confidential-tokens-on-stellar). So everyone would still see which people a company pays, and when.
+- **Employees should not have to prepare anything.** A company has their address, and that has to be enough.
+- **Private still has to be accountable.** A company needs books that its accountant can read, and an employee sometimes has to prove an income.
+
+I built Sealary to solve all four together.
+
+<a name="features"></a>
+
+<h2 align="center">✨ Features ✨</h2>
+
+**🏢 For companies**
+
+- **Pay anyone with only their Stellar address**, even if they have never opened Sealary. The salary waits for them, locked to that address.
+- **Pay up to 200 people with one click**, now or on a payday. On a payday the run is paid even while your browser is closed.
+- **Import employees from a file**, and bring USDC from the testnets of Base, Ethereum, Arbitrum or Arc. A real transfer from there is not part of the tests yet.
+
+**👤 For employees**
+
+- **Take your money out without linking your main wallet.** Your wallet only signs messages. The salary goes to a separate private account, and the **relayer**, a small server that is part of Sealary, sends the transactions.
+- **Use it without XLM.** The relayer pays the network fees. Adding a salary is free, and so are 5 transactions after each one.
+- **Spend only what you need.** Unshield a part of your cUSDC, which turns it into public USDC, and send it to any address. Only money that moves between the private account and your own wallet links the two.
+- **Prove one payment.** A landlord or a bank creates a request, for which they need no wallet. You paste it, choose one salary and select **Build proof**. They see its amount, the two addresses and the time, and no other payment.
+
+**🤖 For companies with AI agents**
+
+- **Let an agent pay from a budget.** You set the people, a total and a last day. Then Claude Code or Codex pays invoices on its own, for example "Pay Ann 120 USDC for invoice 2041". The contracts on Stellar refuse other people, anything over the total or after the last day, and the same invoice twice.
+- **Or approve each change.** An agent that is connected to your open Sealary page can do what you can do there, such as a payroll run. Nothing is paid or changed before you approve it in the page. Employees and accountants can connect an agent this way too.
+
+**📒 For accountants**
+
+- **Read the books.** Once a company gives you access, you see every payment with its name and amount, and can export them as a file. You can do this for several companies.
+- **Never touch the money.** The access is only for reading, and the company can end it. You then see nothing new, but what you could read before stays readable.
+
+**🛠️ For developers**
+
+- **Build on two npm packages**, [the SDK and the agent](#sdk). The web app itself is built on the SDK, so your program can do everything on Stellar that the app does.
+
+<a name="how-to-run"></a>
+
+<h2 align="center">🚀 How to run 🚀</h2>
+
+### On the website
+
+Open [sealary.xyz](https://sealary.xyz). There is nothing to install.
+
+- **With a browser wallet** on Testnet, go through [a run from both sides](#see-a-run-from-both-sides), as the company and as the employee.
+- **Without a wallet**, see [how a payment works](https://sealary.xyz/docs/how-it-works) as an animated picture, or read the [guides](https://sealary.xyz/docs).
+
+### On your computer
+
+You need Node.js 22.22.1 or later, on Windows, macOS or Linux. Clone this repository, open its folder, and run one of these commands. Each one installs the packages first, and updates them after a `git pull`, so there is nothing else to set up.
+
+**Start the app**, with its four services. Then open <http://localhost:3000>. The guides, with screenshots, are at <http://localhost:3000/docs>.
+
+```sh
+npm start
+```
+
+**Watch a whole payroll in the terminal**, on Stellar testnet and without a wallet. It takes about 4 minutes, and longer the first time on a slow connection. Each step prints links to its transactions. [One recorded run](JUDGING.md#a-recorded-run) has them already.
+
+```sh
+npm run demo
+```
+
+**Run the checks**: format, lint, types, unused code and tests, and the contract tests if Rust is installed.
+
+```sh
+npm run verify
+```
+
+If you have `make`, then `make start`, `make demo` and `make verify` do the same. GitHub Actions runs the checks and starts the app on Linux, Windows and macOS, and builds it on Linux ([`ci.yml`](.github/workflows/ci.yml)). The demo and the checks on testnet can be started there by hand ([`testnet.yml`](.github/workflows/testnet.yml)).
+
+### See a run from both sides
+
+You need a browser wallet that can sign messages and is set to Testnet, such as Varial, xBull, LOBSTR or Hana. Use two of its accounts, one as the company and one as the employee:
+
+1. Copy the normal address of the employee's wallet. The employee does nothing else yet.
+2. As the company, open **Company**, connect, and sign the messages. The wallet is asked once for about 10 XLM, which create the company account and pay its network fees.
+3. On the Wallet page, select the USDC button and choose **Test XLM**. Enter an amount and select **Convert to cUSDC**. This buys test USDC and turns it into private cUSDC.
+4. Create the payroll and add the employee's address on the Employees page.
+5. On the Payroll runs page, check the plan and select **Pay**. Choose **On a payday** to have the run paid without you.
+6. As the employee, open **Employee** in another browser or profile, connect, and sign the messages. The salary shows up within about a minute.
+7. On the Wallet page, select **Add it** to move the salary into your private account.
+8. Enter an amount and select **Unshield** to turn some of it into public USDC. Everyone can see that amount, so do not take out exactly the amount of your salary.
+
+The guides also show how to bring USDC from another chain and how to connect an AI agent.
+
+<details>
+<summary><b>All commands</b></summary>
+
+The commands that start with `pnpm` need pnpm 12, which `npm install -g pnpm` installs.
+
+| Command                                                           | What it does                                                                                                                                                                      |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm start`                                                       | Installs the packages, then runs the web app and its four services together                                                                                                       |
+| `npm run demo`                                                    | A company, an employee and an accountant go through a whole payroll on testnet, with new wallets                                                                                  |
+| `npm run verify`                                                  | Checks the format, lint, types, unused code and tests, and the contracts if Rust is installed                                                                                     |
+| `pnpm example`                                                    | One payroll run through the SDK, on testnet                                                                                                                                       |
+| `pnpm test`                                                       | Checks the rules of salaries, keys and agents, without a network                                                                                                                  |
+| `pnpm test:contracts`                                             | Contract tests (needs `rustup`)                                                                                                                                                   |
+| `pnpm test:agents`                                                | Attacks Claude with prompt injection while it uses Sealary's tools (needs Claude Code, signed in)                                                                                 |
+| `pnpm e2e`                                                        | The full check on testnet: accounts, payroll, paydays, accounting and the relayer. It starts its own services (about 20 minutes)                                                  |
+| `pnpm e2e:budget`                                                 | Lets an agent pay from a budget on testnet, and checks what it has to refuse (several minutes)                                                                                    |
+| `pnpm format:check`, `pnpm lint`, `pnpm check-types`, `pnpm knip` | Check the format, the code, the types, and that nothing is unused                                                                                                                 |
+| `pnpm build`                                                      | Builds the web app. Set `SITE_URL`, and the addresses of the services in `NEXT_PUBLIC_RELAYER_URL`, `NEXT_PUBLIC_KEEPER_URL`, `NEXT_PUBLIC_INDEXER_URL` and `NEXT_PUBLIC_MCP_URL` |
+| `pnpm build:contracts`                                            | Builds the contracts (needs `rustup` and the Stellar CLI)                                                                                                                         |
+| `pnpm compile-claim`                                              | Compiles the circuit. A changed circuit needs a new deployment                                                                                                                    |
+| `pnpm run deploy`, `pnpm run deploy:bridge`                       | Deploy new contracts to testnet. Set `TREASURY` to the address that gets the fees                                                                                                 |
+| `pnpm collect-fees`, `pnpm keep-alive`                            | Move the fees to the treasury, and extend the rent of the shared contracts                                                                                                        |
+
+</details>
+
+<a name="how-it-works"></a>
+
+<h2 align="center">🗺️ How it works 🗺️</h2>
+
+```mermaid
+flowchart LR
+  C["Company's browser"] -- "locked salaries and one proof" --> P["Payroll contract"]
+  C -. "prepared payments" .-> K["Keeper"]
+  K -- "on a payday" --> P
+  P --> T["Confidential token<br/>with the shared list<br/>of all companies"]
+  E["Employee's browser"] -- "proof: one of these is mine" --> R["Relayer<br/>pays the network fee"]
+  R --> T
+  T -- "the salary" --> A["Employee's private account"]
+  G["AI agent"] -- "pays within limits" --> B["Budget contract"]
+  B --> T
+```
+
+When the app runs, <http://localhost:3000/docs/how-it-works> shows this as an animated picture.
+
+### How a salary reaches an employee
+
+1. **The company pays.** Its browser encrypts each amount and locks each salary to one address. The payroll contract puts them into the list that all companies share.
+2. **The employee finds it.** Their browser reads the whole list and tries their keys on every salary. Only their own open.
+3. **The employee proves it.** The browser makes a proof that says "one salary in this list is mine", and not which one.
+4. **The relayer sends the proof.** It pays the network fee, so the employee's wallet does not show up.
+5. **The salary moves** to the employee's private account. Nothing on Stellar connects it to their wallet, until they move money between the two.
+
+### Who does what
+
+The browser makes every key and every proof, and all keys come from one signature of the wallet. The four services only pass things on:
+
+| Part            | What it does                                                                               | What it cannot do        |
+| --------------- | ------------------------------------------------------------------------------------------ | ------------------------ |
+| **Relayer**     | Pays the network fees of employees and sends what they signed                              | Take or change a payment |
+| **Keeper**      | Sends the salaries of a payday, and delivers USDC from other chains                        | Take or change a payment |
+| **Indexer**     | Keeps old events, which Stellar's servers drop after about 7 days                          | See a private amount     |
+| **MCP service** | Connects AI agents to the open Sealary page, through MCP, the usual way to give them tools | Approve a change         |
+
+### Why there is a relayer
+
+Every transaction on Stellar shows who sent it and paid its fee. If an employee's wallet sent its own proof, the proof would hide which salary it is, but everyone would see the wallet. So the private account only signs, and the [relayer](apps/relayer) sends the transaction and pays the fee in XLM. It cannot change the amount or the recipient, because that would break the signature.
+
+The account and the wallet stay apart until money moves between them. Whoever wants to keep it that way sends their USDC to another address than the wallet they sign in with. An employee can also pay the network fees with their own XLM instead of using the relayer.
+
+<a name="what-sealary-charges"></a>
+
+<h2 align="center">💵 What Sealary charges 💵</h2>
+
+| Who      | For what                                           | Fee                                                         |
+| -------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| Company  | Converting USDC to cUSDC                           | 0.25%, less the salary fees it paid since                   |
+| Company  | Each salary                                        | 0.20 USDC                                                   |
+| Employee | Adding a salary, and 5 transactions after each one | Free                                                        |
+| Employee | Later transactions through the relayer             | 0.20 USDC to send, 0.25% but at least 0.20 USDC to unshield |
+| Employee | Shielding their own USDC, which makes it cUSDC     | 0.25%                                                       |
+| Anyone   | Bringing USDC from another chain                   | 0.1%, at least 0.20 USDC                                    |
+
+For example, a company pays 10 people 3,000 USDC each. In the first month it pays 77 USDC: 75 for converting 30,000 USDC, and 2 for the salaries. In the next month those 2 USDC come off the 75, so from then on it pays 75 USDC a month.
+
+<a name="how-stellar-is-used"></a>
+
+<h2 align="center">⭐ How Stellar is used ⭐</h2>
+
+- **Private balances:** the cUSDC token is built on OpenZeppelin's `stellar-confidential` library. Sealary adds the shared list of salaries, and pays up to 25 salaries with one proof, so 200 people take 8 payments.
+- **Proofs that hide their inputs:** the available Soroban verifier checks a kind of Noir proof that does not hide its inputs. Sealary's [verifier contract](contracts/verifier/src/hiding.rs) checks the kind that does, with the BN254 functions of Protocols 25 and 26. The lists of salaries use Poseidon, also from Protocol 25.
+- **Contract accounts:** every company and every employee has an account contract that checks two signatures, Ed25519 and the post-quantum ML-DSA-65, which Protocol 30 brought in November 2026.
+- **Payroll and budget contracts:** a payroll contract pays only the people in a run, once each. A budget contract limits whom an AI agent can pay and until when, and the token limits how much.
+- **USDC from other chains:** a bridge contract receives it from Base, Ethereum, Arbitrum and Arc through Circle's CCTP.
+- **Wallets:** they connect through Stellar Wallets Kit.
+- **Stellar's built-in exchange:** it sells the test USDC for test XLM, so nobody needs a faucet with a CAPTCHA.
+
+### Contracts on testnet
+
+| Contract                   | ID, which opens it on Stellar Expert                                                                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Confidential token (cUSDC) | [`CAMIYQ3TTBJZTAYP3NVHLQ2CYOT4ZYIIAMZRTF4ZSM7TEF5JTERFA6CZ`](https://stellar.expert/explorer/testnet/contract/CAMIYQ3TTBJZTAYP3NVHLQ2CYOT4ZYIIAMZRTF4ZSM7TEF5JTERFA6CZ) |
+| Proof verifier             | [`CCTNS3S3OZAXJM6GSU5JLP5NPSRNDJH5S5ZAJBNJRWRGQ6YSIXVPRELW`](https://stellar.expert/explorer/testnet/contract/CCTNS3S3OZAXJM6GSU5JLP5NPSRNDJH5S5ZAJBNJRWRGQ6YSIXVPRELW) |
+| Auditor registry           | [`CAVAHCZXPU6QXKJCYO2GXGCYP2UAKZBOJRMM4NKGKZTVDH54XOANBC4R`](https://stellar.expert/explorer/testnet/contract/CAVAHCZXPU6QXKJCYO2GXGCYP2UAKZBOJRMM4NKGKZTVDH54XOANBC4R) |
+| Account factory            | [`CD4FYFJGZ5WERP6SPMJ2GTAS4I7OCOILJXLKP4HUE6KVXUJPN25YXO2M`](https://stellar.expert/explorer/testnet/contract/CD4FYFJGZ5WERP6SPMJ2GTAS4I7OCOILJXLKP4HUE6KVXUJPN25YXO2M) |
+| Bridge                     | [`CBZ5MIQXNFD2YVJIK43GT4U7KZVHPVTHFLAKFF2DPRGGCF7XK7JQHAYG`](https://stellar.expert/explorer/testnet/contract/CBZ5MIQXNFD2YVJIK43GT4U7KZVHPVTHFLAKFF2DPRGGCF7XK7JQHAYG) |
+| Circle's testnet USDC      | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
+
+Accounts, payrolls and agent budgets are created per user, so they have no fixed ID.
+
+<a name="how-zero-knowledge-proofs-are-used"></a>
+
+<h2 align="center">🔐 How zero-knowledge proofs are used 🔐</h2>
+
+A zero-knowledge proof shows that a statement is true and tells nothing else. Sealary makes them on the user's own computer, and the verifier contract checks them on Stellar.
+
+| When                      | What the proof shows                                                              | What it does not tell                                |
+| ------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| An employee adds a salary | One salary in the shared list is locked to my wallet, and it goes to this account | Which salary it is, whose wallet it is, and how much |
+| A company pays            | The money set aside for the run covers these salaries, up to 25 in one proof      | How much each salary is                              |
+| Someone sends cUSDC       | The balance covers the payment                                                    | The balance and the amount                           |
+
+The first one is Sealary's own circuit, written in Noir: [`circuits/claim`](circuits/claim/src/main.nr). It also gives a number that belongs to one salary, and the contract accepts that number once, so nobody can take a salary twice.
+
+When an employee proves a salary to a landlord or a bank, that is not a zero-knowledge proof. It opens this one salary for this one request, and the page that checks it compares it with Stellar.
+
+<a name="what-is-private"></a>
+
+<h2 align="center">👀 How the privacy works 👀</h2>
+
+Four things work together, and each one hides something else:
+
+1. **Encrypted amounts.** Balances and salaries are on Stellar only in encrypted form. Only the owner can read them, and those the owner gives access to, such as an accountant.
+2. **One list for all companies.** A salary does not go to a person, but into a shared list, locked to an address that nobody can read there.
+3. **A proof instead of a name.** The employee proves that one salary in the list is theirs, and the proof does not say which one.
+4. **A relayer as the sender.** The employee's wallet does not show up as the sender.
+
+For example, three companies pay 50 people today. Everyone sees that 50 salaries were added to the list. When one of the 50 takes theirs out, everyone sees that a salary left the list, but not which of the 50 it was, which company paid it, or how much it was.
+
+### What everyone can see, and what stays private
+
+| Everyone can see                                  | Stays private                                             |
+| ------------------------------------------------- | --------------------------------------------------------- |
+| When a payroll contract paid, and how many people | Whom it paid, how much, and the company's name            |
+| That an account added a salary                    | Which salary it was, who paid it, and whose account it is |
+| Which wallets joined Sealary as employees         | Which companies pay them, or whether any does             |
+| Amounts that go in and out of the private balance | The private balance, and every payment from it            |
+| Whom an agent budget can pay, and when it paid    | How much, and what for                                    |
+
+### Limits
+
+- **The contracts, the circuit and the verifier are not audited.**
+- **The website has to be trusted.** A signed-in page holds every key, so a tampered page could take the money of anyone who signs in there.
+- **A salary hides only among those that wait.** With few users, it is easier to guess.
+- **The relayer could read some salaries.** This is possible until an employee has a key from the company itself. It can never take them.
+- **Ending an accountant's access does not erase what they could read.** The encrypted records stay on Stellar, so the time before stays readable to them.
+- **The proofs are not post-quantum.** The accounts also check a post-quantum signature, but the proofs rely on elliptic curves, as the token library does.
+
+<a name="sdk"></a>
+
+<h2 align="center">📦 SDK and npm packages 📦</h2>
+
+| Package                            | What it is for                                                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@sealary/sdk`](packages/sdk)     | Private payroll from your own code: accounts, payroll runs, paydays, salaries, payment proofs, ledgers, budgets for agents and USDC from other chains |
+| [`@sealary/agent`](packages/agent) | Lets Claude Code or Codex pay from a budget, and encrypts the messages between an agent and the open Sealary page. It runs on your own computer       |
+
+As of December 27, 2026, neither is on npm yet. You can already use the SDK in another project. Build its package file in this repository, with pnpm 12:
+
+```sh
+pnpm install
+pnpm --filter @sealary/sdk pack
+```
+
+Then install that file in your project, which needs `"type": "module"` in its `package.json`:
+
+```sh
+npm install /path/to/sealary-sdk-0.1.0.tgz @stellar/stellar-sdk@17
+```
+
+This program makes a new wallet and works out its private account. All keys of the account come from one signature of the wallet:
+
+```js
+import { Keypair } from "@stellar/stellar-sdk";
+import { SealaryClient, unlockAccount } from "@sealary/sdk";
+
+const client = new SealaryClient(); // uses the contracts on testnet
+const wallet = Keypair.random();
+const signMessage = async (message) => wallet.signMessage(message);
+
+const account = await unlockAccount(client, signMessage, wallet.publicKey());
+console.log("Private account:", account.address);
+```
+
+The [SDK's guide](packages/sdk/README.md) goes on from there, and [`run-payroll.ts`](packages/sdk/examples/run-payroll.ts) is a complete run, from an empty wallet to a salary in an employee's private balance.
+
+<a name="code-map"></a>
+
+<h2 align="center">📁 Code map 📁</h2>
+
+| Folder                                                        | What is in it                                                                                                                                                             |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contracts/`                                                  | The Rust contracts: token, verifier, account, account factory, payroll, budget, auditor registry and bridge                                                               |
+| `circuits/claim/`                                             | The proof that one salary in the list is mine                                                                                                                             |
+| `packages/sdk/`                                               | `@sealary/sdk`, which holds every rule about keys, proofs and payments, with a folder in `src/` for each topic. `examples/run-payroll.ts` is a complete run               |
+| `packages/agent/`                                             | `@sealary/agent`, which pays from a budget on the owner's computer                                                                                                        |
+| `packages/service-kit/`                                       | What the four services share                                                                                                                                              |
+| `apps/web/`                                                   | The web app and its guides (Next.js)                                                                                                                                      |
+| `apps/relayer/`, `apps/keeper/`, `apps/indexer/`, `apps/mcp/` | The four services                                                                                                                                                         |
+| `scripts/`                                                    | `run.mjs` and `start.ts` behind the commands above, the demo in `demo/`, the checks on testnet in `e2e/`, the attacks on AI agents in `agent-attacks/`, and `deployment/` |
+
+<a name="license"></a>
+
+<h2 align="center">📜 License 📜</h2>
+
+Sealary is released under the [MIT License](LICENSE), with all its contracts, services and packages. What the SDK contains from others is in [THIRD-PARTY-LICENSES](packages/sdk/THIRD-PARTY-LICENSES).
+
+For testnet only, with money that has no value. Not financial, tax or legal advice.

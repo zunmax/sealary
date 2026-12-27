@@ -1,0 +1,150 @@
+/** Three rows tall when loading, empty or short; it grows with its rows up to --frame-h, less on a short screen, and then
+scrolls. The column headings come on top of that height. */
+.frame {
+  flex: none;
+  min-width: 0;
+  min-height: calc(var(--row-h) * 3);
+  max-height: calc(min(var(--frame-h), 62dvh) + var(--head-h, 0px));
+}
+/** In :where, so a list that hides its headings when narrow can set this to 0px. */
+:where(.frame[data-head]) {
+  --head-h: 36px;
+}
+/** Beside another card: takes the height the row gives it, so a long list scrolls and never makes the row taller. */
+.frame[data-fill] {
+  flex: 1 1 0px;
+  min-height: min(var(--frame-h), 62dvh);
+  max-height: none;
+}
+
+/** The 6px scrollbar and 8px beside it sit in the card's padding, so the rows end on the card's edge line with or without it.
+`auto` rows would shrink to their min-height when the frame is full, and text on two lines would run into the next row. */
+.list {
+  list-style: none;
+  grid-auto-rows: max-content;
+  margin-right: -14px;
+  padding-right: 8px;
+  scrollbar-gutter: stable;
+}
+/** Not `both`: Chrome then keeps counting the last row's lower start, and a list that fits gets a scrollbar. */
+.list > li {
+  animation: row-in 0.45s var(--ease-out) backwards;
+}
+.list > li:nth-child(2) {
+  animation-delay: 40ms;
+}
+.list > li:nth-child(3) {
+  animation-delay: 80ms;
+}
+.list > li:nth-child(4) {
+  animation-delay: 120ms;
+}
+.list > li:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+
+/** A subgrid of the list, like its rows, so each heading sits over its column. --row-pad is the rows' side padding. */
+.list > .head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: var(--head-h);
+  min-height: 0;
+  padding: 0 var(--row-pad, 0px);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  animation: none;
+}
+.head span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.head [data-end] {
+  text-align: right;
+}
+.list > .head + li {
+  border-top: 0;
+}
+.list > .more {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--row-h);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 14px;
+  color: var(--muted);
+  padding: 16px 24px;
+}
+.empty > * {
+  animation: var(--keyframes-swap) 0.4s var(--ease-out) both;
+}
+
+.frame:not(.list, .empty) {
+  overflow: hidden;
+}
+.skeleton {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 88px;
+  grid-template-rows: auto auto;
+  gap: 6px 14px;
+  align-items: center;
+  height: var(--row-h);
+  border-top: 1px solid var(--line);
+  animation: var(--keyframes-pulse) 1.4s var(--ease) infinite both;
+}
+.skeleton:first-child {
+  border-top: 0;
+}
+.skeleton i {
+  display: block;
+  height: 10px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.skeleton i:first-child {
+  grid-row: 1 / span 2;
+  height: 36px;
+}
+.skeleton i:nth-child(2) {
+  width: 62%;
+  align-self: end;
+}
+.skeleton i:nth-child(3) {
+  width: 38%;
+  align-self: start;
+}
+.skeleton i:nth-child(4) {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

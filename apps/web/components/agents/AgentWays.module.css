@@ -1,0 +1,7 @@
+/** The cards lay out as if they were the page's own children. */
+.way {
+  display: contents;
+}
+.way[hidden] {
+  display: none;
+}

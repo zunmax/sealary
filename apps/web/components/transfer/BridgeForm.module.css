@@ -1,0 +1,14 @@
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.details dt {
+  color: var(--muted);
+}
+.details dd {
+  font-weight: 600;
+}

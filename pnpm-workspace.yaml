@@ -1,0 +1,60 @@
+packages:
+  - apps/*
+  - packages/*
+  - scripts
+
+# The versions of what several packages use, asked for as "catalog:".
+catalog:
+  "@modelcontextprotocol/client": "2.6.0"
+  "@modelcontextprotocol/server": "2.6.0"
+  "@noble/curves": "2.5.2"
+  "@noble/hashes": "2.5.1"
+  "@stellar/stellar-sdk": "17.5.0"
+  # The major version of Node.js in .nvmrc.
+  "@types/node": "24.19.5"
+  stellar-confidential-token-sdk: "github:brozorec/stellar-confidential-token-sdk#aad17069714713bcb36fa376d0f2a87743e8e2a7"
+  tsdown: "0.23.12"
+  tsx: "4.23.16"
+  # typescript-eslint does not support TypeScript 7.
+  typescript: "6.0.3"
+  zod: "4.6.7"
+
+# Minutes a release must be public before it can be installed, so that a hijacked one is likely found first.
+minimumReleaseAge: 1440
+
+# "-" leaves a package out: the wallet kit needs these only for wallets Sealary does not offer (see apps/web/lib/stellar/wallet.ts).
+# The confidential-token SDK asks for older versions of three packages, and its patch below makes it work with those used here.
+# The versions of axios and semver replace releases with published vulnerabilities that other packages still ask for.
+overrides:
+  "@creit.tech/stellar-wallets-kit>@albedo-link/intent": "-"
+  "@creit.tech/stellar-wallets-kit>@hot-wallet/sdk": "-"
+  "@creit.tech/stellar-wallets-kit>@ledgerhq/hw-app-str": "-"
+  "@creit.tech/stellar-wallets-kit>@ledgerhq/hw-transport": "-"
+  "@creit.tech/stellar-wallets-kit>@ledgerhq/hw-transport-webusb": "-"
+  "@creit.tech/stellar-wallets-kit>@metamask/connect-stellar": "-"
+  "@creit.tech/stellar-wallets-kit>@reown/appkit": "-"
+  "@creit.tech/stellar-wallets-kit>@trezor/connect-web": "-"
+  "@creit.tech/stellar-wallets-kit>@walletconnect/sign-client": "-"
+  "@creit.tech/stellar-wallets-kit>@walletconnect/types": "-"
+  "stellar-confidential-token-sdk>@noble/curves": "catalog:"
+  "stellar-confidential-token-sdk>@noble/hashes": "catalog:"
+  "stellar-confidential-token-sdk>@stellar/stellar-sdk": "catalog:"
+  "axios@>=1 <1.22.0": "^1.22.0"
+  "semver@>=7 <7.8.6": "^7.8.6"
+
+# Uses Stellar SDK 17 and noble 2 the way they work now. The files it changes are the compiled ones.
+patchedDependencies:
+  stellar-confidential-token-sdk: patches/stellar-confidential-token-sdk.patch
+
+# Which packages may run a script when they are installed. The confidential-token SDK comes from Git and compiles itself.
+allowBuilds:
+  esbuild: false
+  msgpackr-extract: false
+  sharp: false
+  "stellar-confidential-token-sdk@https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7": true
+  unrs-resolver: false
+
+# tsdown offers instructions for AI agents, which this project does not keep.
+permissions:
+  tsdown:
+    skills: false

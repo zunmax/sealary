@@ -1,0 +1,141 @@
+{
+  "recordedAt": "2026-12-27T09:19:16.305Z",
+  "accounts": [
+    {
+      "name": "Company's wallet",
+      "address": "GAKIOH6UBPRCD7KBRSWAK5LUIWEYFAOQEFFZKUWOEF4MO66BRYCKYJ5H",
+      "about": "A new wallet with test XLM. It pays the company's gas."
+    },
+    {
+      "name": "Company's account",
+      "address": "CBNGLU2LUKHHE7NHDVR4VJYRK6PYR7JQROE7ZO2TMV2VBMK2NRNOMQO3",
+      "about": "The Sealary account that holds the company's private balance."
+    },
+    {
+      "name": "Employee's wallet",
+      "address": "GDDNFVND56D5WRHN5BLASX3PH27KY4DSUKAZC3U2SB6SNCKIKGBIFZS6",
+      "about": "The address that the company pays. It never gets XLM, so Stellar Expert does not know it."
+    },
+    {
+      "name": "Employee's account",
+      "address": "CD3ASVUQAWLGX2M7RWRJFMZWMSOJWES6I5OCQ32WGAJLZNHVIAEV22AW",
+      "about": "The Sealary account that the salary goes to. Nothing on Stellar links it to the wallet."
+    },
+    {
+      "name": "Receiving wallet",
+      "address": "GAWXQBMSGSP4K4JTRESFHHFY7GK2O23SETXCBJSUJDOJT7VS2YQS4ZYQ",
+      "about": "An ordinary wallet, to which the employee sends public USDC."
+    },
+    {
+      "name": "Stranger's wallet",
+      "address": "GANWREDK6FNLTTU2ZXMESVGKFQ4F7W4C5KRCZ57RGY2DNNJ22B5A7F2Y",
+      "about": "It tries to take the employee's salary."
+    }
+  ],
+  "steps": [
+    {
+      "title": "The company opens its account and buys test USDC",
+      "text": "The company's wallet creates a Sealary account. Then it buys 50 of Circle's test USDC on Stellar's built-in exchange.",
+      "everyoneSees": "The new account, the wallet that created it, and the 50 USDC in that wallet. A company's wallet and account are linked in public.",
+      "staysHidden": "",
+      "transactions": [
+        "cb31efb95cfe7b18573974cfca6557598f1433194a07fa93b31bd42a5e965501",
+        "a1b164d7a077f5cd1ab34388b0b839be3227e68d72cf64350939d8ab84f6b5fe"
+      ]
+    },
+    {
+      "title": "The company converts 30 USDC to private cUSDC",
+      "text": "Sealary's fee for this is 0.25%, so 29.925 cUSDC arrive in the company's account.",
+      "everyoneSees": "The 30 USDC and the fee.",
+      "staysHidden": "Every balance of the account from its first private payment on.",
+      "transactions": [
+        "7c1ab2a59036efdffe93d149765793aa9c29dbb6682fcfbd329b5010113659d3",
+        "0e8b77826994e0b533193665bb334867eb7f1ffa45bb96a6f22d4844768dda7b"
+      ]
+    },
+    {
+      "title": "The company creates its payroll contract",
+      "text": "Every company has a payroll contract of its own. It pays the salaries of a run, and nothing else.",
+      "everyoneSees": "The new contract, and the company it belongs to.",
+      "staysHidden": "",
+      "transactions": [
+        "179523942e01d4cd501905002cdb05920a67ad0c60814cef911e1a2fb0b3c59d"
+      ]
+    },
+    {
+      "title": "The company pays 10 cUSDC to an address that never used Sealary",
+      "text": "The company needs only the employee's Stellar address. It also leaves a key with the relayer, with which the employee can find the salary later. That key cannot move money.",
+      "everyoneSees": "That this company paid one salary, and when.",
+      "staysHidden": "The employee's address, the amount, and how much the company has left.",
+      "transactions": [
+        "a6a01d94f22cc7b14058acb53c66fe07adbdc0443e24687404d39ac851761434",
+        "06a8b0fba676f602ea09b2183f6b8cd4ef676324c0c8b5683fe22ea53ffd03c4"
+      ]
+    },
+    {
+      "title": "The employee signs in and finds the salary",
+      "text": "The employee's wallet signs messages, but no transaction. The relayer puts the sign-in on Stellar and passes on the key that the company left.",
+      "everyoneSees": "That this address uses Sealary.",
+      "staysHidden": "Which company pays the employee, and whether any company does.",
+      "transactions": [
+        "7b2c6e34706e0b8c51d145f5c26c77fcb9909c4eab933097c3f24d948f40b011"
+      ]
+    },
+    {
+      "title": "The employee adds the salary to a private account",
+      "text": "The employee proves that one salary in the list is theirs, without saying which one. The relayer then creates their account and adds the salary to it.",
+      "everyoneSees": "A new account, and that some salary from the list went to it.",
+      "staysHidden": "Which salary it was, its amount, the company that paid it, and the wallet that the account belongs to.",
+      "transactions": [
+        "598be4e32a4e795ad75ee2e003afc793b1936470492cfeb53953d52590085956",
+        "2c9d3e8735635df9ba1ee1b538343e5647a7ce6f406ebcc199fe677f12669355"
+      ]
+    },
+    {
+      "title": "The employee sends 4 USDC to an ordinary wallet",
+      "text": "The receiving wallet first allows USDC. The employee then unshields 4 cUSDC and sends the public USDC to that wallet. The relayer pays the gas.",
+      "everyoneSees": "That this account unshielded 4 USDC, and the wallet that received them.",
+      "staysHidden": "The salary, the company, the employee's own wallet, and how much is left in the account.",
+      "transactions": [
+        "22373f28d53ccbdb83397d4a296351137166b86b4ee1f0db284dca3246ad071f",
+        "c8f0b915ec9c2cc33b1b6732e0d83717d0efaa5e4c8d43c92fd55a578737eeaa",
+        "5653f55a8a1d05d262b65661162ae982f2edb2160ac283f9e6ef7bf95c902a02"
+      ]
+    },
+    {
+      "title": "The company shares its books with an accountant",
+      "text": "The accountant gives the company an access code. With one transaction, the company lets the owner of that code read its books, but not move its money.",
+      "everyoneSees": "That the company's account saved something encrypted.",
+      "staysHidden": "Who the accountant is, and everything in the books.",
+      "transactions": [
+        "c89a250d0e82aa8e34312a96c4c53a55ce63d4cdb3d529588171587f21665bd5"
+      ]
+    }
+  ],
+  "refused": [
+    {
+      "title": "A stranger adds the employee's salary",
+      "reason": "Only the employee's account can sign for it."
+    },
+    {
+      "title": "The employee adds the same salary twice",
+      "reason": "The token keeps a mark of every added salary, which does not show whose it is."
+    }
+  ],
+  "checks": [
+    "The company's wallet holds 50 USDC.",
+    "The company's keys decrypt a private balance of 29.925 cUSDC.",
+    "The payroll contract has the address that was calculated before.",
+    "The token has registered the contract.",
+    "The contract says that 1 of 1 salaries is paid.",
+    "The company's private balance is 10.2 cUSDC lower: the salary, and Sealary's fee of 0.20.",
+    "Stellar lists the employee's address as signed in.",
+    "The employee's keys find one salary of 10 cUSDC in the public list.",
+    "The proof contains neither the employee's wallet nor the company.",
+    "The employee's keys decrypt a private balance of 10 cUSDC.",
+    "The employee's wallet still does not exist on Stellar.",
+    "The receiving wallet holds 4 USDC.",
+    "The employee's private balance is 6 cUSDC.",
+    "The accountant reads the salary of 10 cUSDC and the address of the employee."
+  ]
+}

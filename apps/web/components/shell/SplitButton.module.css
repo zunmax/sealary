@@ -1,0 +1,55 @@
+.split {
+  display: inline-flex;
+  height: 42px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.22) inset,
+    0 8px 20px -10px var(--accent);
+}
+.main,
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color 0.2s var(--ease);
+}
+.main {
+  padding: 0 16px;
+}
+.more {
+  padding: 0 10px;
+  border-left: 1px solid color-mix(in oklab, var(--on-accent) 25%, transparent);
+  color: inherit;
+}
+.main:hover,
+.more:hover {
+  background: var(--accent-strong);
+}
+.more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.more svg {
+  transition: transform 0.2s var(--ease);
+}
+
+.menu {
+  min-width: 200px;
+}
+.menu a {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 500;
+}
+.menu a:hover {
+  background: var(--accent-soft);
+}

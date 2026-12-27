@@ -1,0 +1,314 @@
+/** Hard-edged dots, drawn with a gradient function as the dot texture, fading out toward the edges. */
+.art {
+  position: relative;
+  height: 176px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1.4px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(60% 70% at 50% 50%, #000 20%, transparent 75%);
+}
+.art > * {
+  position: relative;
+}
+
+/** Shared surface for every small piece drawn on the tint. */
+.balance,
+.window,
+.batch,
+.sig,
+.proof {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: 0 10px 24px -16px rgb(15 23 32 / 0.45);
+}
+
+/** Private balance: the amount is redaction blocks that keep re-sealing. */
+.balance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.badge {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.redacted {
+  display: flex;
+  gap: 4px;
+}
+.redacted i {
+  width: 14px;
+  height: 22px;
+  border-radius: 1px;
+  background: var(--ink);
+  animation: seal 2.4s var(--ease) infinite;
+}
+.unit {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+@keyframes seal {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.25;
+  }
+}
+
+/** Payroll contract: a payment window, and each employee ticked once inside it. */
+.window {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  width: min(240px, 80%);
+}
+.track {
+  position: relative;
+  height: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 1px;
+}
+.track i {
+  position: absolute;
+  inset: -1px auto -1px 0;
+  width: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: fill 3.2s var(--ease) infinite;
+}
+.people {
+  display: flex;
+  justify-content: space-between;
+}
+.person {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.person b {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: var(--good);
+  color: var(--surface);
+  animation: tick 3.2s var(--ease) infinite both;
+  animation-delay: inherit;
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  60%,
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes tick {
+  0%,
+  10% {
+    scale: 0;
+  }
+  18%,
+  85% {
+    scale: 1;
+  }
+  95%,
+  100% {
+    scale: 0;
+  }
+}
+
+/** Batched payments: three payments folded into one transaction. */
+.batch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+.payments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 12px;
+  border-right: 1px dashed var(--line-strong);
+}
+.payments > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  animation: slide 2.8s var(--ease-out) infinite both;
+}
+.payments i {
+  width: 26px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+}
+.payments i:last-child {
+  width: 40px;
+  background: var(--good-soft);
+  border-color: color-mix(in oklab, var(--good) 40%, transparent);
+}
+.tx {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--good);
+  white-space: nowrap;
+}
+@keyframes slide {
+  0% {
+    opacity: 0;
+    translate: -10px 0;
+  }
+  18%,
+  82% {
+    opacity: 1;
+    translate: 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 6px 0;
+  }
+}
+
+/** The shared list of salaries: any of the squares could be the one that is meant. */
+.list {
+  display: grid;
+  grid-template-columns: repeat(6, 22px);
+  gap: 6px;
+}
+.list i {
+  height: 22px;
+  border-radius: 2px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  animation: pick 7.2s steps(1) infinite;
+  animation-delay: calc(var(--i) * 0.6s);
+}
+@keyframes pick {
+  0% {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  8.33%,
+  100% {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+}
+
+/** Post-quantum: two signatures on every move of money. */
+.sigs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sig {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sigStrong {
+  border-color: var(--accent-line);
+  color: var(--accent-strong);
+  animation: glow 2.6s var(--ease) infinite;
+}
+.plus {
+  font-size: 18px;
+  color: var(--muted);
+}
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--accent-soft);
+  }
+}
+
+/** Verification: one payment shown; the others stay out of view. */
+.proofs {
+  position: relative;
+  width: 168px;
+  height: 108px;
+}
+.proof {
+  position: absolute;
+  inset: 0;
+}
+.proof:nth-child(1) {
+  translate: 18px -14px;
+  opacity: 0.45;
+  filter: blur(2px);
+}
+.proof:nth-child(2) {
+  translate: 9px -7px;
+  opacity: 0.7;
+  filter: blur(1px);
+}
+.proofShown {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  color: var(--good);
+  animation: lift 3s var(--ease) infinite;
+}
+.proofShown i {
+  height: 7px;
+  border-radius: 1px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.proofShown i:last-child {
+  width: 60%;
+}
+@keyframes lift {
+  0%,
+  100% {
+    translate: 0;
+  }
+  50% {
+    translate: 0 -4px;
+  }
+}

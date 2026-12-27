@@ -1,0 +1,68 @@
+/** Grows to the bottom of the work area (the page is a flex column), so every gate state has the same size. */
+.gate {
+  flex: 1;
+  min-height: 360px;
+}
+/** A grid of cards holding a gate stretches too, so the gate's row reaches the bottom along with it. */
+:global(.page) > :global(.grid):has(.gate) {
+  flex: 1;
+}
+.problem {
+  padding: 20px 20px 0;
+}
+.well {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 40px 24px;
+}
+.art {
+  position: relative;
+  width: min(220px, 60%);
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  overflow: hidden;
+  color: var(--accent);
+  border-radius: var(--r-lg);
+  background: var(--recess);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.well h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.well p {
+  max-width: 460px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+/** Loading: each dot swells and brightens in turn along the diagonals. The delays are negative so the wave is already
+moving on the first frame; with reduced motion the dots stay lit. The outer 2fr tracks are the margin around the 7 × 7
+dots, which scales with the tile, unlike a % padding. */
+.loading {
+  display: grid;
+  grid-template: 2fr repeat(7, 1fr) 2fr / 2fr repeat(7, 1fr) 2fr;
+  place-items: center;
+}
+.loading span {
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  animation: dot-wave 1.6s var(--ease) infinite;
+  animation-delay: calc(var(--wave) * 90ms - 1.6s);
+}
+@keyframes dot-wave {
+  0%,
+  60%,
+  100% {
+    opacity: 0.22;
+    scale: 0.55;
+  }
+  30% {
+    opacity: 1;
+    scale: 1;
+  }
+}

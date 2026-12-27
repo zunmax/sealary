@@ -1,0 +1,300 @@
+diff --git a/dist/chain/admin.js b/dist/chain/admin.js
+--- a/dist/chain/admin.js
++++ b/dist/chain/admin.js
+@@ -27,7 +27,7 @@ import { complianceConfigVal, optionAddr } from "./factory.js";
+ import { encodeClawbackData } from "./payload.js";
+ const addr = (a) => new Address(a).toScVal();
+ const sym = (s) => xdr.ScVal.scvSymbol(s);
+-const isVoid = (v) => v.switch().name === "scvVoid";
++const isVoid = (v) => v.type === "scvVoid";
+ /** Role symbols of the compliant-token example. */
+ export const TOKEN_ROLES = {
+     freezer: "freezer",
+@@ -64,7 +64,7 @@ export async function readComplianceConfig(client, tokenId) {
+  * far — the value the auditor binds into the next clawback proof.
+  */
+ export async function clawbackNonce(client, tokenId, account) {
+-    return (await client.simulate(tokenId, "clawback_nonce", [addr(account)])).u32();
++    return (await client.simulate(tokenId, "clawback_nonce", [addr(account)])).u32;
+ }
+ /** `allowed(account)` on an allowlist policy. */
+ export async function isAllowed(client, policyId, account) {
+diff --git a/dist/chain/client.js b/dist/chain/client.js
+--- a/dist/chain/client.js
++++ b/dist/chain/client.js
+@@ -36,9 +36,9 @@ export function keypairSigner(secret, networkPassphrase) {
+     return {
+         publicKey: kp.publicKey(),
+         async sign(txXdrBase64) {
+-            const tx = TransactionBuilder.fromXDR(txXdrBase64, networkPassphrase);
++            const tx = TransactionBuilder.fromXdr(txXdrBase64, networkPassphrase);
+             tx.sign(kp);
+-            return tx.toXDR();
++            return tx.toXdr();
+         },
+     };
+ }
+@@ -154,14 +154,14 @@ export class ChainClient {
+             new Address(owner).toScVal(),
+             new Address(spender).toScVal(),
+         ]);
+-        return retval.b();
++        return retval.b;
+     }
+     /** Fetch auditor key `K_aud` (BytesN<64>) for an `auditor_id`. */
+     async auditorKey(auditorId) {
+         const retval = await this.simulate(this.cfg.contracts.auditor, "get_key", [
+             xdr.ScVal.scvU32(auditorId),
+         ]);
+-        return pointFromBytes(new Uint8Array(retval.bytes()));
++        return pointFromBytes(new Uint8Array(retval.bytes.value));
+     }
+     async latestLedger() {
+         return (await this.server.getHealth()).latestLedger;
+@@ -186,8 +186,8 @@ export class ChainClient {
+             throw new Error(`simulate ${method} failed: ${sim.error}`);
+         }
+         const assembled = rpc.assembleTransaction(tx, sim).build();
+-        const signedXdr = await signer.sign(assembled.toXDR());
+-        const signedTx = TransactionBuilder.fromXDR(signedXdr, this.cfg.networkPassphrase);
++        const signedXdr = await signer.sign(assembled.toXdr());
++        const signedTx = TransactionBuilder.fromXdr(signedXdr, this.cfg.networkPassphrase);
+         const send = await this.server.sendTransaction(signedTx);
+         if (send.status === "ERROR") {
+             throw new Error(`send ${method} rejected: ${JSON.stringify(send.errorResult)}`);
+@@ -220,34 +220,34 @@ function sleep(ms) {
+  * fails much later, inside commitment arithmetic.
+  */
+ function parseAccount(val) {
+-    const entries = val.map();
++    const entries = val.map;
+     if (!entries)
+         throw new Error("expected ScMap for ConfidentialAccount");
+     const out = {};
+     for (const e of entries) {
+-        const key = e.key().sym().toString();
++        const key = e.key.sym.toString();
+         switch (key) {
+             case "spending_public_key":
+-                out.spendingKey = pointFromBytes(new Uint8Array(e.val().bytes()));
++                out.spendingKey = pointFromBytes(new Uint8Array(e.val.bytes.value));
+                 break;
+             case "viewing_public_key":
+-                out.viewingPublicKey = pointFromBytes(new Uint8Array(e.val().bytes()));
++                out.viewingPublicKey = pointFromBytes(new Uint8Array(e.val.bytes.value));
+                 break;
+             case "spendable_commitment":
+-                out.spendableBalance = pointFromBytes(new Uint8Array(e.val().bytes()));
++                out.spendableBalance = pointFromBytes(new Uint8Array(e.val.bytes.value));
+                 break;
+             case "receiving_commitment":
+-                out.receivingBalance = pointFromBytes(new Uint8Array(e.val().bytes()));
++                out.receivingBalance = pointFromBytes(new Uint8Array(e.val.bytes.value));
+                 break;
+             case "auditor_id":
+-                out.auditorId = e.val().u32();
++                out.auditorId = e.val.u32;
+                 break;
+         }
+     }
+     const missing = ["spendingKey", "viewingPublicKey", "spendableBalance", "receivingBalance", "auditorId"].filter((k) => out[k] === undefined);
+     if (missing.length > 0) {
+         throw new Error(`ConfidentialAccount is missing ${missing.join(", ")} — the contract's field names ` +
+-            `(${entries.map((e) => e.key().sym().toString()).join(", ")}) do not match this SDK build`);
++            `(${entries.map((e) => e.key.sym.toString()).join(", ")}) do not match this SDK build`);
+     }
+     return out;
+ }
+@@ -257,13 +257,13 @@ function parseAccount(val) {
+  * for the same reason as in {@link parseAccount}.
+  */
+ export function parseDelegation(val) {
+-    const entries = val.map();
++    const entries = val.map;
+     if (!entries)
+         throw new Error("expected ScMap for SpenderDelegation");
+     const out = {};
+-    const bytes = (e) => new Uint8Array(e.val().bytes());
++    const bytes = (e) => new Uint8Array(e.val.bytes.value);
+     for (const e of entries) {
+-        switch (e.key().sym().toString()) {
++        switch (e.key.sym.toString()) {
+             case "allowance_commitment":
+                 out.allowanceCommitment = pointFromBytes(bytes(e));
+                 break;
+@@ -281,14 +281,14 @@ export function parseDelegation(val) {
+                 out.allowanceSalt = fromBytesBE(bytes(e));
+                 break;
+             case "live_until_ledger":
+-                out.liveUntilLedger = e.val().u32();
++                out.liveUntilLedger = e.val.u32;
+                 break;
+         }
+     }
+     const missing = ["allowanceCommitment", "aTilde", "escrowedDvk", "allowanceSalt", "liveUntilLedger"].filter((k) => out[k] === undefined);
+     if (missing.length > 0) {
+         throw new Error(`SpenderDelegation is missing ${missing.join(", ")} — the contract's field names ` +
+-            `(${entries.map((e) => e.key().sym().toString()).join(", ")}) do not match this SDK build`);
++            `(${entries.map((e) => e.key.sym.toString()).join(", ")}) do not match this SDK build`);
+     }
+     return out;
+ }
+diff --git a/dist/chain/events.js b/dist/chain/events.js
+--- a/dist/chain/events.js
++++ b/dist/chain/events.js
+@@ -289,7 +289,7 @@ function parseEvent(ev) {
+     const topics = ev.topic;
+     if (topics.length === 0)
+         return null;
+-    const name = topics[0].sym().toString();
++    const name = topics[0].sym.toString();
+     if (!KNOWN.has(name))
+         return null;
+     const { opIndex, eventIndex } = rpcEventCoords(ev.id);
+@@ -320,7 +320,7 @@ function complianceConfigFrom(data) {
+  * reading as "no policy".
+  */
+ export function decodeComplianceConfig(value) {
+-    const keys = (value.map() ?? []).map((e) => e.key().sym().toString());
++    const keys = (value.map ?? []).map((e) => e.key.sym.toString());
+     const missing = ["policy", "sac_passthrough"].filter((k) => !keys.includes(k));
+     if (missing.length > 0) {
+         throw new Error(`ComplianceConfig is missing ${missing.join(", ")} — the contract's field names ` +
+@@ -331,8 +331,8 @@ export function decodeComplianceConfig(value) {
+ /** XDR-backed {@link EventDataAccessor} over a Map-format event's data `ScMap`. */
+ function dataMap(value) {
+     const byName = new Map();
+-    for (const e of value.map() ?? [])
+-        byName.set(e.key().sym().toString(), e.val());
++    for (const e of value.map ?? [])
++        byName.set(e.key.sym.toString(), e.val);
+     const get = (name) => {
+         const v = byName.get(name);
+         if (!v)
+@@ -340,15 +340,15 @@ function dataMap(value) {
+         return v;
+     };
+     return {
+-        field: (name) => fromBytesBE(new Uint8Array(get(name).bytes())),
+-        point: (name) => pointFromBytes(new Uint8Array(get(name).bytes())),
++        field: (name) => fromBytesBE(new Uint8Array(get(name).bytes.value)),
++        point: (name) => pointFromBytes(new Uint8Array(get(name).bytes.value)),
+         i128: (name) => scValToNative(get(name)),
+-        u32: (name) => get(name).u32(),
+-        bool: (name) => get(name).b(),
++        u32: (name) => get(name).u32,
++        bool: (name) => get(name).b,
+         address: (name) => Address.fromScVal(get(name)).toString(),
+         isNone: (name) => {
+             const v = byName.get(name);
+-            return v === undefined || v.switch().name === "scvVoid";
++            return v === undefined || v.type === "scvVoid";
+         },
+     };
+ }
+diff --git a/dist/chain/factory.js b/dist/chain/factory.js
+--- a/dist/chain/factory.js
++++ b/dist/chain/factory.js
+@@ -91,7 +91,7 @@ export async function deployAllowlistAndToken(client, signer, w, p, salt = rando
+         xdr.ScVal.scvBool(p.sacPassthrough),
+         u32(salt),
+     ], signer);
+-    const vec = r.returnValue?.vec();
++    const vec = r.returnValue?.vec;
+     if (!vec || vec.length !== 2) {
+         throw new Error("deploy_allowlist_and_token: expected a (policy, token) tuple");
+     }
+diff --git a/dist/chain/payload.js b/dist/chain/payload.js
+--- a/dist/chain/payload.js
++++ b/dist/chain/payload.js
+@@ -18,9 +18,7 @@
+ import { xdr } from "@stellar/stellar-sdk";
+ import { pointToBytes } from "../crypto/grumpkin.js";
+ import { toBytes32BE } from "../crypto/field.js";
+-// `scvBytes` is typed for Buffer but accepts any byte view at runtime; normalize
+-// to Buffer so this is correct under both Node and bundlers.
+-const scvBytes = (b) => xdr.ScVal.scvBytes(Buffer.from(b));
++const scvBytes = (b) => xdr.ScVal.scvBytes(b);
+ const pointVal = (p) => scvBytes(pointToBytes(p));
+ const fieldVal = (v) => scvBytes(toBytes32BE(v));
+ /**
+@@ -43,7 +41,7 @@ export function scvStruct(fields) {
+ /** Wrap a payload struct and proof bytes into the `data: Bytes` argument. */
+ function envelope(payload, proof) {
+     const data = scvStruct({ payload, proof: scvBytes(proof) });
+-    return scvBytes(data.toXDR()); // toXDR() -> Buffer (raw)
++    return scvBytes(data.toXdr());
+ }
+ export function encodeRegisterData(w, proof) {
+     const payload = scvStruct({
+@@ -70,7 +68,7 @@ export function encodeWithdrawData(w, proof) {
+  * envelope carries the proof alone.
+  */
+ export function encodeClawbackData(proof) {
+-    return scvBytes(scvStruct({ proof: scvBytes(proof) }).toXDR());
++    return scvBytes(scvStruct({ proof: scvBytes(proof) }).toXdr());
+ }
+ export function encodeTransferData(w, proof) {
+     const p = w.payload;
+diff --git a/dist/crypto/grumpkin.d.ts b/dist/crypto/grumpkin.d.ts
+--- a/dist/crypto/grumpkin.d.ts
++++ b/dist/crypto/grumpkin.d.ts
+@@ -14,17 +14,17 @@
+  * On-chain a point is `BytesN<64>` = `be(x) || be(y)`, and the identity is all
+  * 64 bytes zero. `pointToBytes` / `pointFromBytes` implement exactly that.
+  */
+-import { type WeierstrassPoint } from "@noble/curves/abstract/weierstrass";
++import { type WeierstrassPoint } from "@noble/curves/abstract/weierstrass.js";
+ /** Grumpkin base field = BN254 `F_r` (point coordinates; Noir `Field`). */
+-export declare const Fr: Readonly<import("@noble/curves/abstract/modular").IField<bigint> & Required<Pick<import("@noble/curves/abstract/modular").IField<bigint>, "isOdd">>>;
++export declare const Fr: Readonly<import("@noble/curves/abstract/modular.js").IField<bigint> & Required<Pick<import("@noble/curves/abstract/modular.js").IField<bigint>, "isOdd">>>;
+ /** Grumpkin scalar field = BN254 `F_p` (multipliers). */
+-export declare const Fp: Readonly<import("@noble/curves/abstract/modular").IField<bigint> & Required<Pick<import("@noble/curves/abstract/modular").IField<bigint>, "isOdd">>>;
++export declare const Fp: Readonly<import("@noble/curves/abstract/modular.js").IField<bigint> & Required<Pick<import("@noble/curves/abstract/modular.js").IField<bigint>, "isOdd">>>;
+ /**
+  * Grumpkin curve. The nominal base point is generator G itself, so
+  * `Grumpkin.BASE === G`. `allowInfinityPoint` lets us represent the identity
+  * (a registered account's opening balance commitment is the identity).
+  */
+-export declare const Grumpkin: import("@noble/curves/abstract/weierstrass").WeierstrassPointCons<bigint>;
++export declare const Grumpkin: import("@noble/curves/abstract/weierstrass.js").WeierstrassPointCons<bigint>;
+ export type Point = WeierstrassPoint<bigint>;
+ /** Pedersen generator G (index 0). */
+ export declare const G: Point;
+diff --git a/dist/crypto/grumpkin.js b/dist/crypto/grumpkin.js
+--- a/dist/crypto/grumpkin.js
++++ b/dist/crypto/grumpkin.js
+@@ -14,8 +14,8 @@
+  * On-chain a point is `BytesN<64>` = `be(x) || be(y)`, and the identity is all
+  * 64 bytes zero. `pointToBytes` / `pointFromBytes` implement exactly that.
+  */
+-import { weierstrassN } from "@noble/curves/abstract/weierstrass";
+-import { Field } from "@noble/curves/abstract/modular";
++import { weierstrass } from "@noble/curves/abstract/weierstrass.js";
++import { Field } from "@noble/curves/abstract/modular.js";
+ import { FR_MODULUS, FP_MODULUS, G_X, G_Y, H_X, H_Y, DOMAIN } from "./constants.js";
+ import { fromBytesBE, toBytes32BE } from "./field.js";
+ // poseidon2.ts depends only on constants.js/field.js, so this is not a cycle.
+@@ -29,7 +29,7 @@ export const Fp = Field(FP_MODULUS);
+  * `Grumpkin.BASE === G`. `allowInfinityPoint` lets us represent the identity
+  * (a registered account's opening balance commitment is the identity).
+  */
+-export const Grumpkin = weierstrassN({
++export const Grumpkin = weierstrass({
+     p: FR_MODULUS,
+     n: FP_MODULUS,
+     h: 1n,
+diff --git a/dist/crypto/sk-derivation.js b/dist/crypto/sk-derivation.js
+--- a/dist/crypto/sk-derivation.js
++++ b/dist/crypto/sk-derivation.js
+@@ -45,8 +45,8 @@
+  * function: verify the signature against the expected ed25519 key, obtain it
+  * twice to detect non-deterministic signers, and never persist the root.
+  */
+-import { hkdf } from "@noble/hashes/hkdf";
+-import { sha256, sha512 } from "@noble/hashes/sha2";
++import { hkdf } from "@noble/hashes/hkdf.js";
++import { sha256, sha512 } from "@noble/hashes/sha2.js";
+ import { addressToField } from "./address.js";
+ import { rejectionSample, toBytes32BE } from "./field.js";
+ import { vkFromSk } from "./poseidon2.js";

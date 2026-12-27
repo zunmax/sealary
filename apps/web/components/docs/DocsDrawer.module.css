@@ -1,0 +1,80 @@
+.row {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--pad);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+.row svg {
+  flex: none;
+}
+.row > svg:first-child {
+  margin-right: 4px;
+  color: var(--ink);
+}
+.row b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/** Slides in from the left edge, and leaves a strip of the page to tap on to close it. */
+.drawer {
+  margin: 0;
+  padding: 0;
+  width: min(340px, calc(100vw - 52px));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  opacity: 1;
+  scale: 1;
+  translate: -100% 0;
+  transition-timing-function: var(--ease-ios);
+}
+.drawer[open] {
+  translate: 0;
+}
+@starting-style {
+  .drawer[open] {
+    opacity: 1;
+    scale: 1;
+    translate: -100% 0;
+  }
+}
+/** The page behind stays where it is while the menu scrolls. */
+html:has(.drawer[open]) {
+  overflow: hidden;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100%;
+  padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 60px;
+  margin-right: -10px;
+}
+
+@media (max-width: 1023px) {
+  .row {
+    display: flex;
+  }
+}

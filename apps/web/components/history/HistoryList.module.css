@@ -1,0 +1,223 @@
+/** Sized by its own width: the history is wider on the Wallet page than on the dashboard. Fills the panel around it. */
+.history {
+  container-type: inline-size;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/** The list holds the columns and each row is a subgrid of it, so every row's cells line up. --rail is the middle of the
+rail, measured from the left of its column. */
+.list {
+  --rail: 20px;
+  display: grid;
+  grid-template-columns:
+    [date] 66px [rail] calc(var(--rail) * 2) [text] minmax(0, 1fr)
+    [amount] auto [link] auto [end];
+  align-content: start;
+}
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-rows: minmax(var(--row), auto);
+  align-items: center;
+}
+.date {
+  grid-column: date;
+  display: grid;
+  padding-right: 12px;
+  text-align: right;
+  line-height: 1.35;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.date b {
+  font-weight: 600;
+}
+.date span,
+.note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/** Each row draws its own piece of the line. It starts at the first dot and ends at the last, or where that one's branch
+comes back. */
+.rail {
+  grid-column: rail;
+  align-self: stretch;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.rail::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--rail) - 1px);
+  width: 2px;
+  background: var(--line-strong);
+}
+.row:first-child .rail::before {
+  top: 50%;
+}
+.row:last-child:not([data-open]) .rail::before {
+  bottom: 50%;
+}
+.dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--surface);
+}
+.dot[data-direction="in"] {
+  border-color: var(--good);
+}
+.node {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 5px var(--surface);
+  transition: scale 0.3s var(--ease-ios);
+}
+.node > * {
+  grid-area: 1 / 1;
+  transition:
+    rotate 0.4s var(--ease-ios),
+    opacity 0.3s var(--ease-ios);
+}
+.row[data-open] .node > :first-child {
+  rotate: 90deg;
+  opacity: 0;
+}
+.row:not([data-open]) .node > :last-child {
+  rotate: -90deg;
+  opacity: 0;
+}
+
+.run {
+  grid-column: rail / link;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  text-align: left;
+}
+.run:hover .node {
+  scale: 1.08;
+}
+.run .title b {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.text {
+  grid-column: text;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 12px 6px 8px;
+  line-height: 1.35;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.title b {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.when {
+  display: none;
+}
+.agent {
+  flex: none;
+  display: grid;
+  color: var(--accent-strong);
+}
+
+.amount {
+  grid-column: amount;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+}
+.amount small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.amount[data-direction="in"] {
+  color: var(--good);
+}
+.amount[data-direction="none"] {
+  color: var(--muted);
+  font-weight: 500;
+}
+.fold .amount {
+  font-weight: 600;
+}
+.state {
+  grid-column: amount;
+  justify-self: end;
+}
+/** The margin puts the arrow itself, not the button around it, on the list's right edge. */
+.explorer {
+  grid-column: link;
+  max-width: none;
+  margin: 0 -7px 0 5px;
+  color: var(--muted);
+}
+.explorer:hover {
+  color: var(--accent-strong);
+}
+
+.fold {
+  grid-column: rail / end;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.6s var(--ease-ios),
+    visibility 0.6s;
+}
+.row[data-open] .fold {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+@container (max-width: 640px) {
+  .list {
+    --rail: 18px;
+    grid-template-columns:
+      [date rail] calc(var(--rail) * 2) [text] minmax(0, 1fr)
+      [amount] auto [link] auto [end];
+  }
+  .date {
+    display: none;
+  }
+  .when {
+    display: inline;
+  }
+  .title b {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .amount small {
+    display: block;
+  }
+}

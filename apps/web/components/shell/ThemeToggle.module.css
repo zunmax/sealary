@@ -1,0 +1,25 @@
+.toggle {
+  color: var(--muted);
+}
+.moon,
+.sun {
+  display: grid;
+  place-items: center;
+}
+.sun {
+  display: none;
+}
+:global(:root[data-theme="dark"]) .moon {
+  display: none;
+}
+:global(:root[data-theme="dark"]) .sun {
+  display: grid;
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .moon {
+    display: none;
+  }
+  :global(:root:not([data-theme="light"])) .sun {
+    display: grid;
+  }
+}

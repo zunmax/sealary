@@ -1,0 +1,171 @@
+/** One height for every state, so the pop-up does not jump when wallets arrive. The stage is the second column. */
+.picker {
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 272px minmax(0, 1fr);
+  height: 480px;
+  max-height: var(--room);
+}
+.picker h2 {
+  padding: 26px 24px 14px;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.side {
+  grid-row: 2;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.showcase {
+  grid-area: 1 / 2 / 3 / 3;
+  display: grid;
+  margin: 10px 10px 10px 0;
+}
+.actions {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/** The usual hover fill of a quiet button is the stage's own colour. */
+.actions :global(.btn):hover {
+  background: var(--surface);
+}
+.problem {
+  padding: 0 16px 10px 14px;
+}
+
+/** The 6px scrollbar and the right padding add up to 16px, so the rows end where the box above them does. */
+.list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 10px 10px 14px;
+  scrollbar-gutter: stable;
+  list-style: none;
+}
+/** Positioned, so the text for screen readers stays inside the list instead of making the dialog scroll. */
+.list > li {
+  --wallet-row: 44px;
+  position: relative;
+  border-radius: var(--r-md);
+  transition: background-color 0.18s var(--ease);
+}
+.list > li[data-shown] {
+  background: var(--surface-2);
+}
+.wallet {
+  width: 100%;
+  height: var(--wallet-row);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 0 10px;
+  border-radius: inherit;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+a.wallet {
+  font-weight: 500;
+  color: var(--muted);
+}
+[data-shown] > a.wallet {
+  color: var(--ink);
+}
+.wallet:disabled {
+  cursor: progress;
+}
+/** Inside the row, since the list cuts off whatever is outside it. */
+.wallet:focus-visible {
+  outline-offset: -2px;
+}
+.wallet img {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-sm);
+  object-fit: contain;
+}
+.wallet > svg {
+  flex: none;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 16px 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.empty a {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.empty a:hover {
+  text-decoration: underline;
+}
+
+/** On a phone the stage lies between the title and the list. */
+@media (max-width: 640px) {
+  .picker {
+    grid-template: auto 230px minmax(0, 1fr) / minmax(0, 1fr);
+    height: 640px;
+  }
+  .picker h2 {
+    padding: 22px 24px 14px;
+  }
+  .showcase {
+    grid-area: 2 / 1;
+    margin: 0 16px;
+  }
+  .side {
+    grid-row: 3;
+    padding-top: 10px;
+  }
+  .problem,
+  .list {
+    padding-left: 16px;
+  }
+  .list > li {
+    --wallet-row: 48px;
+  }
+  .wallet {
+    padding-left: 8px;
+  }
+  .actions {
+    top: 14px;
+    right: 14px;
+  }
+  .actions :global(.btn):hover {
+    background: var(--surface-2);
+  }
+}
+/** A short phone gives the room to the list. */
+@media (max-width: 640px) and (max-height: 600px) {
+  .picker {
+    grid-template-rows: auto 170px minmax(0, 1fr);
+  }
+}

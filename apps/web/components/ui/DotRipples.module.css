@@ -1,0 +1,7 @@
+/** Sized by its parent, never by its own pixels, so resizing it cannot resize the parent. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

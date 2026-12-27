@@ -1,0 +1,48 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.group + .group {
+  margin-top: 28px;
+}
+.group p {
+  padding: 0 12px 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.group a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: var(--r-md);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+  transition:
+    background-color 0.3s var(--ease-ios),
+    color 0.3s var(--ease-ios);
+}
+.group a svg {
+  flex: none;
+}
+.group a:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+.group a[aria-current] {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .group a {
+    min-height: 44px;
+    gap: 12px;
+    font-size: 15px;
+  }
+}

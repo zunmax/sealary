@@ -1,0 +1,85 @@
+{
+  "name": "@sealary/sdk",
+  "version": "0.1.0",
+  "description": "Private payroll on Stellar: pay any address in USDC without showing who got which salary, or how much. With access for accountants, payment proofs and budgets for AI agents.",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "payroll",
+    "usdc",
+    "confidential",
+    "privacy",
+    "zero-knowledge",
+    "zk-proofs"
+  ],
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "THIRD-PARTY-LICENSES"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./token": "./src/token.ts",
+    "./circuits": "./src/circuits.ts",
+    "./circuits/claim.json": "./src/compiled/claim.json",
+    "./agents": "./src/agents.ts",
+    "./salary-event": "./src/salary-event.ts",
+    "./deployments/testnet.json": "./src/deployments/testnet.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.mts",
+        "import": "./dist/index.mjs"
+      },
+      "./token": {
+        "types": "./dist/token.d.mts",
+        "import": "./dist/token.mjs"
+      },
+      "./circuits": {
+        "types": "./dist/circuits.d.mts",
+        "import": "./dist/circuits.mjs"
+      },
+      "./agents": {
+        "types": "./dist/agents.d.mts",
+        "import": "./dist/agents.mjs"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "pnpm build",
+    "compile-claim": "tsx scripts/compile-claim.ts",
+    "example": "tsx examples/run-payroll.ts",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "check-types": "tsc"
+  },
+  "dependencies": {
+    "@aztec/bb.js": "0.87.0",
+    "@noble/hashes": "catalog:",
+    "@noble/post-quantum": "0.8.1",
+    "@noir-lang/noir_js": "1.0.0-beta.11",
+    "@zkpassport/poseidon2": "0.6.2",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "devDependencies": {
+    "@noir-lang/noir_wasm": "1.0.0-beta.11",
+    "@stellar/stellar-sdk": "catalog:",
+    "@types/node": "22.20.8",
+    "stellar-confidential-token-sdk": "catalog:",
+    "tsdown": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

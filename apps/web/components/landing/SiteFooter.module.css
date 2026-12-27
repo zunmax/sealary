@@ -1,0 +1,248 @@
+.footer {
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+/** Dark in both themes. The two square corners lie under the notches, which draw their own rounded ones. */
+.panel {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: min(var(--frame), calc(100% - 32px));
+  min-height: 520px;
+  margin: 0 auto;
+  border-radius: var(--r-xl) 0;
+  background: var(--closing);
+  color: var(--on-closing);
+}
+
+/* ---------- Notches: the page colour laid over two corners of the panel ---------- */
+/** A notch reaches 1px past the panel, and its two curves 1px under the notch, so no dark hairline shows between them. */
+.notch {
+  --curve: 22px;
+  position: absolute;
+  background: var(--bg);
+  color: var(--ink);
+}
+.notch::before,
+.notch::after {
+  content: "";
+  position: absolute;
+}
+.top {
+  top: -1px;
+  right: -1px;
+  padding: 1px 1px 14px 14px;
+  border-bottom-left-radius: var(--curve);
+}
+.top::before {
+  top: 0;
+  right: calc(100% - 1px);
+  width: calc(var(--curve) + 1px);
+  height: calc(var(--curve) + 1px);
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent var(--curve),
+    var(--bg) calc(var(--curve) + 0.5px)
+  );
+}
+.top::after {
+  top: calc(100% - 1px);
+  right: 0;
+  width: calc(var(--r-xl) + 1px);
+  height: calc(var(--r-xl) + 1px);
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent var(--r-xl),
+    var(--bg) calc(var(--r-xl) + 0.5px)
+  );
+}
+.bottom {
+  bottom: -1px;
+  left: -1px;
+  display: flex;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 20px 26px 1px 1px;
+  border-top-right-radius: var(--curve);
+}
+.bottom::before {
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: calc(var(--r-xl) + 1px);
+  height: calc(var(--r-xl) + 1px);
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent var(--r-xl),
+    var(--bg) calc(var(--r-xl) + 0.5px)
+  );
+}
+.bottom::after {
+  bottom: 0;
+  left: calc(100% - 1px);
+  width: calc(var(--curve) + 1px);
+  height: calc(var(--curve) + 1px);
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent var(--curve),
+    var(--bg) calc(var(--curve) + 0.5px)
+  );
+}
+
+.launch {
+  display: flex;
+  gap: 4px;
+  font-weight: 600;
+}
+.launch span {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.launch span:first-child {
+  padding: 0 24px;
+}
+.launch span:last-child {
+  width: 52px;
+  transition: rotate 0.45s var(--ease-ios);
+}
+.launch:hover span:last-child {
+  rotate: 45deg;
+}
+.launch:active {
+  scale: 0.98;
+}
+.network {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+/* ---------- Links ---------- */
+.columns {
+  display: flex;
+  gap: 88px;
+  padding: 40px;
+}
+.column h2 {
+  margin-bottom: 8px;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: color-mix(in oklab, var(--on-closing) 64%, transparent);
+}
+/** On hover the label rolls up and a violet copy of it, drawn as a sharp shadow one line below, takes its place. */
+.column a {
+  --roll: 32px;
+  display: block;
+  width: fit-content;
+  height: var(--roll);
+  overflow: clip;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: var(--roll);
+  white-space: nowrap;
+}
+.column a span {
+  display: block;
+  text-shadow: 0 var(--roll) var(--violet-on-dark);
+  transition: translate 0.4s var(--ease-ios);
+}
+.column a:hover span {
+  translate: 0 calc(-1 * var(--roll));
+}
+
+.seal {
+  --line-width: 0.22;
+  position: absolute;
+  z-index: -1;
+  right: 28px;
+  bottom: 28px;
+  width: 392px;
+  height: 392px;
+}
+.headline {
+  padding: 0 40px 104px;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(33px, 1.1rem + 2.7vw, 52px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  word-spacing: 0.07em;
+}
+.headline > span {
+  display: block;
+}
+.headline b {
+  font-weight: inherit;
+  color: var(--violet-on-dark);
+}
+
+@media (max-width: 1100px) {
+  .columns {
+    gap: 48px;
+  }
+  .seal {
+    --line-width: 0.3;
+    width: 250px;
+    height: 250px;
+  }
+}
+@media (max-width: 1023px) {
+  .column a {
+    --roll: 40px;
+  }
+}
+@media (max-width: 760px) {
+  .footer {
+    padding: 12px 0;
+  }
+  .panel {
+    width: calc(100% - 24px);
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    gap: 24px 16px;
+    padding: 92px 24px 36px;
+  }
+  .column a {
+    font-size: 16px;
+  }
+  /** Takes the free cell beside the last column of links. */
+  .seal {
+    --line-width: 0.5;
+    position: static;
+    place-self: center end;
+    width: 112px;
+    height: 112px;
+  }
+  .headline {
+    padding: 0 24px 96px;
+  }
+}
+/** Side by side, the wordmark and the network would leave no room for the panel's corner. */
+@media (max-width: 380px) {
+  .bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .headline {
+    padding-bottom: 120px;
+  }
+}

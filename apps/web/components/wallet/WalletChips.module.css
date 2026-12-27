@@ -1,0 +1,56 @@
+.chips {
+  display: flex;
+  gap: 6px;
+}
+.chip {
+  --tone: var(--accent-strong);
+  min-width: 34px;
+  height: 34px;
+  padding: 0 12px 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--tone);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip[data-tone="on"] {
+  --tone: var(--good);
+}
+.chip[data-tone="off"] {
+  --tone: var(--bad);
+}
+button.chip {
+  transition: border-color 0.3s var(--ease-ios);
+}
+button.chip:hover,
+button.chip[aria-expanded="true"] {
+  border-color: currentColor;
+}
+button.chip:focus-visible {
+  border-radius: 999px;
+}
+@media (max-width: 1023px) {
+  .chip {
+    min-width: 36px;
+    height: 36px;
+  }
+}
+/** Beside the address in a narrow card there is room for the icons alone; the words stay for screen readers. */
+@container (max-width: 520px) {
+  .chip {
+    padding: 0;
+  }
+  .chip > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
