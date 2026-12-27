@@ -4,6 +4,7 @@ Description=Sealary website
 [Service]
 WorkingDirectory=/opt/sealary/current/apps/web
 ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+EnvironmentFile=/opt/sealary/current/hosting/web.env
 SocketBindAllow=tcp:3000
 MemoryMax=2G
 

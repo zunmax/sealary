@@ -10,7 +10,7 @@ KEPT_VERSIONS=3
 
 commit=$(git --git-dir="$ROOT/repo.git" rev-parse --verify "${1:-main}^{commit}")
 release="$ROOT/releases/$commit"
-before=$(readlink -f "$ROOT/current" || true)
+before=$(readlink -e "$ROOT/current" || true)
 
 # Packages may run code while they are installed, so a user without access to anything else builds. Root owns the result
 # before it is used, and nothing in it can be changed through the package store, because the files are copied from there.
@@ -20,7 +20,7 @@ build() {
 	git --git-dir="$ROOT/repo.git" archive "$commit" | runuser -u "$BUILDER" -- tar -x -C "$release"
 	runuser -u "$BUILDER" -- env -i HOME="/var/lib/$BUILDER" PATH=/usr/bin:/bin CI=true bash -euc '
 		cd "$1"
-		set -a; . hosting/build.env; set +a
+		set -a; . hosting/web.env; set +a
 		pnpm install --frozen-lockfile --package-import-method=copy
 		pnpm --filter web build
 	' build "$release"
