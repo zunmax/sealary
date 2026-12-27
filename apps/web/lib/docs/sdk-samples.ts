@@ -1,3 +1,9 @@
+import { INDEXER_URL, KEEPER_URL } from "@/lib/stellar/config";
+
+/** A copy of Sealary can run without these two services, and then shows examples. */
+const INDEXER = INDEXER_URL ?? "https://services.example.com/indexer";
+const KEEPER = KEEPER_URL ?? "https://services.example.com/keeper";
+
 /** The code in the SDK pages of the docs. Run in this order in one file, all but `browser` make one complete program on
 testnet. Lines stay under 86 characters, the width of a code block inside a step. */
 export const SDK_SAMPLES = {
@@ -192,7 +198,7 @@ await sendPublic(client, person, "USDC", signer.publicKey, 50n * ONE);`,
 } from "@sealary/sdk";
 
 /** Without an indexer, only the last 7 days or so can be read. */
-const history: History = { client, indexerUrl: "http://127.0.0.1:8787" };
+const history: History = { client, indexerUrl: "${INDEXER}" };
 
 /** An accountant's keys come from a wallet too. */
 const priya = await signIn(Keypair.random());
@@ -246,7 +252,7 @@ const scheduled = await payroll.scheduleRun(
 );
 
 /** The keeper checks the payments with the contract and sends them on the payday. */
-const answer = await fetch("http://127.0.0.1:8788/runs", {
+const answer = await fetch("${KEEPER}/runs", {
   method: "POST",
   headers: { "content-type": "application/json" },
   body: JSON.stringify({

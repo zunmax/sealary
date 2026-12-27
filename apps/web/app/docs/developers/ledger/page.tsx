@@ -23,9 +23,9 @@ export default function SdkLedgerPage() {
               {SDK_SAMPLES.ledger}
             </CodeBlock>
             <Callout>
-              Stellar&apos;s public servers keep events for about 7 days. Start the indexer with{" "}
-              <code>pnpm indexer</code> in the Sealary repository to read older ones, or leave out{" "}
-              <code>indexerUrl</code> when 7 days are enough.
+              Stellar&apos;s public servers keep events for about 7 days. The older ones come from
+              this site&apos;s indexer, which <code>indexerUrl</code> names. Leave it out when 7
+              days are enough.
             </Callout>
           </>
         ),

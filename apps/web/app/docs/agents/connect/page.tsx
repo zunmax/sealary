@@ -5,14 +5,16 @@ import { DocTabs } from "@/components/docs/DocTabs";
 import { Callout } from "@/components/docs/Callout";
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { Fold } from "@/components/docs/Fold";
-import { Shot } from "@/components/docs/Shot";
 import { Step } from "@/components/docs/Step";
 import { Steps } from "@/components/docs/Steps";
-import agentCodex from "@/components/docs/shots/agent-codex.webp";
-import { claudeService } from "@/lib/agent/setup-text";
+import { claudeService, codexService } from "@/lib/agent/setup-text";
 import { docMetadata } from "@/lib/docs/pages";
+import { MCP_HOSTED, MCP_URL } from "@/lib/stellar/config";
 
 export const metadata = docMetadata("/docs/agents/connect");
+
+/** A copy of Sealary can run without the agent service, and then shows an example. */
+const SERVICE = `${MCP_URL ?? "https://services.example.com/agents"}/mcp`;
 
 const claudeCode = (
   <Steps key="claude-code">
@@ -23,7 +25,7 @@ const claudeCode = (
         home folder.
       </p>
       <CodeBlock title=".claude.json" language="json">
-        {`{\n  "mcpServers": {\n    ${claudeService("http://localhost:8789/mcp", "your key").replaceAll("\n", "\n    ")}\n  }\n}`}
+        {`{\n  "mcpServers": {\n    ${claudeService(SERVICE, "your key").replaceAll("\n", "\n    ")}\n  }\n}`}
       </CodeBlock>
     </Step>
     <Step title="Check the connection">
@@ -42,10 +44,13 @@ const codex = (
   <Steps key="codex">
     <Step title="Add the settings">
       <p>
-        Select <b>Codex</b> in Sealary. Copy the settings into the file{" "}
-        <code>.codex/config.toml</code> in your home folder.
+        Select <b>Codex</b> in Sealary. Copy the settings with the icon in their corner, so they
+        contain your key. Put them into the file <code>.codex/config.toml</code> in your home
+        folder.
       </p>
-      <Shot image={agentCodex} alt="The card Connect Claude or Codex with the settings for Codex" />
+      <CodeBlock title=".codex/config.toml" language="toml">
+        {codexService(SERVICE, "your key")}
+      </CodeBlock>
     </Step>
     <Step title="Start Codex again">
       <p>Codex reads the file when it starts. Then open a new chat.</p>
@@ -55,10 +60,12 @@ const codex = (
 
 const claudeWeb = (
   <Fragment key="claude-web">
-    <Callout>
-      This works only with a Sealary that is hosted on the internet. Claude on the web opens
-      connectors from Anthropic&apos;s servers, which cannot reach your own computer.
-    </Callout>
+    {!MCP_HOSTED && (
+      <Callout>
+        This works only with a Sealary that is hosted on the internet. Claude on the web opens
+        connectors from Anthropic&apos;s servers, which cannot reach your own computer.
+      </Callout>
+    )}
     <Steps>
       <Step title="Add a connector">
         <p>
@@ -103,12 +110,21 @@ export default function ConnectPage() {
         ),
         trouble: (
           <>
-            <Fold title="Agent service is not running">
-              <p>
-                Start it on this computer with <code>npm start</code>.{" "}
-                <Link href="/docs/developers/run">Run it locally</Link> has the details.
-              </p>
-            </Fold>
+            {MCP_HOSTED ? (
+              <Fold title="Agent service does not answer">
+                <p>
+                  Check your internet connection. Sealary tries again by itself, and the line
+                  changes once the service answers.
+                </p>
+              </Fold>
+            ) : (
+              <Fold title="Agent service is not running">
+                <p>
+                  Start it on this computer with <code>npm start</code>.{" "}
+                  <Link href="/docs/developers/run">Run it locally</Link> has the details.
+                </p>
+              </Fold>
+            )}
             <Fold title="The agent says that Sealary is not open">
               <p>Open Sealary and sign in. After a reload, you have to sign in again.</p>
             </Fold>

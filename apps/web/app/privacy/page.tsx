@@ -163,8 +163,9 @@ export default function PrivacyPolicyPage() {
               <li>Aztec, for the public files that the proofs are made with.</li>
               <li>The wallet that you connect.</li>
               <li>
-                Stellar Expert, when you open a transaction from your history. For an account that
-                nobody knows is yours, Sealary only copies the hash.
+                Stellar Expert, or the explorer of the network that your USDC came from, when you
+                open a transaction from your history. For an account that nobody knows is yours,
+                Sealary only copies the hash.
               </li>
               <li>
                 The company behind your AI agent, if you use one. It gets what the agent reads. By

@@ -274,6 +274,10 @@ export default function ReferencePage() {
                 "budget.pay(payments, prover)",
                 "Pays people from the budget. Nobody is paid twice for the same reference.",
               ],
+              [
+                "budget.arePaid(payments)",
+                "Whether each payment was made already, which helps after a call that failed.",
+              ],
             ]}
           />
         ),

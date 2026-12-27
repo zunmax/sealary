@@ -123,11 +123,11 @@ export default function AgentsPage() {
             </p>
             <Shot
               image={agentAccess}
-              alt="The card What agents can do, with the switches Read only and Show names and amounts"
+              alt="The card What agents can do, with the switches Read only, Show names and amounts and Encrypt agent messages"
             />
             <Callout>
-              When the switch is on, the company behind the AI model gets the names and amounts too.
-              What you type to the agent yourself is never hidden from it.
+              When <b>Show names and amounts</b> is on, the company behind the AI model gets them
+              too. What you type to the agent yourself is never hidden from it.
             </Callout>
           </>
         ),

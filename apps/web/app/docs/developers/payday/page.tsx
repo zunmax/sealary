@@ -16,8 +16,8 @@ export default function SdkPaydayPage() {
         code: (
           <>
             <p>
-              Start the keeper with <code>pnpm keeper</code> in the Sealary repository. Then
-              schedule a run and hand it the prepared payments.
+              Schedule a run, and hand the prepared payments to this site&apos;s keeper. It is the
+              service that sends them on the payday, so your program does not have to run then.
             </p>
             <CodeBlock title="payroll.ts" language="ts">
               {SDK_SAMPLES.scheduled}
