@@ -17,6 +17,7 @@ import {
 } from "@sealary/sdk";
 import { xdr } from "@stellar/stellar-sdk";
 import { REQUEST_TIMEOUT_MS, sendJson, sendNothing, sendProblem } from "service-kit/http";
+import { InProgress } from "service-kit/in-progress";
 import { reasonOf } from "service-kit/reason";
 import { Refused, parseAs, readJson } from "service-kit/refused";
 import {
@@ -41,6 +42,8 @@ const MAX_BODY_BYTES = 96 * 1024;
 const MAX_CODE_BYTES = 1024;
 const MAX_KEYS_BYTES = 8 * 1024;
 const MAX_WAITING_KEYS_BYTES = 16 * 1024;
+/** How many requests may be on their way at once, each with up to `MAX_BODY_BYTES`. */
+const MAX_ARRIVING = { visitor: 20, site: 40, everyone: 200 };
 const DAY_SECONDS = 86_400;
 const ALREADY_JOINED = 5;
 
@@ -104,6 +107,7 @@ export function relayerServer(
 ): Server {
   /** A page asks for its free transactions every 30 seconds, and a whole office can share one address. */
   const requests = new RequestLimit(1_200, 60);
+  const arriving = new InProgress(MAX_ARRIVING);
   const relays = [new RequestLimit(20, 60), new RequestLimit(100, 60, siteOf)];
   const failures = new Failures();
   /** Each person joins once, and those of an office often share an address. */
@@ -236,6 +240,8 @@ export function relayerServer(
     const wait = requests.secondsToWait(req);
     if (wait > 0) throw new Refused(429, TOO_MANY_REQUESTS, wait);
     if (req.method === "OPTIONS") return sendNothing(res);
+    if (req.method === "POST" && !arriving.add(req, req))
+      throw new Refused(429, TOO_MANY_REQUESTS, 1);
     /** The path is exactly what the client sent, so it may not be a valid URL, such as "//". */
     const url = URL.parse(req.url ?? "/", "http://relayer");
     if (!url) throw new Refused(400, "The path is not valid.");
