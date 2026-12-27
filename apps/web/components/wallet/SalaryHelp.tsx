@@ -6,6 +6,7 @@ import { ActionButton } from "@/components/ui/ActionButton";
 import { readFollowedLinks } from "@/lib/followed-link";
 import { hasGas } from "@/lib/gas-balance";
 import { keyInLink } from "@/lib/salary-link";
+import { MAX_ADDED_AT_ONCE, suggestedSalaries } from "@/lib/salary-view";
 import { useReadySession } from "@/lib/stellar/session";
 import { useAction } from "@/lib/stellar/use-action";
 import type { Salaries } from "@/lib/stellar/use-salaries";
@@ -28,6 +29,8 @@ export function SalaryHelp({ salaries, moves }: SalaryHelpProps) {
   const session = useReadySession();
   const { waiting, openWith } = salaries;
   const { adding, isMoving } = moves;
+  const suggested = suggestedSalaries(salaries.salaries ?? [], waiting);
+  const next = suggested.length > 0 ? suggested : waiting.slice(0, MAX_ADDED_AT_ONCE);
   const isGasReady = session.feeBalance !== null && hasGas(session.feeBalance);
   const opening = useAction();
   const [link, setLink] = useState("");
@@ -106,7 +109,7 @@ export function SalaryHelp({ salaries, moves }: SalaryHelpProps) {
             step={adding.step}
             disabled={waiting.length === 0 || !isGasReady || isMoving}
             onClick={() =>
-              void adding.run((progress) => addSalaries(session, waiting, "gas", progress))
+              void adding.run((progress) => addSalaries(session, next, "gas", progress))
             }
           >
             {waiting.length === 0

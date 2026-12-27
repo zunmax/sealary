@@ -135,7 +135,8 @@ export default function SalaryPage() {
               <p>
                 Try again later first, because your salary stays safe in the shared list. If the
                 relayer stays down, copy the address of your gas under <b>Salary help</b>, send XLM
-                to it from an exchange, and select <b>Add with my gas</b>.
+                to it from an exchange, and select <b>Add with my gas</b>. It adds up to three
+                salaries at a time.
               </p>
               <p>
                 Do not send it from your connected wallet, because everyone could then see that the
