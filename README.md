@@ -79,7 +79,7 @@ It runs on **Stellar testnet** only, with Circle's testnet USDC, which has no va
 
 <h2 align="center">💡 Why I built it 💡</h2>
 
-Salaries in USDC are real. In a [survey of over 1,600 people who work in crypto](https://cointelegraph.com/news/crypto-salaries-triple-2024-stablecoins-payrolls-report), the share paid in digital assets tripled within a year, to 9.6% in 2024, and USDC made up 63% of those salaries. But a company that pays its team on a public blockchain also publishes its payroll:
+Salaries in USDC are real. In a [survey of over 1,600 people who work in crypto](https://cointelegraph.com/news/crypto-salaries-triple-2024-stablecoins-payrolls-report), the number paid in digital assets tripled within a year, 9.6% were paid in stablecoins, and USDC made up 63% of all crypto salaries in 2024. But a company that pays its team on a public blockchain also publishes its payroll:
 
 - **Anyone can look salaries up.** Whoever knows the company's address can read every salary, and whoever knows a colleague's address can find theirs. Stellar's documentation names payroll first among the uses that [need private transactions](https://developers.stellar.org/docs/build/apps/privacy).
 - **Hiding only the amounts is not enough.** Stellar's Confidential Tokens hide amounts and balances, and [keep the addresses of both sides public](https://stellar.org/blog/developers/developer-preview-confidential-tokens-on-stellar). So everyone would still see which people a company pays, and when.
