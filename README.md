@@ -335,17 +335,10 @@ For example, three companies pay 50 people today. Everyone sees that 50 salaries
 | [`@sealary/sdk`](packages/sdk)     | Private payroll from your own code: accounts, payroll runs, paydays, salaries, payment proofs, ledgers, budgets for agents and USDC from other chains |
 | [`@sealary/agent`](packages/agent) | Lets Claude Code or Codex pay from a budget, and encrypts the messages between an agent and the open Sealary page. It runs on your own computer       |
 
-As of December 27, 2026, neither is on npm yet. You can already use the SDK in another project. Build its package file in this repository, with pnpm 12:
+Both are on npm: [`@sealary/sdk`](https://www.npmjs.com/package/@sealary/sdk) and [`@sealary/agent`](https://www.npmjs.com/package/@sealary/agent). Install the SDK in your project, which needs `"type": "module"` in its `package.json`:
 
 ```sh
-pnpm install
-pnpm --filter @sealary/sdk pack
-```
-
-Then install that file in your project, which needs `"type": "module"` in its `package.json`:
-
-```sh
-npm install /path/to/sealary-sdk-0.1.0.tgz @stellar/stellar-sdk@17
+npm install @sealary/sdk @stellar/stellar-sdk@17
 ```
 
 This program makes a new wallet and works out its private account. All keys of the account come from one signature of the wallet:
