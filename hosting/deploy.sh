@@ -38,27 +38,35 @@ activate() {
 	systemctl enable --quiet "${PARTS[@]/#/sealary-}"
 	systemctl restart "${PARTS[@]/#/sealary-}"
 	if ! cmp -s "$1/hosting/Caddyfile" /etc/caddy/Caddyfile; then
-		caddy validate --adapter caddyfile --config "$1/hosting/Caddyfile" >/dev/null 2>&1 ||
-			{ echo "Caddy does not accept hosting/Caddyfile, so the old one stays." >&2; return 0; }
 		install -m 644 "$1/hosting/Caddyfile" /etc/caddy/Caddyfile
 		systemctl restart caddy
 	fi
 }
 
 # The relayer and the keeper answer once Friendbot has funded their new wallets.
+reaches() {
+	curl -sS --retry 60 --retry-delay 2 --retry-all-errors --max-time 10 -o /dev/null "$@" 2>/dev/null ||
+		{ echo "No good answer from ${!#}." >&2; return 1; }
+}
+
 answers() {
 	local url
 	for url in 8787/health 8788/health 8790/health 3000/; do
-		curl -fsS --retry 60 --retry-delay 2 --retry-all-errors --max-time 10 -o /dev/null "http://127.0.0.1:$url" 2>/dev/null ||
-			{ echo "Nothing answers on port $url." >&2; return 1; }
+		reaches --fail "http://127.0.0.1:$url" || return 1
 	done
-	systemctl is-active --quiet sealary-mcp
+	# It refuses everyone without a key, so any answer shows that it runs.
+	reaches http://127.0.0.1:8789/mcp
 }
 
 [ -e "$release/.built" ] || build
+caddy validate --adapter caddyfile --config "$release/hosting/Caddyfile" >/dev/null 2>&1 ||
+	{ echo "Caddy does not accept hosting/Caddyfile, so nothing was changed." >&2; exit 1; }
 activate "$release"
 if ! answers; then
-	[ -d "$before" ] && [ "$before" != "$release" ] && activate "$before" && echo "Went back to $(basename "$before")." >&2
+	if [ -d "$before" ] && [ "$before" != "$release" ]; then
+		activate "$before"
+		echo "Went back to $(basename "$before")." >&2
+	fi
 	exit 1
 fi
 echo "Sealary runs commit $commit."

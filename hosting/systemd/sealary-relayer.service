@@ -8,6 +8,7 @@ WorkingDirectory=/opt/sealary/current/apps/relayer
 ExecStart=/usr/bin/node --import tsx src/main.ts
 Environment=RELAYER_DB=/var/lib/sealary-relayer/keys.sqlite
 SocketBindAllow=tcp:8790
+MemoryMax=1G
 
 [Install]
 WantedBy=multi-user.target

@@ -6,6 +6,7 @@ WorkingDirectory=/opt/sealary/current/apps/indexer
 ExecStart=/usr/bin/node --import tsx src/main.ts
 Environment=INDEXER_DB=/var/lib/sealary-indexer/events.sqlite
 SocketBindAllow=tcp:8787
+MemoryMax=1G
 
 [Install]
 WantedBy=multi-user.target

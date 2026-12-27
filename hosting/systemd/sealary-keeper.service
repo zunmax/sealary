@@ -6,6 +6,7 @@ WorkingDirectory=/opt/sealary/current/apps/keeper
 ExecStart=/usr/bin/node --import tsx src/main.ts
 Environment=KEEPER_DB=/var/lib/sealary-keeper/runs.sqlite
 SocketBindAllow=tcp:8788
+MemoryMax=1G
 
 [Install]
 WantedBy=multi-user.target
