@@ -65,7 +65,7 @@ export function WalletPicker({
             {wallets.map((wallet) => {
               const label = (
                 <>
-                  <Image src={wallet.icon} alt="" width={26} height={26} unoptimized />
+                  <Image src={wallet.icon} alt="" width={26} height={26} />
                   <span className={styles.name}>{wallet.name}</span>
                 </>
               );

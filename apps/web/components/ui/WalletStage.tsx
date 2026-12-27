@@ -37,11 +37,7 @@ export function WalletStage({
     >
       <DotRipples centre={CENTRE} source={wallet?.id} isActive={isPending} />
       <div key={wallet?.id} className={`card ${styles.tile}`}>
-        {wallet ? (
-          <Image src={wallet.icon} alt="" width={64} height={64} unoptimized />
-        ) : (
-          placeholder
-        )}
+        {wallet ? <Image src={wallet.icon} alt="" width={64} height={64} /> : placeholder}
       </div>
       {wallet && (
         <>

@@ -24,7 +24,7 @@ export function EthereumAccountButton({
       disabled={disabled}
       onClick={onClick}
     >
-      <Image src={wallet.icon} alt="" width={16} height={16} unoptimized />
+      <Image src={wallet.icon} alt="" width={16} height={16} />
       <span className="num">{shortAddress(account)}</span>
     </button>
   );

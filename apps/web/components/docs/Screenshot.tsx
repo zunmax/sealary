@@ -14,8 +14,7 @@ export function Screenshot({ image, alt, of = "card" }: ScreenshotProps) {
       className={styles.screenshot}
       style={{ width, "--corner": CORNERS[of] / width } as React.CSSProperties}
     >
-      {/** The files are already small WebP images; compressing them again blurs the text. */}
-      <Image src={image} alt={alt} unoptimized />
+      <Image src={image} alt={alt} />
     </span>
   );
 }

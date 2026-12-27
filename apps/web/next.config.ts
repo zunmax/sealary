@@ -17,9 +17,11 @@ const OUTSIDE_ORIGINS = [
   "https://crs.aztec.network",
 ];
 
-const serviceOrigins = [INDEXER_URL, KEEPER_URL, MCP_URL, RELAYER_URL]
-  .filter((url) => url !== undefined)
-  .map((url) => new URL(url).origin);
+const serviceOrigins = new Set(
+  [INDEXER_URL, KEEPER_URL, MCP_URL, RELAYER_URL]
+    .filter((url) => url !== undefined)
+    .map((url) => new URL(url).origin),
+);
 
 /** What a page may load. Inline scripts stay allowed because a nonce would force every page to render per request.
 `connect-src` takes `data:` because bb.js fetches the WebAssembly it carries inside its own file. */
@@ -46,6 +48,8 @@ const nextConfig: NextConfig = {
   /** Without these two, `next dev` writes files with instructions for AI agents into the project. */
   agentRules: false,
   experimental: { agentUpgrade: false },
+  /** Every picture is small already. Otherwise anyone could keep the server busy by asking for new sizes. */
+  images: { unoptimized: true },
   /** bb.js proves with SharedArrayBuffer, which browsers enable only on cross-origin isolated pages. */
   async headers() {
     return [
