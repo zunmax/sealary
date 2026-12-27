@@ -371,6 +371,7 @@ The [SDK's guide](packages/sdk/README.md) goes on from there, and [`run-payroll.
 | `apps/web/`                                                   | The web app and its guides (Next.js)                                                                                                                                      |
 | `apps/relayer/`, `apps/keeper/`, `apps/indexer/`, `apps/mcp/` | The four services                                                                                                                                                         |
 | `scripts/`                                                    | `run.mjs` and `start.ts` behind the commands above, the demo in `demo/`, the checks on testnet in `e2e/`, the attacks on AI agents in `agent-attacks/`, and `deployment/` |
+| `hosting/`                                                    | How sealary.xyz runs: the web server, one systemd unit for each part, and `deploy.sh`, which builds a version and can go back to the one before                           |
 
 <a name="license"></a>
 

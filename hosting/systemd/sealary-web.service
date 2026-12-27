@@ -1,0 +1,15 @@
+[Unit]
+Description=Sealary website
+
+[Service]
+WorkingDirectory=/opt/sealary/current/apps/web
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+SocketBindAllow=tcp:3000
+MemoryMax=2G
+
+# Only the web server on this computer talks to it, and it asks nobody else for anything.
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

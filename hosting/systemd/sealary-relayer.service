@@ -1,0 +1,13 @@
+[Unit]
+Description=Sealary relayer
+After=sealary-indexer.service
+Wants=sealary-indexer.service
+
+[Service]
+WorkingDirectory=/opt/sealary/current/apps/relayer
+ExecStart=/usr/bin/node --import tsx src/main.ts
+Environment=RELAYER_DB=/var/lib/sealary-relayer/keys.sqlite
+SocketBindAllow=tcp:8790
+
+[Install]
+WantedBy=multi-user.target

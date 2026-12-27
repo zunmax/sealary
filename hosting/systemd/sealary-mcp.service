@@ -1,0 +1,15 @@
+[Unit]
+Description=Sealary service for AI agents
+
+[Service]
+WorkingDirectory=/opt/sealary/current/apps/mcp
+ExecStart=/usr/bin/node --import tsx src/main.ts
+Environment=SITE_URL=https://sealary.xyz MCP_PUBLIC_URL=https://sealary.xyz/api/agents
+SocketBindAllow=tcp:8789
+
+# Agents and pages come to it through the web server on this computer, and it asks nobody else for anything.
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

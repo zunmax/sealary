@@ -1,0 +1,11 @@
+[Unit]
+Description=Sealary keeper
+
+[Service]
+WorkingDirectory=/opt/sealary/current/apps/keeper
+ExecStart=/usr/bin/node --import tsx src/main.ts
+Environment=KEEPER_DB=/var/lib/sealary-keeper/runs.sqlite
+SocketBindAllow=tcp:8788
+
+[Install]
+WantedBy=multi-user.target

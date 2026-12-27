@@ -1,0 +1,61 @@
+# The web server of sealary.xyz. It gets the certificates by itself.
+{
+	# Otherwise any program on the server could change what the site serves, through Caddy's local control port.
+	admin off
+
+	# Caddy keeps no access log unless told to, but these two would write a visitor's address when a request fails.
+	log default {
+		exclude http.log.error http.handlers.reverse_proxy
+	}
+
+	servers {
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+# Waits while a part restarts. Caddy replaces the visitor's own X-Forwarded-For, which the request limits rely on.
+(part) {
+	reverse_proxy 127.0.0.1:{args[0]} {
+		lb_try_duration 15s
+		flush_interval -1
+	}
+}
+
+(service) {
+	handle_path /api/{args[0]}/* {
+		request_body {
+			max_size {args[2]}
+		}
+		header X-Content-Type-Options nosniff
+		import part {args[1]}
+	}
+}
+
+www.sealary.xyz {
+	redir https://sealary.xyz{uri} permanent
+}
+
+sealary.xyz {
+	header {
+		-Server
+		-X-Powered-By
+	}
+
+	# The sizes are a little above what each service accepts, so that it can answer with its own message.
+	import service indexer 8787 4KB
+	import service keeper 8788 2MB
+	import service agents 8789 2MB
+	import service relayer 8790 128KB
+
+	handle /api/* {
+		respond 404
+	}
+
+	handle {
+		encode zstd gzip
+		import part 3000
+	}
+}

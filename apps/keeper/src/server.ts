@@ -11,6 +11,7 @@ import {
 } from "@sealary/sdk";
 import { StrKey } from "@stellar/stellar-sdk";
 import { REQUEST_TIMEOUT_MS, sendJson, sendNothing, sendProblem } from "service-kit/http";
+import { InProgress } from "service-kit/in-progress";
 import { reasonOf } from "service-kit/reason";
 import { Refused, parseAs, readJson } from "service-kit/refused";
 import { RequestLimit, TOO_MANY_REQUESTS, longestWait, siteOf } from "service-kit/request-limit";
@@ -23,6 +24,8 @@ import type { ScheduledRun, Store } from "./store";
 
 /** The 8 payments of a run with 200 people take about 350 KB as base64. */
 const MAX_BODY_BYTES = 1024 * 1024;
+/** How many requests may be on their way at once, each with up to `MAX_BODY_BYTES`. */
+const MAX_ARRIVING = { visitor: 20, site: 40, everyone: 200 };
 const MAX_PAYMENTS = Math.ceil(MAX_PAYEES / SALARIES_PER_TRANSACTION);
 /** The contract compares a window with the last ledger's close time, which runs a few seconds behind the clock. */
 const LEDGER_LAG_SECONDS = 15;
@@ -112,6 +115,7 @@ export function keeperServer(
   { payer, salariesADay }: KeeperOptions,
 ): Server {
   const requests = new RequestLimit(60, 60);
+  const arriving = new InProgress(MAX_ARRIVING);
   /** A made-up hash waits for two hours, so neither a visitor nor a site may fill the queue. */
   const transfers = [new RequestLimit(20, 3600), new RequestLimit(100, 3600, siteOf)];
   /** Checking the proofs of a run takes the RPC several seconds. */
@@ -128,6 +132,8 @@ export function keeperServer(
       const wait = requests.secondsToWait(req);
       if (wait > 0) throw new Refused(429, TOO_MANY_REQUESTS, wait);
       if (req.method === "OPTIONS") return sendNothing(res);
+      if (req.method === "POST" && !arriving.add(req, req))
+        throw new Refused(429, TOO_MANY_REQUESTS, 1);
       /** The path is exactly what the client sent, so it may not be a valid URL, such as "//". */
       const url = URL.parse(req.url ?? "/", "http://keeper");
       if (!url) throw new Refused(400, "The path is not valid.");

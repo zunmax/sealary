@@ -32,6 +32,7 @@ export class Store {
     if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     this.db.exec(`
+      pragma secure_delete = on;
       create table if not exists runs (
         payroll text not null,
         run_id integer not null,

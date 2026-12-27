@@ -140,8 +140,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               <b>Your IP address</b> is held in memory to limit how many requests one visitor can
-              send. The web server in front of these services can also keep an access log, with IP
-              addresses and the pages asked for.
+              send. The web server in front of these services keeps no log of who visits.
             </li>
           </ul>
         ),

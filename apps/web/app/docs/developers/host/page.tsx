@@ -13,7 +13,8 @@ NEXT_PUBLIC_KEEPER_URL=https://services.example.com/keeper
 NEXT_PUBLIC_MCP_URL=https://services.example.com/agents
 NEXT_PUBLIC_RELAYER_URL=https://services.example.com/relayer`;
 
-const BUILD = `pnpm install
+const BUILD = `export NEXT_TELEMETRY_DISABLED=1
+pnpm install --frozen-lockfile
 pnpm --filter web build
 pnpm --filter web start`;
 
@@ -111,6 +112,10 @@ export default function HostPage() {
                 Caddy sets that header itself; for nginx, add{" "}
                 <code>proxy_set_header X-Forwarded-For $remote_addr;</code>. Without it, all
                 visitors share one limit.
+              </li>
+              <li>
+                <b>Keep no access log.</b> The addresses of requests name Stellar accounts, so a log
+                with IP addresses could connect a person&apos;s wallet to their private account.
               </li>
               <li>
                 <b>Decide what the keeper may spend.</b> It pays the network fees of scheduled
