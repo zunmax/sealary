@@ -12,6 +12,7 @@
     "claude-code",
     "codex"
   ],
+  "homepage": "https://sealary.xyz/docs/agents",
   "type": "module",
   "license": "MIT",
   "engines": {

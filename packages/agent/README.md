@@ -1,11 +1,11 @@
 # @sealary/agent
 
-Connects Claude Code or Codex to Sealary, private payroll on Stellar testnet. It runs on your own computer and does one of two things:
+Connects Claude Code or Codex to [Sealary](https://sealary.xyz), private payroll on Stellar testnet. It runs on your own computer and does one of two things:
 
 - **Pay from a budget.** Your agent pays the people you chose, up to the amount and the last day you set. You do not approve each payment, and Sealary does not have to be open.
 - **Encrypt the messages** between your agent and your open Sealary tab, so that a hosted Sealary server cannot read them.
 
-Sealary runs on Stellar testnet only, and its contracts are not audited, so do not use it with real money.
+Sealary runs on Stellar testnet only, and its contracts are not audited, so do not use it with real money. The [guides for AI agents](https://sealary.xyz/docs/agents) explain each step.
 
 You need Node.js 22.12 or later. Run this once, so that your agent does not have to wait for the download:
 

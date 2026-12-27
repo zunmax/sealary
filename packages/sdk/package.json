@@ -12,6 +12,7 @@
     "zero-knowledge",
     "zk-proofs"
   ],
+  "homepage": "https://sealary.xyz/docs/developers",
   "type": "module",
   "license": "MIT",
   "engines": {

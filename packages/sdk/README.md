@@ -4,6 +4,8 @@ Private payroll on Stellar from your own code. A company can pay anyone in USDC 
 
 It runs on **Stellar testnet** only. The contracts are not audited, so do not use it with real money.
 
+The Sealary app is at [sealary.xyz](https://sealary.xyz), and its [developer guides](https://sealary.xyz/docs/developers) explain this SDK step by step.
+
 ## Requirements
 
 - Node.js 22.12 or later.
