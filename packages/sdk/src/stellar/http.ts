@@ -20,6 +20,15 @@ const failedRequest = z.object({
 const rpcRequest = z.object({ method: z.string() });
 const rpcFailure = z.object({ error: z.object({ code: z.number(), message: z.string() }) });
 
+/** The newest ledger that the RPC's answer knows, and for a transaction that was found, the one it is in. */
+const rpcAnswer = z.object({
+  result: z.object({ latestLedger: z.number(), ledger: z.number().optional() }),
+});
+
+/** Tries and the pause between them, about three ledgers in all, for a server to catch up with the others. */
+const BEHIND_TRIES = 10;
+const BEHIND_PAUSE_MS = 1_500;
+
 /** The RPC's error code when too many simulations wait already. It did nothing with the request. */
 const QUEUE_FULL = -32004;
 
@@ -35,18 +44,18 @@ class AnswerCut extends Error {
   }
 }
 
+/** The RPC is several servers, and the one that answered has not seen the last transaction that another one confirmed. */
+class ServerBehind extends Error {
+  override readonly name = "ServerBehind";
+  constructor() {
+    super("Stellar's servers do not show the last transaction yet. Try again in a minute.");
+  }
+}
+
 /** The HTTP client gives an answer that it could not read to its end without any `data`. */
 function complete<T extends { data: unknown }>(answer: T): T {
   if (answer.data === undefined) throw new AnswerCut();
   return answer;
-}
-
-/** Whether a request ended without an answer, so nobody knows if the server received it. Errors the server sent have none
-of these fields, because the Stellar SDK throws them as plain objects. */
-export function answerLost(error: unknown): boolean {
-  if (error instanceof AnswerCut) return true;
-  const failed = failedRequest.safeParse(error).data;
-  return failed !== undefined && failed.response === undefined;
 }
 
 /** A timeout is not repeated: the server had 30 seconds already. */
@@ -81,19 +90,42 @@ export async function repeatIfLost<T>(
   }
 }
 
-/** Makes `http` repeat reads whose connection broke or that the server was too busy for. `sendTransaction` is left out,
-since the first try may have arrived. */
+/** Asks again while the servers that answer are behind. */
+async function caughtUp<T>(read: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await read();
+    } catch (e) {
+      if (!(e instanceof ServerBehind) || attempt === BEHIND_TRIES) throw e;
+      await new Promise((resolve) => setTimeout(resolve, BEHIND_PAUSE_MS));
+    }
+  }
+}
+
+/** Makes `http` repeat reads whose connection broke, that the server was too busy for, or whose server had not seen the last
+confirmed transaction. `sendTransaction` is left out, since the first try may have arrived. */
 export function repeatLostReads(http: HttpClient): void {
   const makeRequest = http.makeRequest.bind(http);
+  /** The newest ledger that holds a transaction which was looked up. */
+  let confirmed = 0;
   http.makeRequest = <T>(request: HttpRequest) => {
-    const send = async () => complete(await makeRequest<T>(request));
-    if (rpcRequest.safeParse(request.data).data?.method === "sendTransaction") return send();
-    return repeatIfLost(async () => {
-      const answer = await send();
-      /** The RPC sends its errors in a successful response; the Stellar SDK would throw this one just the same. */
-      const error = rpcFailure.safeParse(answer.data).data?.error;
-      if (error?.code === QUEUE_FULL) throw new QueueFull(error.message);
+    const method = rpcRequest.safeParse(request.data).data?.method;
+    const send = async () => {
+      const answer = complete(await makeRequest<T>(request));
+      const { latestLedger, ledger = 0 } = rpcAnswer.safeParse(answer.data).data?.result ?? {};
+      if (method === "getTransaction") confirmed = Math.max(confirmed, ledger);
+      else if (latestLedger !== undefined && latestLedger < confirmed) throw new ServerBehind();
       return answer;
-    });
+    };
+    if (method === "sendTransaction") return send();
+    return caughtUp(() =>
+      repeatIfLost(async () => {
+        const answer = await send();
+        /** The RPC sends its errors in a successful response; the Stellar SDK would throw this one just the same. */
+        const error = rpcFailure.safeParse(answer.data).data?.error;
+        if (error?.code === QUEUE_FULL) throw new QueueFull(error.message);
+        return answer;
+      }),
+    );
   };
 }

@@ -85,6 +85,11 @@ export const STROOPS_PER_UNIT = 10n;
 /** The least that may be sent, in stroops: 1 USDC. */
 export const MIN_TRANSFER = 10_000_000n;
 
+/** What a wallet has to keep for network fees when it sends USDC from `chain`, in stroops: 0.1 USDC where USDC pays them.
+On Arc, an approval and a transfer cost under 0.01 USDC at its lowest gas price. */
+export const networkFeeReserve = ({ gas }: SourceChain): bigint =>
+  gas.symbol === "USDC" ? 1_000_000n : 0n;
+
 /** Asks for Circle's confirmation within seconds, rather than after the source chain is final. */
 export const FAST_FINALITY = 1000;
 

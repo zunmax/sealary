@@ -39,8 +39,8 @@ export type ProvenPayment = {
 when a proof needs it. */
 export type DisclosureCircuit = { prover: CircuitProver; pinnedVk: Uint8Array };
 
-/** Proves to whoever made `request` that the payment in `entry` paid this account, and how much, without revealing
-anything else. */
+/** Proves to whoever made `request` that the payment in `entry` paid this account, and how much. They also learn who paid
+it, and the address of this private account. */
 export async function proveReceived(
   history: History,
   secrets: AccountSecrets,

@@ -58,7 +58,7 @@ export const PAYROLL_ERRORS: Record<number, string> = {
   11: `A run can pay at most ${MAX_PAYEES} people.`,
   12: "Choose at least one person to pay.",
   13: "A schedule cannot have more payments than the run has people.",
-  14: "This run was prepared with an outdated number. Try again.",
+  14: "Another run was opened in the meantime, so this one paid nobody. Check who is paid before you try again.",
 };
 
 /** The most runs the contract returns in one read; must equal `MAX_RUNS_PAGE` in `contracts/payroll`. */
@@ -71,6 +71,9 @@ export type NewRun = {
   payments: RunPayment[];
   /** The hash of the directory that `payments` were taken from. The run does not open once the directory has changed. */
   directoryHash?: Uint8Array;
+  /** The number the run has to get, which is `runCount()` at the time its payments were chosen. The run does not open when
+  another one was opened since, which may have paid the same people. */
+  runId?: number;
 };
 
 /** The provers of a run: `setSpender` proves the money that is set aside for it, and `salaries` the payments out of that. */
@@ -342,6 +345,7 @@ export class PayrollClient {
       ownAuditor(this.client, secrets),
       this.runCount(),
     ]);
+    if (run.runId !== undefined && run.runId !== runId) throw new Error(PAYROLL_ERRORS[14]);
     /** The contract first returns what the last run left in escrow, so the proof starts from the two together. */
     const { v, r } = left
       ? { v: balance.v + left.v, r: fpAdd(balance.r, left.r) }

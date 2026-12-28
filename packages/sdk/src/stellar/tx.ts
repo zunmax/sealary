@@ -14,7 +14,6 @@ import {
 import type { ChainClient, Signer } from "stellar-confidential-token-sdk";
 
 import { toHex } from "../crypto/encryption";
-import { answerLost } from "./http";
 import type { SealaryClient } from "./network";
 
 const SOROBAN_OPS = new Set(["invokeHostFunction", "extendFootprintTtl", "restoreFootprint"]);
@@ -32,6 +31,8 @@ const INCLUSION_FEE = "10000";
 
 /** Polls, about a second apart, before a transaction that is not in a ledger yet is sent again. */
 const POLLS_PER_SEND = 12;
+/** The pause after a poll that failed. */
+const POLL_AGAIN_MS = 1_000;
 
 /** Signs the 32-byte payload of a Soroban authorization entry and returns the account's signature value. */
 export type AccountAuth = (payload: Uint8Array) => xdr.ScVal;
@@ -248,6 +249,24 @@ export class SimulationError extends Error {
   }
 }
 
+/** What is known about a transaction that did not succeed. `refused`: the network did not take it, so it cost nothing.
+`failed`: it is in a ledger, which took its network fee and changed nothing else. `unknown`: it may have gone through. */
+export type TransactionStatus = "refused" | "failed" | "unknown";
+
+/** A transaction that was signed and sent, and did not succeed as far as anyone could tell. */
+export class TransactionError extends Error {
+  override readonly name = "TransactionError";
+  constructor(
+    message: string,
+    readonly status: TransactionStatus,
+    /** The hash in hex. */
+    readonly hash: string,
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+  }
+}
+
 /** The first error at the end names the contract that failed. Those after it come from the contracts that called it, and those
 before another call or return were caught by the caller. */
 export function failedContract({
@@ -341,25 +360,34 @@ async function send(
   );
   const id = toHex(signed.hash());
   client.onSend?.(id);
-  /** Without an answer, the transaction may still have arrived, so only looking it up tells what happened. */
-  const sent = await client.server.sendTransaction(signed).catch((e) => {
-    if (!answerLost(e)) throw e;
-    return null;
-  });
+  /** After an error the transaction may still have arrived, so only looking it up tells what happened. */
+  const sent = await client.server.sendTransaction(signed).catch(() => null);
   if (sent?.status === "ERROR")
-    throw new Error(`${label} was rejected: ${resultReason(sent.errorResult, signer.publicKey)}`);
+    throw new TransactionError(
+      `${label} was rejected: ${resultReason(sent.errorResult, signer.publicKey)}`,
+      "refused",
+      id,
+    );
   if (sent?.status === "TRY_AGAIN_LATER")
-    throw new Error(`${label} was not accepted: the network is busy. Try again in a moment.`);
-  const res = await outcome(client, signed, id, Number(tx.timeBounds.maxTime));
+    throw new TransactionError(
+      `${label} was not accepted: the network is busy. Try again in a moment.`,
+      "refused",
+      id,
+    );
+  const res = await outcome(client, signed, id, Number(tx.timeBounds.maxTime), label);
   if (res.status === rpc.Api.GetTransactionStatus.SUCCESS)
     return { hash: id, returnValue: res.returnValue };
   if (res.status === rpc.Api.GetTransactionStatus.FAILED) {
-    throw new Error(
+    throw new TransactionError(
       `${label} failed: ${resultReason(res.resultXdr, signer.publicKey)} (tx ${id}).`,
+      "failed",
+      id,
     );
   }
-  throw new Error(
+  throw new TransactionError(
     `${label} was not found in time, so it probably did not go through. Look at your history before you try again (tx ${id}).`,
+    "unknown",
+    id,
   );
 }
 
@@ -371,11 +399,24 @@ async function outcome(
   signed: Transaction | FeeBumpTransaction,
   id: string,
   expiresAt: number,
+  label: string,
 ): Promise<rpc.Api.GetTransactionResponse> {
   for (;;) {
-    const res = await client.server.pollTransaction(id, { attempts: POLLS_PER_SEND });
-    const isOver = Math.min(Number(res.latestLedgerCloseTime), Date.now() / 1000) > expiresAt;
-    if (res.status !== rpc.Api.GetTransactionStatus.NOT_FOUND || isOver) return res;
+    try {
+      const res = await client.server.pollTransaction(id, { attempts: POLLS_PER_SEND });
+      const isOver = Math.min(Number(res.latestLedgerCloseTime), Date.now() / 1000) > expiresAt;
+      if (res.status !== rpc.Api.GetTransactionStatus.NOT_FOUND || isOver) return res;
+    } catch (cause) {
+      /** A failed read says nothing about the transaction, so the wait goes on for as long as it can still apply. */
+      if (Date.now() / 1000 > expiresAt)
+        throw new TransactionError(
+          `${label} could not be confirmed, because Stellar did not answer. It may have gone through, so look at your history before you try again (tx ${id}).`,
+          "unknown",
+          id,
+          { cause },
+        );
+      await new Promise((resolve) => setTimeout(resolve, POLL_AGAIN_MS));
+    }
     await client.server.sendTransaction(signed).catch(() => undefined);
   }
 }
@@ -390,6 +431,8 @@ const RESULT_REASONS: Record<string, string> = {
   txBadAuth: "a signature is missing or wrong",
   txSorobanInvalid: "the network refused the contract call's resource limits",
   invokeHostFunctionTrapped: "something it depends on changed at the same moment; try again",
+  createAccountUnderfunded: "the wallet does not have enough XLM above its minimum balance",
+  paymentUnderfunded: "the wallet does not have enough XLM above its minimum balance",
   pathPaymentStrictReceiveUnderfunded:
     "the wallet does not have enough XLM above its minimum balance",
   pathPaymentStrictReceiveTooFewOffers: "nobody is selling this much right now",

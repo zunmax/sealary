@@ -2,14 +2,17 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { z } from "zod";
 
+import { plainStroops } from "../agents/amounts";
 import { toHex, utf8 } from "../crypto/encryption";
 import type { SealaryClient } from "../stellar/network";
 import { parseFrom } from "../stellar/outside-data";
 import {
   FAST_FINALITY,
+  MIN_TRANSFER,
   REQUEST_TIMEOUT_MS,
   STELLAR_DOMAIN,
   STROOPS_PER_UNIT,
+  networkFeeReserve,
   recipientHook,
   sourceUnits,
   type SourceChain,
@@ -138,21 +141,29 @@ async function assertChain(provider: EthereumProvider, chain: SourceChain): Prom
   }
 }
 
-/** Waits until `hash` is in a block and returns whether it succeeded; a failed transaction changed nothing. */
+/** Waits until `hash` is in a block and returns whether it succeeded; a failed transaction changed nothing. A read that
+fails says nothing about the transaction, so it is asked again. */
 export async function waitForReceipt(provider: EthereumProvider, hash: string): Promise<boolean> {
   const deadline = Date.now() + RECEIPT_TIMEOUT_MS;
+  let cause: unknown;
   while (Date.now() < deadline) {
-    const answer = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] });
-    const receipt = parseFrom("The wallet", receiptAnswer, answer);
-    if (receipt) return Number(receipt.status) === 1;
+    try {
+      const call = { method: "eth_getTransactionReceipt", params: [hash] };
+      const receipt = parseFrom("The wallet", receiptAnswer, await provider.request(call));
+      if (receipt) return Number(receipt.status) === 1;
+    } catch (e) {
+      cause = e;
+    }
     await new Promise((resolve) => setTimeout(resolve, RECEIPT_POLL_MS));
   }
   throw new Error(
     `The transaction is not confirmed yet (${hash}). Check it in your wallet before trying again.`,
+    { cause },
   );
 }
 
-/** `amount` and `circleFeeLimit` are in stroops; `recipient` is the Stellar address to pay. */
+/** `amount` and `circleFeeLimit` are in stroops; `recipient` is the Stellar address to pay. `amount` is at least
+{@link MIN_TRANSFER}, since Sealary's fee, which `bridgeFee` tells, would take most or all of less. */
 export type Burn = {
   chain: SourceChain;
   from: string;
@@ -169,6 +180,8 @@ export async function sendFromChain(
   { chain, from, amount, circleFeeLimit, recipient }: Burn,
   onStep: (step: string) => void,
 ): Promise<string> {
+  if (amount < MIN_TRANSFER)
+    throw new Error(`Send at least ${plainStroops(MIN_TRANSFER)} USDC from another network.`);
   const units = sourceUnits(amount);
   const maxFee = sourceUnits(circleFeeLimit);
   if (units === null || maxFee === null) throw new Error("USDC has 6 decimals on this chain.");
@@ -183,9 +196,14 @@ export async function sendFromChain(
     BigInt(await ask("eth_call", [{ to: chain.usdc, data }, "latest"]));
   const send = (to: string, data: string) => ask("eth_sendTransaction", [{ from, to, data }]);
 
-  if ((await read(balanceData(from))) < units) {
+  const balance = (await read(balanceData(from))) * STROOPS_PER_UNIT;
+  if (balance < amount)
     throw new Error(`This wallet does not have that much USDC on ${chain.name}.`);
-  }
+  const reserve = networkFeeReserve(chain);
+  if (balance < amount + reserve)
+    throw new Error(
+      `Keep at least ${plainStroops(reserve)} USDC in this wallet, because ${chain.name} takes its network fees in USDC.`,
+    );
   const allowance = await read(
     `0x${selector("allowance(address,address)")}${addressWord(from)}${addressWord(TOKEN_MESSENGER)}`,
   );

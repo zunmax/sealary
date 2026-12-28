@@ -11,7 +11,7 @@ import { agentTime, parseUsdc, plainStroops, type BudgetToolInput } from "@seala
 import { spenderTransferCircuit } from "@sealary/sdk/circuits";
 import { CircuitProver } from "@sealary/sdk/token";
 
-import { CallRefused, type AgentCalls, type Outcome } from "./calls";
+import type { AgentCalls, Outcome } from "./calls";
 
 type Progress = (step: string) => void;
 
@@ -200,7 +200,10 @@ export function budgetCalls(agentKey: string): AgentCalls | null {
 
     async settle(id, waitMs) {
       const call = calls.get(id);
-      if (!call) throw new CallRefused("unknownAction");
+      if (!call)
+        throw new Refusal(
+          "There is no action with this id. Call list_budget_payments to see what was paid before you try again.",
+        );
       let timer: NodeJS.Timeout | undefined;
       await Promise.race([
         call.ended,

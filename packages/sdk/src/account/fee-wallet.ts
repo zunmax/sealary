@@ -3,6 +3,7 @@ import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha512 } from "@noble/hashes/sha2.js";
 import { keypairSigner, type ChainClient, type Signer } from "stellar-confidential-token-sdk";
 
+import { plainStroops } from "../agents/amounts";
 import { utf8 } from "../crypto/encryption";
 import type { SealaryClient } from "../stellar/network";
 import { submitOperations, type Actor } from "../stellar/tx";
@@ -81,7 +82,7 @@ export const feeBudget = (transactions: number, salaries = 0): bigint =>
   BigInt(transactions) * PER_TRANSACTION + BigInt(salaries) * PER_SALARY;
 
 /** Makes sure the fee wallet at `address` holds `budget` plus its reserve, and returns whether `funder` had to approve
-sending it XLM, which can also create the wallet. */
+sending it XLM, which can also create the wallet. Throws before asking when `funder` cannot spare that much. */
 export async function topUpFeeWallet(
   client: SealaryClient,
   funder: Signer,
@@ -91,6 +92,11 @@ export async function topUpFeeWallet(
   const { isFunded, xlm: balance } = await walletBalances(client, address);
   if (balance >= budget + FEE_RESERVE) return false;
   const missing = (budget > BUFFER ? budget : BUFFER) + FEE_RESERVE - balance;
+  const { spareXlm } = await walletBalances(client, funder.publicKey);
+  if (spareXlm < missing)
+    throw new Error(
+      `This needs ${plainStroops(missing)} XLM for network fees, and your wallet can spare only ${plainStroops(spareXlm)} XLM. Add XLM to your wallet, then try again.`,
+    );
   const amount = decimalAmount(missing);
   const operation = isFunded
     ? Operation.payment({ destination: address, asset: Asset.native(), amount })

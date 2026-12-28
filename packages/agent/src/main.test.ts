@@ -4,6 +4,8 @@ import { once } from "node:events";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { connectionOf, newConnectionSecret } from "@sealary/sdk/agents";
+
+import { budgetCalls } from "./budget-calls";
 import { VERSION } from "./tools";
 
 const newAgentKey = (isPrivate: boolean): string =>
@@ -72,6 +74,12 @@ test("with wrong settings it stops and says what is wrong", async () => {
       assert.equal(out, "", "standard output is only for messages to the agent");
     }),
   );
+});
+
+test("with a budget, an unknown action points to a tool that a budget has", async () => {
+  const calls = budgetCalls(`budget_${Buffer.alloc(64, 5).toString("base64url")}`);
+  assert.ok(calls);
+  await assert.rejects(calls.settle("unknown", 0), /Call list_budget_payments/);
 });
 
 test("it ends when the agent closes its input", async () => {

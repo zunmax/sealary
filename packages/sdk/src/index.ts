@@ -250,6 +250,7 @@ export {
   agentFunding,
   endBudget,
   fundAgent,
+  returnAgentXlm,
   setBudget,
   type AgentBudget,
   type BudgetPayment,
@@ -282,6 +283,7 @@ export {
   circleFeeBps,
   circleFeeLimit,
   deliverTransfer,
+  networkFeeReserve,
   sourceChain,
   sourceUnits,
   transferStatus,
@@ -305,6 +307,7 @@ export {
 /** Sending transactions, and keeping the shared contracts alive. The calls above do the first by themselves. */
 export {
   SimulationError,
+  TransactionError,
   closeTimes,
   invokeAs,
   returned,
@@ -314,6 +317,7 @@ export {
   type Actor,
   type Payer,
   type Submitted,
+  type TransactionStatus,
 } from "./stellar/tx";
 export {
   KEEP_ALIVE_LEDGERS,

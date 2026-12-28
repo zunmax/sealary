@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { parseFrom } from "../stellar/outside-data";
-
 const REQUEST_TIMEOUT_MS = 10_000;
 
 const problem = z.object({ detail: z.string() });
@@ -10,7 +8,7 @@ type RequestOptions = {
   /** Sent as JSON with a POST request. */
   body?: unknown;
   timeoutMs?: number;
-  /** What to do when no answer comes. */
+  /** What to do when no answer comes, or one that tells nothing, such as that of a server in between. */
   unanswered?: string;
 };
 
@@ -25,6 +23,8 @@ export async function askRelayer<T>(
     unanswered = "Try again in a moment.",
   }: RequestOptions = {},
 ): Promise<T> {
+  const noAnswer = (cause: unknown) =>
+    new Error(`The relayer did not answer. ${unanswered}`, { cause });
   const post = {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -34,9 +34,12 @@ export async function askRelayer<T>(
     ...(body === undefined ? {} : post),
     signal: AbortSignal.timeout(timeoutMs),
   }).catch((cause) => {
-    throw new Error(`The relayer did not answer. ${unanswered}`, { cause });
+    throw noAnswer(cause);
   });
   const answer: unknown = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(parseFrom("The relayer", problem, answer).detail);
-  return parseFrom("The relayer", schema, answer);
+  const refusal = res.ok ? null : problem.safeParse(answer).data;
+  if (refusal) throw new Error(refusal.detail);
+  const parsed = schema.safeParse(answer);
+  if (!res.ok || !parsed.success) throw noAnswer(parsed.error ?? new Error(`HTTP ${res.status}`));
+  return parsed.data;
 }
