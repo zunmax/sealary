@@ -2,7 +2,7 @@
 salary, and the key the relayer had opens her first salary but not the later one. */
 import { openWaitingKey, relaySalary, syncSalaries, waitingPlace } from "@sealary/sdk";
 import type { Accounts } from "./accounts";
-import { check, given, step } from "./checks";
+import { check, given, rejects, step } from "./checks";
 import type { Deposit } from "./deposit";
 import type { Joined } from "./joining";
 import type { PayrollSetup } from "./payroll";
@@ -25,6 +25,11 @@ export async function verifyAnotherRun(
     { employee: C, amount: USDC(1), hasKey: true },
     { employee: X, amount: USDC(0.5), hasKey: false },
   ]);
+  await rejects(
+    "a run that was planned before the last one opened is refused",
+    /Another run was opened/,
+    () => payroll.payNow(eActor, eSecrets, eEngine, { ...nextRun, runId: 1 }, runProvers),
+  );
   const run2 = await step("employer paid alice, carol and the outsider with one call", () =>
     payroll.payNow(eActor, eSecrets, eEngine, nextRun, runProvers),
   );

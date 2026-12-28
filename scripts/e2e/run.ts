@@ -1,5 +1,5 @@
-/** `pnpm e2e`: checks everything Sealary does on Stellar testnet, with real proofs and its own indexer and relayer. The parts
-run in order, because each uses what the earlier ones made. */
+/** `pnpm e2e`: checks everything Sealary does on Stellar testnet, with real proofs and its own indexer, relayer and keeper.
+The parts run in order, because each uses what the earlier ones made. */
 import { startThrowawayServices } from "../throwaway-services";
 import { setUpAccounts } from "./accounts";
 import { verifyActivity } from "./activity";
@@ -24,8 +24,8 @@ import { verifySharedBooks } from "./shared-books";
 import { createWorld } from "./setup";
 import { verifyTakingBack } from "./taking-back";
 
-console.log("Starting an indexer and a relayer for this run...");
-const services = await startThrowawayServices();
+console.log("Starting an indexer, a relayer and a keeper for this run...");
+const services = await startThrowawayServices({ withKeeper: true });
 const world = createWorld(services);
 console.log(`token ${world.token}\nindexer ${world.history.indexerUrl}\n`);
 

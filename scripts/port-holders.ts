@@ -2,7 +2,7 @@
 software and stop only the former. */
 import { execFile } from "node:child_process";
 import { readFile, readlink } from "node:fs/promises";
-import { createServer } from "node:net";
+import { connect, createServer } from "node:net";
 import { sep } from "node:path";
 import { promisify } from "node:util";
 
@@ -29,8 +29,7 @@ async function windowsPortHolders(ports: number[]): Promise<PortHolder[]> {
   return JSON.parse(stdout) as PortHolder[];
 }
 
-/** Whether a program listens on the port, true even when lsof, ss and /proc are all missing or say nothing. */
-function portInUse(port: number): Promise<boolean> {
+function isTaken(port: number): Promise<boolean> {
   return new Promise((resolvePromise) => {
     const probe = createServer();
     probe.once("error", (error: NodeJS.ErrnoException) =>
@@ -40,6 +39,24 @@ function portInUse(port: number): Promise<boolean> {
     probe.listen(port, "127.0.0.1");
   });
 }
+
+/** Whether something answers on the IPv6 address of this computer, which a browser may try first for `localhost`. */
+function answersOnIpv6(port: number): Promise<boolean> {
+  return new Promise((resolvePromise) => {
+    const socket = connect({ port, host: "::1", timeout: 1000 });
+    const finish = (isAnswered: boolean) => {
+      socket.destroy();
+      resolvePromise(isAnswered);
+    };
+    socket.once("connect", () => finish(true));
+    socket.once("error", () => finish(false));
+    socket.once("timeout", () => finish(false));
+  });
+}
+
+/** Whether a program listens on the port, true even when lsof, ss and /proc are all missing or say nothing. */
+const portInUse = async (port: number): Promise<boolean> =>
+  (await isTaken(port)) || (await answersOnIpv6(port));
 
 const lines = (command: string, args: string[]) =>
   run(command, args).then(

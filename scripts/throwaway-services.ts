@@ -1,5 +1,5 @@
-/** An indexer and a relayer for one run of the demo or of the end-to-end checks. They use free ports and a temporary folder,
-so they never disturb a Sealary that already runs on the usual ports. */
+/** An indexer and a relayer, and on request a keeper, for one run of the demo or of the end-to-end checks. They use free
+ports and a temporary folder, so they never disturb a Sealary that already runs on the usual ports. */
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 
 const APPS = resolve(import.meta.dirname, "..", "apps");
-/** The relayer gets XLM for its wallets from Friendbot before it answers, which can be slow. */
+/** The relayer and the keeper get XLM for their wallets from Friendbot before they answer, which can be slow. */
 const START_TIMEOUT_MS = 180_000;
 const POLL_MS = 500;
 /** How many of a service's last lines are shown when it stops before it is ready. */
@@ -18,7 +18,9 @@ const LINES_KEPT = 15;
 export type ThrowawayServices = {
   indexerUrl: string;
   relayerUrl: string;
-  /** Stops both and deletes their data. Calling it again does nothing more. */
+  /** `null` unless it was asked for. */
+  keeperUrl: string | null;
+  /** Stops them and deletes their data. Calling it again does nothing more. */
   stop: () => Promise<void>;
 };
 
@@ -39,7 +41,7 @@ class Service {
   private hasEnded = false;
 
   constructor(
-    private readonly name: "indexer" | "relayer",
+    private readonly name: "indexer" | "keeper" | "relayer",
     private readonly url: string,
     env: Record<string, string>,
   ) {
@@ -81,12 +83,19 @@ class Service {
   }
 }
 
-/** Starts both and waits until they answer. They also stop when someone presses Ctrl+C. */
-export async function startThrowawayServices(): Promise<ThrowawayServices> {
+/** Starts them and waits until they answer. They also stop when someone presses Ctrl+C. */
+export async function startThrowawayServices({
+  withKeeper = false,
+} = {}): Promise<ThrowawayServices> {
   const folder = await mkdtemp(join(tmpdir(), "sealary-"));
-  const [indexerPort, relayerPort] = await Promise.all([freePort(), freePort()]);
+  const [indexerPort, relayerPort, keeperPort] = await Promise.all([
+    freePort(),
+    freePort(),
+    freePort(),
+  ]);
   const indexerUrl = `http://127.0.0.1:${indexerPort}`;
   const relayerUrl = `http://127.0.0.1:${relayerPort}`;
+  const keeperUrl = withKeeper ? `http://127.0.0.1:${keeperPort}` : null;
   const services = [
     new Service("indexer", indexerUrl, {
       INDEXER_HOST: "127.0.0.1",
@@ -103,6 +112,14 @@ export async function startThrowawayServices(): Promise<ThrowawayServices> {
       INDEXER_URL: indexerUrl,
     }),
   ];
+  if (keeperUrl)
+    services.push(
+      new Service("keeper", keeperUrl, {
+        KEEPER_HOST: "127.0.0.1",
+        KEEPER_PORT: String(keeperPort),
+        KEEPER_DB: join(folder, "keeper.sqlite"),
+      }),
+    );
 
   let stopping: Promise<void> | undefined;
   const stopAll = async () => {
@@ -120,5 +137,5 @@ export async function startThrowawayServices(): Promise<ThrowawayServices> {
     await stop();
     throw e;
   }
-  return { indexerUrl, relayerUrl, stop };
+  return { indexerUrl, relayerUrl, keeperUrl, stop };
 }

@@ -19,11 +19,18 @@ function isOlder(a, b) {
   return false;
 }
 
+/** Whether `version` fits `range`, which holds parts like `^22.22.1` or `>=24.0.0`, separated by `||`. */
+function isSupported(version, range) {
+  return range.split("||").some((part) => {
+    const from = parseVersion(part);
+    return !isOlder(version, from) && (!part.includes("^") || version[0] === from[0]);
+  });
+}
+
 function checkNodeVersion() {
-  const needed = parseVersion(pkg.engines.node);
-  if (isOlder(parseVersion(process.versions.node), needed)) {
+  if (!isSupported(parseVersion(process.versions.node), pkg.engines.node)) {
     console.error(
-      `Sealary needs Node.js ${needed.join(".")} or newer, but this is Node.js ${process.versions.node}; install it from https://nodejs.org (or run "nvm install" to use the version in .nvmrc), then run the same command again.`,
+      `Sealary needs Node.js ${pkg.engines.node}, but this is Node.js ${process.versions.node}; install it from https://nodejs.org (or run "nvm install" to use the version in .nvmrc), then run the same command again.`,
     );
     process.exit(1);
   }

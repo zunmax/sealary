@@ -8,6 +8,7 @@ import {
   DEPLOYMENT,
   SalariesProver,
   SealaryClient,
+  accountAuth,
   auditorSecret,
   proveClaim,
   relayNewAccount,
@@ -34,7 +35,7 @@ export const utf8 = (s: string): Uint8Array => new TextEncoder().encode(s);
 
 export type World = ReturnType<typeof createWorld>;
 
-export function createWorld({ indexerUrl, relayerUrl }: ThrowawayServices) {
+export function createWorld({ indexerUrl, relayerUrl, keeperUrl }: ThrowawayServices) {
   const client = new SealaryClient();
   const history: History = { client, indexerUrl };
   const { token, auditorRegistry } = DEPLOYMENT;
@@ -71,6 +72,12 @@ export function createWorld({ indexerUrl, relayerUrl }: ThrowawayServices) {
   const unlock = (kp: Keypair) => unlockAccount(client, messageSigner(kp), kp.publicKey());
   /** The outsider's wallet acting as itself, with no Sealary account. */
   const asWallet = (kp: Keypair): Actor => walletActor(signerOf(kp));
+  /** The wallet of `kp` acting in the name of `account`, with signatures that are not that account's. */
+  const posingAs = async (kp: Keypair, account: string): Promise<Actor> => ({
+    signer: signerOf(kp),
+    account,
+    auth: accountAuth((await unlock(kp)).signing, true),
+  });
   const nowSeconds = () => Math.floor(Date.now() / 1000);
   /** Waits for a run's window. The contract reads the last ledger's close time, which runs a few seconds behind the clock. */
   const windowOf = (opensAt: number) =>
@@ -114,6 +121,7 @@ export function createWorld({ indexerUrl, relayerUrl }: ThrowawayServices) {
     client,
     indexerUrl,
     relayerUrl,
+    keeperUrl,
     history,
     token,
     auditorRegistry,
@@ -133,6 +141,7 @@ export function createWorld({ indexerUrl, relayerUrl }: ThrowawayServices) {
     X,
     unlock,
     asWallet,
+    posingAs,
     nowSeconds,
     windowOf,
     summary,

@@ -125,7 +125,7 @@ export async function openRun(
 }
 
 export async function payFirstBatch(world: World, ctx: Accounts & PayrollSetup & RunOpened) {
-  const { client, windowOf, asWallet, locksVal, outsider, provers } = world;
+  const { client, windowOf, posingAs, locksVal, outsider, provers } = world;
   const { fees, eActor, eSecrets, EC, payroll, payrollId } = ctx;
   const { run0, runId, duePayments, aliceLock, carolLock, lock1 } = ctx;
 
@@ -170,10 +170,10 @@ export async function payFirstBatch(world: World, ctx: Accounts & PayrollSetup &
     );
   await rejects("paying alice twice rejected (2)", 2, () => rawPay(aliceLock));
   await rejects("paying a salary outside the run rejected (1)", 1, () => rawPay(lock1));
-  await rejects("an outsider cannot cancel the run", /also needs a signature from/, () =>
+  await rejects("an outsider cannot cancel the run", /Error\(Auth/, async () =>
     invokeAs(
       client,
-      asWallet(outsider),
+      await posingAs(outsider, EC),
       payrollId,
       "close_run",
       [xdr.ScVal.scvU32(runId)],

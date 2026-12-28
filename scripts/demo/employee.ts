@@ -5,6 +5,7 @@ import {
   LOG_START,
   type RelayedAccount,
   type Salary,
+  accountAuth,
   actorFor,
   emptySalaryLog,
   ensureUsdcTrustline,
@@ -18,7 +19,6 @@ import {
   relayUsdc,
   signPaymentCode,
   syncSalaries,
-  walletActor,
   walletBalances,
 } from "@sealary/sdk";
 import { parseContractErrorCode } from "@sealary/sdk/token";
@@ -137,11 +137,16 @@ export async function addSalary(
           title: "A stranger adds the employee's salary",
           reason: "Only the employee's account can sign for it.",
         },
-        (message) => /also needs a signature from|Error\(Auth/.test(message),
+        (message) => message.includes("Error(Auth"),
         () =>
           invokeAs(
             client,
-            walletActor(stranger),
+            /** The call names the employee's account, but carries the stranger's signatures. */
+            {
+              signer: stranger.signer,
+              account: secrets.address,
+              auth: accountAuth(stranger.secrets.signing, true),
+            },
             client.deployment.token,
             "claim",
             [new Address(secrets.address).toScVal(), claim],

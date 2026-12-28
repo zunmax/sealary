@@ -1,5 +1,6 @@
-/** The employer schedules a run that a stranger can settle once its payday arrives, exactly as prepared; the keeper can tell
-beforehand whether a payment will go through, and an altered one is refused. */
+/** The employer schedules a run and hands it to the keeper, which pays it once its payday arrives, exactly as prepared. Nobody
+can send a payment before that, and an altered one is refused. */
+import { base64 } from "@sealary/sdk";
 import type { Accounts } from "./accounts";
 import { check, given, rejects, step } from "./checks";
 import type { Deposit } from "./deposit";
@@ -7,12 +8,16 @@ import type { PayrollSetup } from "./payroll";
 import type { RunOpened } from "./payroll-run";
 import { USDC, type World } from "./setup";
 
+/** After one failed try the keeper waits five minutes. */
+const KEEPER_TIMEOUT_MS = 420_000;
+const POLL_MS = 3000;
+
 export async function verifyScheduledRun(
   world: World,
   ctx: Accounts & Deposit & PayrollSetup & RunOpened,
 ): Promise<void> {
-  const { nowSeconds, runOf, asWallet, outsider, windowOf, C, runProvers } = world;
-  const { eActor, eSecrets, eEngine, payroll, carolLock } = ctx;
+  const { nowSeconds, runOf, asWallet, outsider, windowOf, C, runProvers, keeperUrl } = world;
+  const { eActor, eSecrets, eEngine, payroll, payrollId, carolLock } = ctx;
 
   console.log("\nscheduled run:");
   const payday = nowSeconds() + 120;
@@ -40,12 +45,30 @@ export async function verifyScheduledRun(
   await rejects("nobody can send it before the payday (4)", 4, () =>
     payroll.payScheduled(asWallet(outsider), run1, prepared),
   );
-  await windowOf(payday);
   await rejects("an altered payment is refused (6)", 6, () =>
     payroll.payScheduled(asWallet(outsider), run1, altered),
   );
-  await step("a stranger sent carol's 0.5 USDC, exactly as prepared", () =>
-    payroll.payScheduled(asWallet(outsider), run1, prepared),
-  );
-  check("its last payment closed run 1", (await payroll.run(run1)).isClosed);
+  await step("handed run 1 to the keeper", async () => {
+    const answer = await fetch(`${given(keeperUrl, "the keeper")}/runs`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        payroll: payrollId,
+        runId: run1,
+        payments: preparedForRun1.map(({ locks, data }) => ({ locks, data: base64(data) })),
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (answer.status !== 201) throw new Error(await answer.text());
+  });
+  await windowOf(payday);
+  await step("the keeper closed run 1 on the payday", async () => {
+    const deadline = Date.now() + KEEPER_TIMEOUT_MS;
+    while (!(await payroll.run(run1)).isClosed) {
+      if (Date.now() > deadline) throw new Error("The run is still open.");
+      await new Promise((next) => setTimeout(next, POLL_MS));
+    }
+  });
+  const { paid, payeeCount } = await payroll.run(run1);
+  check("carol's 0.5 USDC was paid, exactly as prepared", paid === 1 && payeeCount === 1);
 }

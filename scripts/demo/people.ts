@@ -44,7 +44,7 @@ export type People = {
   /** Signs one message and never uses Stellar, so there is no address of theirs to show. */
   accountant: Person;
   receiver: Signer;
-  stranger: Signer;
+  stranger: Person;
 };
 
 const signerOf = ({ network }: SealaryClient, wallet: Keypair): Signer =>
@@ -63,15 +63,15 @@ async function personOf({ client }: Context): Promise<Person> {
 /** Makes the wallets and shows them. The employee's gets no XLM, so it never exists on Stellar. */
 export async function meetPeople(context: Context): Promise<People> {
   const { client, history, reporter } = context;
-  const [company, employee, accountant] = await Promise.all([
+  const [company, employee, accountant, stranger] = await Promise.all([
+    personOf(context),
     personOf(context),
     personOf(context),
     personOf(context),
   ]);
   const receiver = signerOf(client, Keypair.random());
-  const stranger = signerOf(client, Keypair.random());
   await Promise.all(
-    [company.signer, receiver, stranger].map((signer) =>
+    [company.signer, receiver, stranger.signer].map((signer) =>
       friendbot(client.network, signer.publicKey),
     ),
   );
@@ -106,7 +106,7 @@ export async function meetPeople(context: Context): Promise<People> {
   });
   reporter.account({
     name: "Stranger's wallet",
-    address: stranger.publicKey,
+    address: stranger.signer.publicKey,
     about: "It tries to take the employee's salary.",
   });
 

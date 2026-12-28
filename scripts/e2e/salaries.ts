@@ -33,7 +33,7 @@ export type Salaries = Awaited<ReturnType<typeof verifySalaries>>;
 
 export async function verifySalaries(world: World, ctx: Accounts & Deposit & RunOpened & Joined) {
   const { history, claimOf, createViaRelayer, client, relayerUrl, token } = world;
-  const { alice, bob, outsider, unlock, asWallet, A, B, provers } = world;
+  const { alice, bob, outsider, unlock, asWallet, posingAs, A, B, provers } = world;
   const { aSecrets, bSecrets, aActor, eActor, aEngine, bEngine, AC, BC, EC, bobXlm } = ctx;
   const { aliceLock, unread, aliceCode } = ctx;
 
@@ -72,8 +72,8 @@ export async function verifySalaries(world: World, ctx: Accounts & Deposit & Run
   );
   const rawClaim = (actor: Actor, account: string) =>
     invokeAs(client, actor, token, "claim", [new Address(account).toScVal(), aliceClaim], "claim");
-  await rejects("nobody else can add it to her account", /also needs a signature from/, () =>
-    rawClaim(asWallet(outsider), AC),
+  await rejects("nobody else can add it to her account", /Error\(Auth/, async () =>
+    rawClaim(await posingAs(outsider, AC), AC),
   );
   await rejects("nobody can add it to their own account (6)", 6, () => rawClaim(eActor, EC));
   await step("alice added it to her account", () => addSalary(client, aActor, aliceClaim));
