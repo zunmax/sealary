@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
+  FREE_PER_SALARY,
   LOG_START,
   type LogPosition,
   type SignedPaymentCode,
@@ -14,10 +15,21 @@ import { z } from "zod";
 /** Someone who joined: their payment code, and where the keys for their address wait. */
 export type JoinedPerson = Pick<SignedPaymentCode, "code"> & WaitingPlace;
 
+/** What the token's log says since the last time: who joined, which numbers were spent to add salaries, and which sealed keys
+went out, in base64. */
+export type LogNews = {
+  people: JoinedPerson[];
+  claims: { spent: string; txHash: string }[];
+  keys: string[];
+};
+
 const DAY_SECONDS = 86_400;
 
 /** A key that nobody left again for this long is deleted. A company can take its salary back after a year. */
 const KEEP_DAYS = 400;
+
+/** After this long a transaction is in the token's log or can no longer get there. It is valid for 180 seconds. */
+const SETTLED_SECONDS = 600;
 
 const logPosition = z.object({
   cursor: z.string().optional(),
@@ -44,6 +56,11 @@ export class Store {
         account text primary key,
         remaining integer not null check (remaining > 0)
       );
+      create table if not exists sent_claims (
+        tx_hash text primary key,
+        account text not null,
+        sent_at integer not null
+      );
       create table if not exists waiting_keys (
         slot text not null,
         sealed text not null,
@@ -57,6 +74,10 @@ export class Store {
         batch text not null,
         queued_at integer not null,
         published_at integer
+      );
+      create table if not exists sent_keys (
+        sealed text primary key,
+        sent_at integer not null
       );
       create table if not exists joined_people (
         slot text primary key,
@@ -100,10 +121,37 @@ export class Store {
     return Number(row?.remaining ?? 0);
   }
 
-  /** Notes that `account` added a salary, which brings it `count` free transactions. Nobody needs to know any longer which
-  claim opened it, only that this claim opens no other account. */
-  salaryAdded(account: string, count: number): void {
+  /** Notes that transaction `hash`, which adds a salary to `account`, is about to be sent. When its answer gets lost, the
+  account still gets its free transactions once the token's log names the hash. */
+  salarySent(hash: string, account: string, now: number): void {
+    this.db
+      .prepare("insert into sent_claims (tx_hash, account, sent_at) values (?, ?, ?)")
+      .run(hash, account, now);
+  }
+
+  /** Notes that transaction `hash` added its salary, which brings the account free transactions. */
+  salaryAdded(hash: string): void {
+    this.inTransaction(() => this.creditSalary(hash));
+  }
+
+  /** Forgets transaction `hash`, which added no salary. */
+  salaryFailed(hash: string): void {
+    this.db.prepare("delete from sent_claims where tx_hash = ?").run(hash);
+  }
+
+  /** Counts a salary once, although both the answer to its transaction and the token's log tell of it. Nobody needs to know
+  any longer which claim opened the account, only that this claim opens no other. */
+  private creditSalary(hash: string): void {
+    const sent = this.db
+      .prepare("delete from sent_claims where tx_hash = ? returning account")
+      .get(hash);
+    if (!sent) return;
+    const account = String(sent.account);
     this.db.prepare("update new_accounts set account = '' where account = ?").run(account);
+    this.addFree(account, FREE_PER_SALARY);
+  }
+
+  private addFree(account: string, count: number): void {
     this.db
       .prepare(
         "insert into free_transactions (account, remaining) values (?, ?) on conflict (account) do update set remaining = remaining + excluded.remaining",
@@ -123,8 +171,13 @@ export class Store {
     return changes > 0;
   }
 
-  /** Keeps `keys`, left at `now` in Unix seconds, and deletes the ones that are too old. The slots of one company must not
-  show that they belong together, so only the day is stored, and a batch only for people who joined already. */
+  /** Returns the free transaction of `account` that was taken for something the network refused. */
+  giveBackFreeTransaction(account: string): void {
+    this.addFree(account, 1);
+  }
+
+  /** Keeps `keys`, left at `now` in Unix seconds. The slots of one company must not show that they belong together, so only
+  the day is stored, and a batch only for people who joined already. */
   leaveKeys(keys: WaitingKey[], now: number): void {
     const leave = this.db.prepare(`
       insert into waiting_keys (slot, sealed, batch, left_on)
@@ -134,24 +187,42 @@ export class Store {
     const batch = randomUUID();
     const today = Math.floor(now / DAY_SECONDS);
     this.inTransaction(() => {
-      this.db.prepare("delete from waiting_keys where left_on < ?").run(today - KEEP_DAYS);
       for (const { slot, sealed } of keys) leave.run({ slot, sealed, batch, today });
     });
   }
 
-  /** How far the token's log was read for people who joined. */
+  /** Deletes waiting keys that are too old, and keys that went out more than a day ago. */
+  deleteOld(now: number): void {
+    this.inTransaction(() => {
+      this.db
+        .prepare("delete from waiting_keys where left_on < ?")
+        .run(Math.floor(now / DAY_SECONDS) - KEEP_DAYS);
+      this.db.prepare("delete from queued_keys where published_at < ?").run(now - DAY_SECONDS);
+    });
+  }
+
+  /** How far the token's log was read. */
   position(): LogPosition {
     const row = this.db.prepare("select position from log_position where id = 1").get();
     return row ? logPosition.parse(JSON.parse(String(row.position))) : LOG_START;
   }
 
-  /** Notes `people`, who joined before `position` in the token's log. */
-  noteJoined(people: JoinedPerson[], position: LogPosition): void {
-    const note = this.db.prepare(
+  /** Notes `news`, which is all that the token logged until `now` and until `position`. What was sent long before and is not in
+  the log never arrived: its salaries are forgotten, and its keys go out again. */
+  noteLog({ people, claims, keys }: LogNews, position: LogPosition, now: number): void {
+    const join = this.db.prepare(
       "insert into joined_people (slot, secret, code) values (?, ?, ?) on conflict (slot) do nothing",
     );
+    const forgetAccount = this.db.prepare("update new_accounts set account = '' where spent = ?");
     this.inTransaction(() => {
-      for (const { slot, secret, code } of people) note.run(slot, secret, code);
+      for (const { slot, secret, code } of people) join.run(slot, secret, code);
+      for (const { spent, txHash } of claims) {
+        forgetAccount.run(spent);
+        this.creditSalary(txHash);
+      }
+      this.markPublished(keys, now);
+      for (const table of ["sent_claims", "sent_keys"])
+        this.db.prepare(`delete from ${table} where sent_at < ?`).run(now - SETTLED_SECONDS);
       this.db
         .prepare(
           "insert into log_position (id, position) values (1, ?) on conflict (id) do update set position = excluded.position",
@@ -174,10 +245,13 @@ export class Store {
       }));
   }
 
-  /** The waiting keys in `slot`, each with the batch that it is queued in. */
+  /** The waiting keys in `slot`, each with the batch that it is queued in. The ones left last come first, and those of one day
+  in a random order, since whoever left a key chose how its text begins. */
   waitingKeys(slot: string): { sealed: string; batch: string }[] {
     return this.db
-      .prepare("select sealed, coalesce(batch, slot) as batch from waiting_keys where slot = ?")
+      .prepare(
+        "select sealed, coalesce(batch, slot) as batch from waiting_keys where slot = ? order by left_on desc, random()",
+      )
       .all(slot)
       .map(({ sealed, batch }) => ({ sealed: String(sealed), batch: String(batch) }));
   }
@@ -209,26 +283,49 @@ export class Store {
       .run(sealed, batch, now);
   }
 
-  /** The next `limit` queued keys. Each batch gets a turn before any gets a second one, so that nobody fills the rounds. */
+  /** The next `limit` queued keys. Those that waited for someone to join and those that companies handed in alternate. Within
+  each kind, the batch that sent the fewest in the last day goes first, so that nobody fills the rounds. */
   nextKeys(limit: number): string[] {
     return this.db
       .prepare(
         `select sealed from (
-          select sealed, queued_at, row_number() over (partition by batch order by rowid) as turn
-          from queued_keys where published_at is null
-        ) order by turn, queued_at limit ?`,
+          select sealed, queued_at,
+            row_number() over (partition by has_waited order by turn, queued_at, id) as place
+          from (
+            select rowid as id, sealed, queued_at, published_at,
+              batch in (select slot from joined_people) as has_waited,
+              row_number() over (partition by batch order by rowid) as turn
+            from queued_keys
+          ) where published_at is null and sealed not in (select sealed from sent_keys)
+        ) order by place, queued_at limit ?`,
       )
       .all(limit)
       .map(({ sealed }) => String(sealed));
   }
 
+  /** Notes that a round with `sealed` is on its way. They go out again only once the token's log shows that it never
+  arrived. */
+  noteSent(sealed: string[], now: number): void {
+    const note = this.db.prepare(
+      "insert or replace into sent_keys (sealed, sent_at) values (?, ?)",
+    );
+    this.inTransaction(() => {
+      for (const key of sealed) note.run(key, now);
+    });
+  }
+
   /** Notes that `sealed` went out at `now`. They stay for a day, so that a company which hands them in again changes
   nothing. */
   notePublished(sealed: string[], now: number): void {
-    const note = this.db.prepare("update queued_keys set published_at = ? where sealed = ?");
-    this.inTransaction(() => {
-      for (const key of sealed) note.run(now, key);
-      this.db.prepare("delete from queued_keys where published_at < ?").run(now - DAY_SECONDS);
-    });
+    this.inTransaction(() => this.markPublished(sealed, now));
+  }
+
+  private markPublished(sealed: string[], now: number): void {
+    const publish = this.db.prepare("update queued_keys set published_at = ? where sealed = ?");
+    const arrive = this.db.prepare("delete from sent_keys where sealed = ?");
+    for (const key of sealed) {
+      publish.run(now, key);
+      arrive.run(key);
+    }
   }
 }

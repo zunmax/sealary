@@ -1,4 +1,10 @@
-import { simulateOperation, submitOperations, type Payer, type SealaryClient } from "@sealary/sdk";
+import {
+  simulateOperation,
+  submitOperations,
+  toHex,
+  type Payer,
+  type SealaryClient,
+} from "@sealary/sdk";
 import { Operation, type xdr } from "@stellar/stellar-sdk";
 import { Refused } from "service-kit/refused";
 import type { Signer } from "stellar-confidential-token-sdk";
@@ -31,19 +37,23 @@ export class Sender {
     await simulateOperation(this.client, operation, "Relaying");
   }
 
-  /** Sends `operation` for `site` from a free wallet, and returns the hash of its transaction. `allow` runs at the last
-  moment, and refuses by throwing. */
-  async send(operation: xdr.Operation, site: string, allow?: () => void): Promise<string> {
+  /** Sends `operation` for `site` from a free wallet, and returns the hash of its transaction. `allow` gets that hash right
+  before the transaction is signed and sent, and refuses by throwing. */
+  async send(
+    operation: xdr.Operation,
+    site: string,
+    allow?: (hash: string) => void,
+  ): Promise<string> {
     const wallet = await this.pool.take(WALLET_WAIT_SECONDS * 1000, site);
     if (!wallet)
       throw new Refused(503, "The relayer is busy. Try again in a moment.", WALLET_FREE_SECONDS);
     const payer: Payer = {
       ...wallet,
-      cover: ({ fee }) => {
-        if (BigInt(fee) > MAX_COST)
+      cover: (tx) => {
+        if (BigInt(tx.fee) > MAX_COST)
           throw new Refused(503, "The network is too expensive right now. Try again later.");
         /** The simulation has passed by now, so a transaction that would fail uses up no allowance. */
-        allow?.();
+        allow?.(toHex(tx.hash()));
         return Promise.resolve(false);
       },
     };
@@ -55,8 +65,14 @@ export class Sender {
   }
 
   /** Calls the token for `site` where nobody has to sign. */
-  async callToken(method: string, args: xdr.ScVal[], site: string): Promise<void> {
+  async callToken(
+    method: string,
+    args: xdr.ScVal[],
+    site: string,
+    allow?: (hash: string) => void,
+  ): Promise<void> {
     const contract = this.client.deployment.token;
-    await this.send(Operation.invokeContractFunction({ contract, function: method, args }), site);
+    const operation = Operation.invokeContractFunction({ contract, function: method, args });
+    await this.send(operation, site, allow);
   }
 }

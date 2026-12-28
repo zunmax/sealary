@@ -48,22 +48,25 @@ const company = (seed: number) => StrKey.encodeContract(new Uint8Array(32).fill(
 const keyFrom = (seed: number, person: string) =>
   waitingKeyFor(token, new Uint8Array(64).fill(seed), company(seed), person);
 
-/** A relayer whose token has `log`, some time after its first round. Its `rounds` are what it published since, and publishing
-fails while `isDown`. */
+/** A relayer whose token has `log`, some time after its first round. Its `rounds` are what it published since. While `isDown`
+publishing fails before a round is sent, and while `isAnswerLost` after it arrived. */
 async function relayer(t: TestContext, log: LogEntry[]) {
   t.mock.timers.enable({ apis: ["Date"], now: NOW * 1000 });
   const store = new Store(":memory:");
-  const state = { rounds: [] as Uint8Array[], isDown: false, missing: 0 };
+  const state = { rounds: [] as Uint8Array[], isDown: false, isAnswerLost: false, missing: 0 };
   const outside = {
     readLog: ({ seen }: { seen: number }) =>
       Promise.resolve({
         entries: log.slice(seen),
         position: { ...LOG_START, seen: log.length, missing: state.missing },
       }),
-    publish: (sealed: Uint8Array) => {
+    publish: (sealed: Uint8Array, onSend: () => void) => {
       if (state.isDown) return Promise.reject(new Error("The network is down."));
+      onSend();
       state.rounds.push(sealed);
-      return Promise.resolve();
+      return state.isAnswerLost
+        ? Promise.reject(new Error("The answer got lost."))
+        : Promise.resolve();
     },
   };
   const handOver = new KeyHandOver(client, store, outside, ROUND_SECONDS);
@@ -156,6 +159,43 @@ test("what could not be sent goes out the next time", async (t) => {
   assert.equal(logged.mock.callCount(), 1);
   state.isDown = false;
   await handOver.run();
+  assert.equal((await keysIn(state.rounds, person.keys)).length, 1);
+});
+
+test("a round whose answer got lost goes out again only when the log lacks it long after", async (t) => {
+  t.mock.method(console, "error", () => undefined);
+  const person = await newPerson(1);
+  const { store, state, handOver, nextRound } = await relayer(t, [person.entry]);
+  store.leaveKeys([await keyFrom(5, person.owner)], NOW);
+  const found = async () => (await keysIn(state.rounds, person.keys)).length;
+
+  state.isAnswerLost = true;
+  await handOver.run();
+  assert.equal(await found(), 1);
+  state.isAnswerLost = false;
+  await handOver.run();
+  assert.equal(state.rounds.length, 2);
+  assert.equal(await found(), 1);
+  await nextRound();
+  assert.equal(await found(), 1);
+  await nextRound();
+  assert.equal(await found(), 2);
+});
+
+test("a round whose answer got lost never goes out again once the log shows it", async (t) => {
+  t.mock.method(console, "error", () => undefined);
+  const person = await newPerson(1);
+  const log: LogEntry[] = [person.entry];
+  const { store, state, handOver, nextRound } = await relayer(t, log);
+  store.leaveKeys([await keyFrom(5, person.owner)], NOW);
+  state.isAnswerLost = true;
+  await handOver.run();
+  state.isAnswerLost = false;
+  const [sealed] = state.rounds;
+  assert(sealed);
+  log.push({ kind: "keys", sealed, id: "keys", txHash: "", at: NOW });
+  for (let i = 0; i < 4; i += 1) await nextRound();
+  assert.equal(state.rounds.length, 5);
   assert.equal((await keysIn(state.rounds, person.keys)).length, 1);
 });
 

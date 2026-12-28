@@ -1,10 +1,10 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import {
-  FREE_PER_SALARY,
   KEYS_PER_TRANSACTION,
   SEALED_KEY_BYTES,
   SimulationError,
   TOKEN_ERRORS,
+  TransactionError,
   base64,
   claimableNumber,
   contractWasmHash,
@@ -14,6 +14,7 @@ import {
   waitingKey,
   WAITING_KEYS_PER_REQUEST,
   type SealaryClient,
+  type TransactionStatus,
 } from "@sealary/sdk";
 import { xdr } from "@stellar/stellar-sdk";
 import { REQUEST_TIMEOUT_MS, sendJson, sendNothing, sendProblem } from "service-kit/http";
@@ -31,6 +32,7 @@ import {
 import { parseContractErrorCode } from "stellar-confidential-token-sdk";
 import { z } from "zod";
 
+import { nowSeconds } from "./clock";
 import { Failures } from "./failures";
 import type { KeyHandOver } from "./key-hand-over";
 import { relayedCall, type RelayedCall } from "./relayed-call";
@@ -68,9 +70,25 @@ const waitingKeysBody = z.object({
     .refine((keys) => new Set(keys.map(({ slot }) => slot)).size === keys.length),
 });
 
-const nowSeconds = (): number => Math.floor(Date.now() / 1000);
-
 const NO_SALARY = "The relayer creates an account only when a paid salary waits for it.";
+
+/** The answer to a request whose transaction did not succeed, by what is known about it. */
+const FAILURE_ANSWERS: Record<
+  TransactionStatus,
+  { status: number; detail: string; retryAfter?: number }
+> = {
+  refused: {
+    status: 503,
+    detail: "The network did not take this, so nothing was sent. Try again in a moment.",
+    retryAfter: 5,
+  },
+  failed: { status: 409, detail: "This failed on Stellar, so nothing changed. Try again." },
+  unknown: {
+    status: 502,
+    detail:
+      "The relayer could not confirm this, and it may have gone through. Look at your history before you send money again.",
+  },
+};
 
 function parseClaim(text: string | undefined): xdr.ScVal {
   try {
@@ -129,28 +147,36 @@ export function relayerServer(
     if (busy.has(call.account))
       throw new Refused(409, "The last transaction of this account is still on its way.");
     busy.add(call.account);
-    let isSent = false;
     try {
-      const hash = await sender.send(call.operation, site, () => {
-        allow();
-        isSent = true;
-      });
-      if (call.terms === "salary") store.salaryAdded(call.account, FREE_PER_SALARY);
+      const hash = await sender.send(call.operation, site, allow);
+      if (call.terms === "salary") store.salaryAdded(hash);
       return hash;
     } catch (e) {
-      if (isSent) failures.note(payer);
+      if (e instanceof TransactionError) noteFailure(call, payer, e);
       throw e;
     } finally {
       busy.delete(call.account);
     }
   }
 
+  /** What the network refused cost nothing, so it uses up nothing either. When the result of a salary is not known, the
+  token's log decides later. */
+  function noteFailure(
+    { account, terms }: RelayedCall,
+    payer: string,
+    { status, hash }: TransactionError,
+  ): void {
+    if (terms === "salary" && status !== "unknown") store.salaryFailed(hash);
+    if (status !== "refused") failures.note(payer);
+    else if (terms === "free") store.giveBackFreeTransaction(account);
+  }
+
   /** Checks what `call` needs before it is sent. `payer` is what pays for it, a salary or an account, and `allow` uses up its
-  allowance, or refuses, at the last moment. */
+  allowance, or refuses, at the last moment. It gets the hash of the transaction. */
   async function allowance(
     { account, terms }: RelayedCall,
     claim: string | undefined,
-  ): Promise<{ payer: string; allow: () => void }> {
+  ): Promise<{ payer: string; allow: (hash: string) => void }> {
     if (terms === "newAccount") {
       const spent = await claimableNumber(client, account, parseClaim(claim));
       if (!spent) throw new Refused(403, NO_SALARY);
@@ -165,7 +191,8 @@ export function relayerServer(
       throw new Refused(400, "This is not a Sealary account.");
     return {
       payer: account,
-      allow: () => {
+      allow: (hash) => {
+        if (terms === "salary") store.salarySent(hash, account, nowSeconds());
         if (terms === "free" && !store.takeFreeTransaction(account))
           throw new Refused(
             403,
@@ -286,11 +313,9 @@ export function relayerServer(
         );
         return;
       }
-      const id = sendProblem(
-        res,
-        502,
-        "The relayer could not confirm this, and it may have gone through. Look at your history before you send money again.",
-      );
+      const { status, detail, retryAfter } =
+        FAILURE_ANSWERS[e instanceof TransactionError ? e.status : "unknown"];
+      const id = sendProblem(res, status, detail, { retryAfter });
       console.error(`relayer: request ${id} failed: ${reasonOf(e)}`);
     }
   }

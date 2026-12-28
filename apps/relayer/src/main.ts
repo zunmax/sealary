@@ -22,8 +22,8 @@ const wallets = await Promise.all(
 const sender = new Sender(client, wallets);
 const outside = {
   readLog: (position: LogPosition) => readSalaryLog({ client, indexerUrl: INDEXER_URL }, position),
-  publish: (sealed: Uint8Array) =>
-    sender.callToken("pass_keys", [xdr.ScVal.scvBytes(sealed)], OWN_SITE),
+  publish: (sealed: Uint8Array, onSend: () => void) =>
+    sender.callToken("pass_keys", [xdr.ScVal.scvBytes(sealed)], OWN_SITE, onSend),
 };
 const handOver = new KeyHandOver(client, store, outside, ROUND_SECONDS);
 
@@ -32,7 +32,15 @@ async function handOverAgain(): Promise<void> {
   setTimeout(() => void handOverAgain(), HAND_OVER_EVERY_MS);
 }
 
-relayerServer(client, store, sender, handOver).listen(PORT, HOST, () => {
+const server = relayerServer(client, store, sender, handOver);
+server.listen(PORT, HOST, () => {
   console.log(`relayer: sending from ${wallets.length} wallets on http://${HOST}:${PORT}`);
 });
 void handOverAgain();
+
+/** Whoever waits for a transaction still gets the answer before the relayer ends. The web server in front keeps its
+connections open, and it could send more requests over them. */
+process.once("SIGTERM", () => {
+  server.close(() => void handOver.finished().then(() => process.exit()));
+  setInterval(() => server.closeIdleConnections(), 100);
+});

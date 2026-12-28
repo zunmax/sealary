@@ -14,7 +14,8 @@ import {
   newConnectionSecret,
 } from "@sealary/sdk/agents";
 import type { AgentCall, AgentReport, Connection, SealedCall } from "@sealary/sdk/agents";
-import { PROBLEMS } from "@sealary/agent/calls";
+import { CallRefused, PROBLEMS } from "@sealary/agent/calls";
+import { Relay } from "./relay";
 import { mcpServer } from "./server";
 
 const AGENT = { name: "claude-code", version: "1.0.0" };
@@ -343,6 +344,21 @@ test("a second tab takes over from the first", async () => {
   assert.deepEqual(first.seen, []);
   await agent.close();
   await second.close();
+});
+
+test("a result is gone after an hour, although nothing else happens", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const relay = new Relay();
+  relay.connect("key", {
+    opener: { visitor: "a", site: "one" },
+    send: () => undefined,
+    close: () => undefined,
+  });
+  const id = relay.start("key", { tool: "get_status", args: {}, client: "Claude" });
+  relay.update("key", { id, result: { paid: "Maya Lin" } });
+  assert.deepEqual((await relay.settle("key", id, 0)).outcome, { result: { paid: "Maya Lin" } });
+  t.mock.timers.tick(60 * 60_000);
+  await assert.rejects(relay.settle("key", id, 0), new CallRefused("unknownAction"));
 });
 
 test("on a private connection, the service sees neither the request nor the answer", async () => {

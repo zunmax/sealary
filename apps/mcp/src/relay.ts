@@ -87,7 +87,11 @@ export class Relay {
     const call = this.calls.get(update.id);
     if (!call || call.key !== key || call.outcome) return;
     if (!("step" in update))
-      this.end(call, "error" in update ? { error: update.error } : { result: update.result });
+      this.end(
+        update.id,
+        call,
+        "error" in update ? { error: update.error } : { result: update.result },
+      );
     else if (update.step.length <= MAX_STEP_LENGTH) call.step = update.step;
   }
 
@@ -110,28 +114,27 @@ export class Relay {
     return { id, step: call.step, outcome };
   }
 
-  private end(call: Call, outcome: Outcome): void {
+  private end(id: string, call: Call, outcome: Outcome): void {
     call.outcome = JSON.stringify(outcome);
     call.endedAt = Date.now();
     for (const done of call.waiting) done();
-    this.forgetEnded();
+    this.makeRoom();
+    setTimeout(() => this.calls.delete(id), KEEP_MS).unref();
   }
 
   private endAll(key: string): void {
-    for (const call of this.calls.values())
-      if (call.key === key && !call.outcome) this.end(call, { error: PROBLEMS.closed });
+    for (const [id, call] of this.calls)
+      if (call.key === key && !call.outcome) this.end(id, call, { error: PROBLEMS.closed });
   }
 
-  private forgetEnded(): void {
+  /** Forgets the oldest outcomes that go over the limits. */
+  private makeRoom(): void {
     const newestFirst = [...this.calls]
       .filter(([, call]) => call.outcome !== null)
       .sort(([, a], [, b]) => b.endedAt - a.endedAt);
     const kept = new Tally(MAX_ENDED);
     const length = new Tally(MAX_ENDED_LENGTH);
-    for (const [id, { opener, endedAt, outcome }] of newestFirst) {
-      const isOld = Date.now() - endedAt > KEEP_MS;
-      if (isOld || !kept.add(opener, 1) || !length.add(opener, outcome?.length ?? 0))
-        this.calls.delete(id);
-    }
+    for (const [id, { opener, outcome }] of newestFirst)
+      if (!kept.add(opener, 1) || !length.add(opener, outcome?.length ?? 0)) this.calls.delete(id);
   }
 }

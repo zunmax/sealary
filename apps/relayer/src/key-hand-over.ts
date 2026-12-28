@@ -1,11 +1,13 @@
 import {
   KEYS_PER_ROUND,
+  SEALED_KEY_BYTES,
   amongDecoys,
   base64,
   isSignedCode,
   openPaymentCode,
   openWaitingKey,
   sealPassedKey,
+  toHex,
   waitingPlace,
   type LogPosition,
   type SealaryClient,
@@ -13,13 +15,14 @@ import {
 } from "@sealary/sdk";
 import { reasonOf } from "service-kit/reason";
 
-import type { JoinedPerson, Store } from "./store";
+import { nowSeconds } from "./clock";
+import type { LogNews, Store } from "./store";
 
 type Outside = {
   /** The token's log after `position`, checked against the token's own digest. */
   readLog: (position: LogPosition) => ReturnType<typeof readSalaryLog>;
-  /** Calls the token's `pass_keys` with sealed keys. */
-  publish: (sealed: Uint8Array) => Promise<void>;
+  /** Calls the token's `pass_keys` with sealed keys. `onSend` runs right before the transaction is signed and sent. */
+  publish: (sealed: Uint8Array, onSend: () => void) => Promise<void>;
 };
 
 /** How many people's waiting keys are opened for one round. The slow search for a person's place was done when they joined:
@@ -56,19 +59,27 @@ export class KeyHandOver {
     return this.next;
   }
 
+  /** Ends once no round is on its way. */
+  finished(): Promise<void> {
+    return this.last;
+  }
+
   private async handOver(): Promise<void> {
-    if (await this.noteNewPeople()) this.nextRoundAt = 0;
-    const now = Math.floor(Date.now() / 1000);
+    /** Taken before the log is read, so that a complete log covers everything up to this time. */
+    const now = nowSeconds();
+    if (await this.noteNews(now)) this.nextRoundAt = 0;
     if (now < this.nextRoundAt) return;
+    this.store.deleteOld(now);
     await this.queueWaitingKeys(now);
     const round = this.store.nextKeys(KEYS_PER_ROUND);
-    await this.outside.publish(amongDecoys(round.map((key) => Buffer.from(key, "base64"))));
-    this.store.notePublished(round, now);
+    const sealed = amongDecoys(round.map((key) => Buffer.from(key, "base64")));
+    await this.outside.publish(sealed, () => this.store.noteSent(round, nowSeconds()));
+    this.store.notePublished(round, nowSeconds());
     this.nextRoundAt = now + this.roundSeconds;
   }
 
-  /** Whether anyone joined since the last time. */
-  private async noteNewPeople(): Promise<boolean> {
+  /** Notes what the token logged since the last time, and tells whether anyone joined. */
+  private async noteNews(now: number): Promise<boolean> {
     const { entries, position } = await this.outside.readLog(this.store.position());
     /** An incomplete read cannot be continued, so the next one starts from the same place again. */
     if (position.missing > 0) {
@@ -77,17 +88,23 @@ export class KeyHandOver {
       );
       return false;
     }
-    const people: JoinedPerson[] = [];
+    const news: LogNews = { people: [], claims: [], keys: [] };
     for (const entry of entries) {
-      if (entry.kind !== "join") continue;
-      /** The token's digest does not cover the signature, which the token itself has checked. */
-      if (!isSignedCode(this.client, entry.signed))
-        throw new Error("The indexer changed the signature of someone who joined.");
-      const { wallet, code } = entry.signed;
-      people.push({ ...(await waitingPlace(this.client.deployment.token, wallet)), code });
+      if (entry.kind === "join") {
+        /** The token's digest does not cover the signature, which the token itself has checked. */
+        if (!isSignedCode(this.client, entry.signed))
+          throw new Error("The indexer changed the signature of someone who joined.");
+        const { wallet, code } = entry.signed;
+        news.people.push({ ...(await waitingPlace(this.client.deployment.token, wallet)), code });
+      } else if (entry.kind === "claim") {
+        news.claims.push({ spent: toHex(entry.spent), txHash: entry.txHash });
+      } else if (entry.kind === "keys") {
+        for (let at = 0; at < entry.sealed.length; at += SEALED_KEY_BYTES)
+          news.keys.push(base64(entry.sealed.subarray(at, at + SEALED_KEY_BYTES)));
+      }
     }
-    this.store.noteJoined(people, position);
-    return people.length > 0;
+    this.store.noteLog(news, position, now);
+    return news.people.length > 0;
   }
 
   /** Seals the waiting keys of people who joined for their payment codes, and queues them for a round. A company could not do
