@@ -3,8 +3,9 @@ Description=Sealary keeper
 
 [Service]
 WorkingDirectory=/opt/sealary/current/apps/keeper
+# The database of the first token has an older name. This link lets the keeper and the version before it share that file.
+ExecStartPre=/bin/sh -c 'cd %S/%p && { [ ! -e runs.sqlite ] || [ -e CAMIYQ3TTBJZTAYP3NVHLQ2CYOT4ZYIIAMZRTF4ZSM7TEF5JTERFA6CZ.sqlite ] || ln -s runs.sqlite CAMIYQ3TTBJZTAYP3NVHLQ2CYOT4ZYIIAMZRTF4ZSM7TEF5JTERFA6CZ.sqlite; }'
 ExecStart=/usr/bin/node --import tsx src/main.ts
-Environment=KEEPER_DB=/var/lib/sealary-keeper/runs.sqlite
 SocketBindAllow=tcp:8788
 MemoryMax=1G
 

@@ -1,6 +1,5 @@
-import { fileURLToPath } from "node:url";
 import { DEPLOYMENT } from "@sealary/sdk";
-import { port, readSettings } from "service-kit/settings";
+import { databasePath, port, readSettings } from "service-kit/settings";
 import { z } from "zod";
 
 const settings = readSettings(
@@ -19,6 +18,6 @@ export const HOST = settings.KEEPER_HOST;
 export const SALARIES_A_DAY = settings.KEEPER_SALARIES_A_DAY;
 /** Longer than a transaction stays valid, so a retry never competes with the try before it. */
 export const RETRY_SECONDS = 300;
+/** One file for each token, because each payroll pays in one. */
 export const DB_PATH =
-  settings.KEEPER_DB ??
-  fileURLToPath(new URL(`../.data/${DEPLOYMENT.token}.sqlite`, import.meta.url));
+  settings.KEEPER_DB ?? databasePath(DEPLOYMENT.token, new URL("../.data", import.meta.url));

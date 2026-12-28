@@ -1,7 +1,13 @@
 const MAX_LENGTH = 200;
 
+/** Transaction hashes and Stellar addresses, which would tell in the log who did something. */
+const IDENTIFIERS = /(0x)?[0-9a-f]{64}|\b[GC][A-Z2-7]{55}\b/gi;
+
 /** Why something failed, in one short line for the log. */
 export function reasonOf(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
-  return text.replace(/\n[^]*$/, "").slice(0, MAX_LENGTH);
+  return text
+    .replace(/\n[^]*$/, "")
+    .replace(IDENTIFIERS, "...")
+    .slice(0, MAX_LENGTH);
 }

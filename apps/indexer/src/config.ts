@@ -1,6 +1,5 @@
-import { fileURLToPath } from "node:url";
 import deployment from "@sealary/sdk/deployments/testnet.json" with { type: "json" };
-import { port, readSettings } from "service-kit/settings";
+import { databasePath, port, readSettings } from "service-kit/settings";
 import { z } from "zod";
 
 const settings = readSettings(
@@ -31,5 +30,4 @@ export const EXPLORER_URL = settings.EXPLORER_URL;
 export const HORIZON_URL = settings.HORIZON_URL;
 /** One database per token: a new deployment starts its own history instead of resuming another token's cursor. */
 export const DB_PATH =
-  settings.INDEXER_DB ??
-  fileURLToPath(new URL(`../.data/${deployment.token}.sqlite`, import.meta.url));
+  settings.INDEXER_DB ?? databasePath(deployment.token, new URL("../.data", import.meta.url));

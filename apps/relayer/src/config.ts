@@ -1,6 +1,5 @@
-import { fileURLToPath } from "node:url";
 import { DEPLOYMENT } from "@sealary/sdk";
-import { port, readSettings } from "service-kit/settings";
+import { databasePath, port, readSettings } from "service-kit/settings";
 import { z } from "zod";
 
 const settings = readSettings(
@@ -25,5 +24,4 @@ export const ROUND_SECONDS = settings.RELAYER_ROUND_SECONDS;
 export const INDEXER_URL = settings.INDEXER_URL;
 /** One file for each token, because salaries and accounts belong to one. */
 export const DB_PATH =
-  settings.RELAYER_DB ??
-  fileURLToPath(new URL(`../.data/${DEPLOYMENT.token}.sqlite`, import.meta.url));
+  settings.RELAYER_DB ?? databasePath(DEPLOYMENT.token, new URL("../.data", import.meta.url));
