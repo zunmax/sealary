@@ -90,6 +90,12 @@ export class Store {
     return waiting.get(payroll, runId, escrow) !== undefined;
   }
 
+  /** Whether run `runId` of `payroll` is stored, which it is until it is paid or dropped. */
+  holds(payroll: string, runId: number): boolean {
+    const held = this.db.prepare("select 1 from runs where payroll = ? and run_id = ?");
+    return held.get(payroll, runId) !== undefined;
+  }
+
   /** Stores a run that is open. A payroll has one open run at a time, so whatever else of it still waits was cancelled and
   gives way. Once a run was due, the keeper may have paid a part of it, so it still counts. */
   save({ payroll, runId, dueAt, escrow, payments }: ScheduledRun, now: number): void {
@@ -109,7 +115,6 @@ export class Store {
       payments.forEach(({ locks, data }, position) =>
         insert.run(payroll, runId, position, locks.join(" "), locks.length, data),
       );
-      this.db.prepare("delete from accepted where at <= ?").run(now - DAY_SECONDS);
       this.db
         .prepare(
           "insert or replace into accepted (payroll, run_id, salaries, at) values (?, ?, ?, ?)",
@@ -133,6 +138,11 @@ export class Store {
       .prepare("select coalesce(sum(salaries), 0) as waiting from payments where payroll <> ?")
       .get(payroll) as { waiting: number };
     return { ...taken, waiting };
+  }
+
+  /** Forgets what was taken more than a day ago, which no limit counts any longer. */
+  forgetAccepted(now: number): void {
+    this.db.prepare("delete from accepted where at <= ?").run(now - DAY_SECONDS);
   }
 
   /** The runs that are not due yet. */

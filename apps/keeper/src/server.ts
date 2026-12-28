@@ -19,6 +19,7 @@ import { openerOf } from "service-kit/tally";
 import { z } from "zod";
 
 import { nowSeconds } from "./clock";
+import { NotSeenYet, againWhileBehind } from "./late-node";
 import { Room } from "./room";
 import type { ScheduledRun, Store } from "./store";
 
@@ -60,6 +61,10 @@ const roomQuery = z.object({
   payroll: contractId,
   salaries: z.string().regex(/^\d+$/).transform(Number).pipe(z.int().positive()),
 });
+const runQuery = z.object({
+  payroll: contractId,
+  runId: z.string().regex(/^\d+$/).transform(Number).pipe(z.int().nonnegative()),
+});
 
 /** Accepts a schedule only when the chain already approves every payment in it and would pay each one, and returns what to
 store. A payroll calls the token and the registry its creator chose, and the keeper pays for whatever those do, so both have
@@ -76,10 +81,10 @@ async function checkSchedule(
   if ((await payroll.auditorRegistry()) !== client.deployment.auditorRegistry)
     throw new Refused(400, "This payroll uses another auditor registry.");
   if (runId >= (await payroll.runCount()))
-    throw new Refused(404, "There is no run with this number.");
+    throw new NotSeenYet(404, "There is no run with this number.");
   const run = await payroll.run(runId);
   const [payees, hashes] = await Promise.all([payroll.payees(runId), payroll.schedule(runId)]);
-  if (!payees || !hashes) throw new Refused(409, "This run takes no scheduled payments.");
+  if (!payees || !hashes) throw new NotSeenYet(409, "This run takes no scheduled payments.");
   const locks = payments.flatMap((p) => p.locks);
   const isApproved =
     payments.length === hashes.length &&
@@ -95,7 +100,7 @@ async function checkSchedule(
   const unpaid = payments.filter((p) => !p.locks.some((text) => paid.has(text)));
   const escrow = await payroll.escrowCommitment();
   if (!escrow || !(await payroll.canPay(unpaid)))
-    throw new Refused(400, "The payments of this run would fail, so nothing was scheduled.");
+    throw new NotSeenYet(400, "The payments of this run would fail, so nothing was scheduled.");
   return { payroll: id, runId, dueAt: run.opensAt + LEDGER_LAG_SECONDS, escrow, payments };
 }
 
@@ -106,9 +111,9 @@ type KeeperOptions = {
   salariesADay: number;
 };
 
-/** `POST /runs` takes `{ payroll, runId, payments: [{ locks, data }] }`, with `data` in base64, and pays the run when
-its window opens; `GET /runs/room?payroll=&salaries=` says beforehand whether it would take that many. `POST /transfers`
-takes `{ domain, hash }` and delivers the USDC that transaction sent once Circle has signed it. */
+/** `POST /runs` takes `{ payroll, runId, payments: [{ locks, data }] }`, `data` in base64, and pays the run when it opens.
+`GET /runs?payroll=&runId=` says whether it holds a run, and `GET /runs/room?payroll=&salaries=` whether it would take that
+many. `POST /transfers` takes `{ domain, hash }` and delivers that transaction's USDC once Circle has signed it. */
 export function keeperServer(
   client: SealaryClient,
   store: Store,
@@ -168,6 +173,14 @@ export function keeperServer(
         room.check(openerOf(req), payroll, salaries, await balance());
         return sendJson(res, 200, { ok: true });
       }
+      if (route === "GET /runs") {
+        const { payroll, runId } = parseAs(
+          runQuery,
+          Object.fromEntries(url.searchParams),
+          "Send a payroll address and a run number.",
+        );
+        return sendJson(res, 200, { isHeld: store.holds(payroll, runId) });
+      }
       if (route !== "POST /runs") throw new Refused(404, "There is nothing at this path.");
       const waitToSchedule = longestWait(schedules, req);
       if (waitToSchedule > 0)
@@ -183,7 +196,10 @@ export function keeperServer(
       );
       const salaries = schedule.payments.reduce((sum, { locks }) => sum + locks.length, 0);
       const opener = openerOf(req);
-      const [run, held] = await Promise.all([checkSchedule(client, schedule), balance()]);
+      const [run, held] = await Promise.all([
+        againWhileBehind(() => checkSchedule(client, schedule)),
+        balance(),
+      ]);
       /** Sending a run again must not renew the place it takes up. */
       if (store.isWaiting(run)) return sendJson(res, 201, { ok: true });
       /** Nothing is awaited from here on, so two requests cannot both take the last room. */

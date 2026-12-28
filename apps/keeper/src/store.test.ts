@@ -75,6 +75,28 @@ test("the next run of a company replaces the one that waits, and one that was du
   );
 });
 
+test("a run is held from when it is handed in until it is paid or dropped", () => {
+  const store = new Store(":memory:");
+  assert(!store.holds("one", 0));
+  store.save(run(), NOW);
+  assert(store.holds("one", 0));
+  assert(!store.holds("one", 1));
+  store.postpone("one", 0, NOW + 6 * DAY);
+  assert(store.holds("one", 0));
+  store.remove(run(), false);
+  assert(!store.holds("one", 0));
+});
+
+test("what was taken more than a day ago is forgotten, and the rest still counts", () => {
+  const store = new Store(":memory:");
+  store.save(run(), NOW);
+  store.save(run({ payroll: "two" }), NOW + 60);
+  store.forgetAccepted(NOW + DAY);
+  /** Asked for an earlier time, the count shows whether a row is still there. */
+  assert.equal(store.load("three", NOW - 1).everyone, 3);
+  assert.equal(store.load("three", NOW + DAY).everyone, 3);
+});
+
 test("a transfer waits once, and keeps count of its failures", () => {
   const store = new Store(":memory:");
   const transfer = { domain: 6, hash: "0xaa" };

@@ -5,6 +5,7 @@ import { SealaryClient, walletActor } from "@sealary/sdk";
 import { fundedSigner } from "service-kit/funded-signer";
 import { reasonOf } from "service-kit/reason";
 
+import { nowSeconds } from "./clock";
 import { DB_PATH, HOST, PORT, SALARIES_A_DAY } from "./config";
 import { deliverDueTransfers } from "./courier";
 import { forgetUnfundedRuns, payDueRuns } from "./payer";
@@ -41,6 +42,9 @@ keeperServer(client, store, { payer: payer.publicKey, salariesADay: SALARIES_A_D
     );
     void repeat(() => payDueRuns(client, walletActor(payer), store), RUNS_POLL_MS);
     void repeat(() => deliverDueTransfers(client, courier, store), TRANSFERS_POLL_MS);
-    void repeat(() => forgetUnfundedRuns(client, store), FUNDING_POLL_MS);
+    void repeat(async () => {
+      store.forgetAccepted(nowSeconds());
+      await forgetUnfundedRuns(client, store);
+    }, FUNDING_POLL_MS);
   },
 );

@@ -63,12 +63,12 @@ export async function payDueRuns(client: SealaryClient, actor: Actor, store: Sto
         if (!done) continue;
         store.remove(run, wasPaid);
         console.log(
-          `keeper: ${name} ${wasPaid ? "is paid" : "was dropped, because it was not paid"}`,
+          `keeper: a run ${wasPaid ? "is paid" : "was dropped, because it was not paid"}`,
         );
       } catch (e) {
         const pause = run.attempts < QUICK_RETRIES ? RETRY_SECONDS : SLOW_RETRY_SECONDS;
         store.postpone(run.payroll, run.runId, nowSeconds() + pause);
-        console.error(`keeper: ${name} failed, trying again in ${pause} seconds: ${reasonOf(e)}`);
+        console.error(`keeper: a run failed, trying again in ${pause} seconds: ${reasonOf(e)}`);
       }
       started.delete(name);
     }

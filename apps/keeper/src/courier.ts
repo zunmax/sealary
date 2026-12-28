@@ -30,6 +30,12 @@ const nextCheck = ({ addedAt }: WaitingTransfer): number =>
 export const retryPause = ({ failures }: Pick<WaitingTransfer, "failures">): number =>
   RETRY_SECONDS * 2 ** Math.max(0, failures - 1);
 
+/** When to try a failed transfer again: after its pause, but once more at the end of its day at the latest. */
+export const retryAt = (
+  transfer: Pick<WaitingTransfer, "addedAt" | "failures">,
+  now: number,
+): number => Math.min(now + retryPause(transfer), transfer.addedAt + GIVE_UP_SECONDS);
+
 /** The burns to deliver now. After each failure others come first, so one that never works does not hold them up. */
 export function burnsInTurn<T>(undelivered: T[], failures: number): T[] {
   const start = undelivered.length ? (failures * BURNS_IN_TURN) % undelivered.length : 0;
@@ -49,7 +55,7 @@ export async function deliverDueTransfers(
   }));
   await Promise.allSettled(checks.map(({ status }) => status));
   for (const { transfer, status } of checks) {
-    const name = `transfer ${transfer.hash} from domain ${transfer.domain}`;
+    const name = `a transfer from domain ${transfer.domain}`;
     try {
       const { undelivered, isConfirming, isSeen } = await status;
       const errors: unknown[] = [];
@@ -83,7 +89,7 @@ export async function deliverDueTransfers(
         e instanceof TooManyBurns ||
         nowSeconds() - transfer.addedAt >= GIVE_UP_SECONDS;
       if (isHopeless) store.removeTransfer(transfer);
-      else store.postponeTransfer(transfer, nowSeconds() + retryPause(transfer));
+      else store.postponeTransfer(transfer, retryAt(transfer, nowSeconds()));
       console.error(
         `keeper: ${name} failed and was ${isHopeless ? "dropped" : "postponed"}: ${reasonOf(e)}`,
       );
