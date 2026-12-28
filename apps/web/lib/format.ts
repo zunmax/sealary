@@ -29,21 +29,39 @@ export const formatStroops = (stroops: bigint) =>
 /** Stroops rounded down to two decimals: fees leave XLM with seven, which say nothing to its owner. */
 export const wholeCents = (stroops: bigint) => stroops - (stroops % 100_000n);
 
-const dateTimeFormat = new Intl.DateTimeFormat("en-GB", {
+const DATE_TIME = {
   day: "numeric",
   month: "short",
   hour: "2-digit",
   minute: "2-digit",
+} as const;
+const dateTimeFormat = new Intl.DateTimeFormat("en-GB", DATE_TIME);
+const datedTimeFormat = new Intl.DateTimeFormat("en-GB", { ...DATE_TIME, year: "numeric" });
+const fullTimeFormat = new Intl.DateTimeFormat("en-GB", {
+  ...DATE_TIME,
+  year: "numeric",
+  timeZoneName: "short",
 });
-/** A ledger close time (Unix seconds) in the reader's time zone. */
-export const formatDateTime = (unixSeconds: number) =>
-  dateTimeFormat.format(new Date(unixSeconds * 1000));
+const isThisYear = (date: Date) => date.getFullYear() === new Date().getFullYear();
+
+/** A ledger close time (Unix seconds) in the reader's time zone, with the year when it is not this one. */
+export const formatDateTime = (unixSeconds: number) => {
+  const date = new Date(unixSeconds * 1000);
+  return (isThisYear(date) ? dateTimeFormat : datedTimeFormat).format(date);
+};
+/** The same with the year and the time zone, such as "23 Dec 2025, 14:02 GMT+1", where somebody relies on the date. */
+export const formatDateTimeInFull = (unixSeconds: number) =>
+  fullTimeFormat.format(new Date(unixSeconds * 1000));
 
 const dayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
-/** The two halves of {@link formatDateTime}, for a column that puts one under the other. */
+/** The two halves of {@link formatDateTime}, for a column that puts one under the other: the day, and under it the time, or
+the year when it is not this one. */
 export const formatDay = (unixSeconds: number) => dayFormat.format(new Date(unixSeconds * 1000));
-export const formatTime = (unixSeconds: number) => timeFormat.format(new Date(unixSeconds * 1000));
+export const formatTimeOrYear = (unixSeconds: number) => {
+  const date = new Date(unixSeconds * 1000);
+  return isThisYear(date) ? timeFormat.format(date) : String(date.getFullYear());
+};
 
 export const initials = (name: string) =>
   name

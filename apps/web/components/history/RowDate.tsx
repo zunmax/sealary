@@ -1,4 +1,4 @@
-import { formatDay, formatTime } from "@/lib/format";
+import { formatDay, formatTimeOrYear } from "@/lib/format";
 import type { HistoryEntry } from "@/lib/wallet-history";
 import styles from "./HistoryList.module.css";
 
@@ -7,7 +7,7 @@ export function RowDate({ at, ledger }: Pick<HistoryEntry, "at" | "ledger">) {
   return (
     <span className={`num ${styles.date}`}>
       <b>{at ? formatDay(at) : "Ledger"}</b>
-      <span>{at ? formatTime(at) : ledger}</span>
+      <span>{at ? formatTimeOrYear(at) : ledger}</span>
     </span>
   );
 }

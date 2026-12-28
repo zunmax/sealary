@@ -100,7 +100,8 @@ export function SalaryHelp({ salaries, moves }: SalaryHelpProps) {
           <h3>Add a salary with your own gas</h3>
           <p>
             Sealary&apos;s relayer adds your salary for free, so use this only when it does not
-            answer. Your connected wallet pays nothing.
+            answer. Your connected wallet pays nothing, and a salary that you add this way brings no
+            free transactions.
           </p>
           <GasAddress />
           <ActionButton

@@ -13,7 +13,7 @@ import type { FeePayer } from "@/lib/stellar/relayer";
 import { useReadySession } from "@/lib/stellar/session";
 import type { useAction } from "@/lib/stellar/use-action";
 import { useFeePayer } from "@/lib/stellar/use-fee-payer";
-import { shield, unshield } from "@/lib/wallet-actions";
+import { NotSpendableYet, shield, unshield } from "@/lib/wallet-actions";
 import { AmountInput } from "./AmountInput";
 import { AmountOutput } from "./AmountOutput";
 import { FeePicker } from "./FeePicker";
@@ -128,7 +128,11 @@ export function ShieldForm({ direction, accountName, action, isBlocked, tabs }: 
   const move = (order: Order) => {
     setConfirming(null);
     void action.run(async (progress) => {
-      if (isShielding) await shield(session, "employee", order.amount, progress);
+      if (isShielding)
+        await shield(session, "employee", order.amount, progress).catch((e: unknown) => {
+          if (e instanceof NotSpendableYet) setAmountText("");
+          throw e;
+        });
       else await unshield(session, order.amount, order.payer, progress);
       setAmountText("");
     });

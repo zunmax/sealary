@@ -115,7 +115,7 @@ export function EmployeeMoneyCard({
     {
       token: "XLM",
       name: "XLM, gas",
-      note: "You need none, the relayer pays",
+      note: "Salaries and payments need none",
       amount: feeBalance,
       action: opener("gas", "Add", "Add gas"),
     },

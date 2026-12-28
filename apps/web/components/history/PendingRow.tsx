@@ -17,11 +17,19 @@ type PendingRowProps = {
   step: string | null;
   disabled: boolean;
   onDeliver?: (transfer: PendingTransfer) => void;
+  onNewHash?: (transfer: PendingTransfer) => void;
   onRemove?: (hash: string) => void;
 };
 
-/** A transfer still on its way, with a way to finish one that nobody delivered. */
-export function PendingRow({ transfer, step, disabled, onDeliver, onRemove }: PendingRowProps) {
+/** A transfer still on its way, with a way to finish one that nobody delivered, and to follow one that was sped up. */
+export function PendingRow({
+  transfer,
+  step,
+  disabled,
+  onDeliver,
+  onNewHash,
+  onRemove,
+}: PendingRowProps) {
   const chain = sourceChain(transfer.domain);
   return (
     <li className={styles.row}>
@@ -33,8 +41,8 @@ export function PendingRow({ transfer, step, disabled, onDeliver, onRemove }: Pe
         title={`${formatStroops(BigInt(transfer.amount))} USDC from ${chain?.name}`}
         at={transfer.sentAt}
         note={
-          transfer.state === "lost"
-            ? "Circle never saw this transaction. Check it in your wallet."
+          transfer.state === "unseen" || transfer.state === "lost"
+            ? "Circle has not seen it yet. If you sped it up in your wallet, enter its new hash."
             : undefined
         }
       />
@@ -48,10 +56,22 @@ export function PendingRow({ transfer, step, disabled, onDeliver, onRemove }: Pe
           >
             Deliver now
           </ActionButton>
-        ) : transfer.state === "lost" ? (
-          <button type="button" className="btn btn-sm" onClick={() => onRemove?.(transfer.hash)}>
-            Remove
-          </button>
+        ) : transfer.state === "unseen" || transfer.state === "lost" ? (
+          <span className={styles.choices}>
+            <button type="button" className="btn btn-sm" onClick={() => onNewHash?.(transfer)}>
+              Enter new hash
+            </button>
+            {/** A slow transaction can still go through, so only a lost one can be removed. */}
+            {transfer.state === "lost" && (
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => onRemove?.(transfer.hash)}
+              >
+                Remove
+              </button>
+            )}
+          </span>
         ) : (
           <span key={transfer.state} className={`swap ${CHIPS[transfer.state].className}`}>
             {CHIPS[transfer.state].label}

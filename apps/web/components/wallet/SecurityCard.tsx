@@ -1,10 +1,13 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { AccountClient } from "@sealary/sdk";
 import { ShieldCheck, Warning } from "@phosphor-icons/react/ssr";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { Icon } from "@/components/ui/Icon";
 import { ProblemBanner } from "@/components/ui/ProblemBanner";
+import { GAS_NEEDED, hasGas } from "@/lib/gas-balance";
+import { sideOf } from "@/lib/nav";
 import { useCompany } from "@/lib/stellar/company";
 import { useReadySession } from "@/lib/stellar/session";
 import { useAction } from "@/lib/stellar/use-action";
@@ -12,8 +15,10 @@ import styles from "./SecurityCard.module.css";
 
 /** A Sealary account's post-quantum switch. */
 export function SecurityCard() {
-  const { client, accountId, actor, secrets, isPostQuantum } = useReadySession();
+  const { client, accountId, actor, secrets, isPostQuantum, feeBalance } = useReadySession();
   const { refresh } = useCompany();
+  /** A company's wallet is asked for gas that is missing. */
+  const isGasMissing = sideOf(usePathname()) === "employee" && !hasGas(feeBalance);
   const action = useAction(refresh);
 
   const toggle = () =>
@@ -48,9 +53,13 @@ export function SecurityCard() {
         {isPostQuantum === false && (
           <div className="warn-note swap" role="note">
             <Icon icon={Warning} size={18} />
-            <span>
-              A future quantum computer could move this money and open your shared ledger.
-            </span>
+            <span>A future quantum computer could move this money.</span>
+          </div>
+        )}
+        {isGasMissing && (
+          <div className="warn-note" role="note">
+            <Icon icon={Warning} size={18} />
+            <span>{GAS_NEEDED}</span>
           </div>
         )}
         <ActionButton
@@ -58,7 +67,7 @@ export function SecurityCard() {
           step={action.step}
           isDone={action.isDone}
           doneText={isPostQuantum ? "Turned on" : "Turned off"}
-          disabled={isPostQuantum === null}
+          disabled={isPostQuantum === null || isGasMissing}
           onClick={toggle}
         >
           {isPostQuantum ? "Turn off" : "Turn on"}

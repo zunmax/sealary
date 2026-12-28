@@ -14,6 +14,7 @@ import {
   withdraw,
   type Salary,
 } from "@sealary/sdk";
+import { formatStroops } from "./format";
 import { hasGas } from "./gas-balance";
 import type { Side } from "./nav";
 import type { Progress } from "./payroll-run";
@@ -61,6 +62,9 @@ export async function addSalaries(
   }
 }
 
+/** The USDC became cUSDC, and only making it spendable failed. */
+export class NotSpendableYet extends Error {}
+
 /** Turns public USDC of the wallet into private cUSDC, less Sealary's fee. */
 export async function shield(
   session: ReadySession,
@@ -75,7 +79,13 @@ export async function shield(
     );
   progress("Converting USDC");
   await deposit(client, signer, accountId, amount);
-  if (canMerge(session, side)) await mergeIncoming(session, progress);
+  if (canMerge(session, side))
+    await mergeIncoming(session, progress).catch((e: unknown) => {
+      throw new NotSpendableYet(
+        `Your ${formatStroops(amount)} USDC became cUSDC, but it is not spendable yet. Do not convert it again. Select Add it beside "cUSDC, just arrived" under Your money.`,
+        { cause: e },
+      );
+    });
 }
 
 /** Turns private cUSDC into public USDC, which the account keeps until it is sent on. */

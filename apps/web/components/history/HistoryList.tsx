@@ -32,6 +32,8 @@ type HistoryListProps = {
   /** The step of the transfer that is being delivered by hand; `null` while none is. */
   delivering?: { hash: string; step: string | null } | null;
   onDeliver?: (transfer: PendingTransfer) => void;
+  /** Asks for the hash that a transfer got when its owner sped it up in the wallet. */
+  onNewHash?: (transfer: PendingTransfer) => void;
   onRemove?: (hash: string) => void;
 };
 
@@ -46,6 +48,7 @@ export function HistoryList({
   onTheWay = [],
   delivering = null,
   onDeliver,
+  onNewHash,
   onRemove,
 }: HistoryListProps) {
   const { secrets } = useSession();
@@ -76,6 +79,7 @@ export function HistoryList({
             step={delivering?.hash === transfer.hash ? delivering.step : null}
             disabled={delivering !== null}
             onDeliver={onDeliver}
+            onNewHash={onNewHash}
             onRemove={onRemove}
           />
         ))}

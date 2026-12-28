@@ -39,7 +39,8 @@ export function CompanyMoneyCard({ money, moves, opened, onToggle }: CompanyMone
   const salaryNote = (spendable: bigint | null): string => {
     if (spendable === null || company.roster.length === 0) return "Pays salaries, only you see it";
     const cost = payrollCost(company);
-    if (spendable < cost) return `${formatStroops(cost - spendable)} short for the next payday`;
+    if (spendable < cost)
+      return `${formatStroops(cost - spendable)} cUSDC short for the next payday`;
     const paydays = Number(spendable / cost);
     return `Enough for ${paydays.toLocaleString("en-US")} ${paydays === 1 ? "payday" : "paydays"}`;
   };

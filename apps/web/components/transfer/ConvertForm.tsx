@@ -5,14 +5,19 @@ import { Wallet } from "@phosphor-icons/react/ssr";
 import { DEPLOYMENT, SOURCE_CHAINS, depositFee, sourceChain, type Transfer } from "@sealary/sdk";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { ProblemBanner } from "@/components/ui/ProblemBanner";
-import { bridgeAmountError, bridgeUsdc, waitForArrival } from "@/lib/bridge-transfer";
+import {
+  UnconfirmedTransfer,
+  bridgeAmountError,
+  bridgeUsdc,
+  waitForArrival,
+} from "@/lib/bridge-transfer";
 import { formatStroops, parseUsdc, plainStroops } from "@/lib/format";
 import type { Progress } from "@/lib/payroll-run";
 import { explain } from "@/lib/stellar/errors";
 import { useReadySession } from "@/lib/stellar/session";
 import type { useAction } from "@/lib/stellar/use-action";
 import { NETWORK_LOGOS, useBridge } from "@/lib/use-bridge";
-import { TEST_PURCHASE, buyTestUsdc, shield } from "@/lib/wallet-actions";
+import { NotSpendableYet, TEST_PURCHASE, buyTestUsdc, shield } from "@/lib/wallet-actions";
 import { AmountInput } from "./AmountInput";
 import { AmountOutput } from "./AmountOutput";
 import { BalanceNote } from "./BalanceNote";
@@ -89,25 +94,34 @@ export function ConvertForm({ action, isBlocked, onSent, onFailed, tabs }: Conve
     if (source === "xlm") await buyTestUsdc(session, amount, progress);
     if (!chain || !connected) return amount;
     const order = { source: connected, chain, amount, onSent, onFailed };
-    const { transfer, received } = await bridgeUsdc(session, order, progress);
-    /** The transfer is on its way for good here, so the form must not offer to send the same amount again. */
-    await waitForArrival(session, transfer, progress).catch((e: unknown) => {
-      setSource("wallet");
-      setAmountText("");
+    try {
+      const { transfer, received } = await bridgeUsdc(session, order, progress);
+      await waitForArrival(session, transfer, progress);
+      return received;
+    } catch (e) {
+      /** The transfer is on its way for good, so the form must not offer to send the same amount again. */
+      if (e instanceof UnconfirmedTransfer) {
+        setSource("wallet");
+        setAmountText("");
+      }
       throw e;
-    });
-    return received;
+    }
   };
 
   const convert = async (progress: Progress) => {
     const collected = await collect(progress);
     setIsInWallet(true);
     await shield(session, "employer", collected, progress).catch((e: unknown) => {
+      if (e instanceof NotSpendableYet) {
+        setSource("wallet");
+        setAmountText("");
+        throw e;
+      }
       if (source === "wallet") throw e;
       setSource("wallet");
       setAmountText(plainStroops(collected));
       throw new Error(
-        `${explain(e)} The ${formatStroops(collected)} USDC is in your connected wallet now, so select Convert to cUSDC to try again.`,
+        `${explain(e)} This form now converts from your connected wallet. If the ${formatStroops(collected)} USDC is still there, select Convert to cUSDC to try again.`,
       );
     });
     setAmountText("");

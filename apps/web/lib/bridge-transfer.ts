@@ -5,6 +5,7 @@ import {
   circleFeeLimit,
   connectSource,
   ensureUsdcTrustline,
+  networkFeeReserve,
   sendFromChain,
   sourceUnits,
   switchSource,
@@ -29,9 +30,15 @@ export function bridgeAmountError(
     return `Enter an amount of at least ${formatStroops(MIN_TRANSFER)} USDC.`;
   if (sourceUnits(amount) === null)
     return `Use up to 6 decimals. USDC on ${chain.name} has no more.`;
-  if (balance !== undefined && amount > balance)
-    return `This wallet has ${formatStroops(balance)} USDC on ${chain.name}.`;
+  if (balance === undefined) return;
+  if (amount > balance) return `This wallet has ${formatStroops(balance)} USDC on ${chain.name}.`;
+  const reserve = networkFeeReserve(chain);
+  if (amount > balance - reserve)
+    return `${chain.name} takes its network fee in USDC, so leave at least ${formatStroops(reserve)} USDC in this wallet.`;
 }
+
+/** The transfer was sent, and only its confirmation or arrival was not seen. Sending the amount again would send it twice. */
+export class UnconfirmedTransfer extends Error {}
 
 type BridgeOrder = {
   source: NonNullable<EthereumConnection["connected"]>;
@@ -76,7 +83,13 @@ export async function bridgeUsdc(
   onSent(transfer, amount);
   progress("Waiting for the chain");
   await requestDelivery(transfer);
-  if (!(await waitForReceipt(provider, hash))) {
+  const isConfirmed = await waitForReceipt(provider, hash).catch((e: unknown) => {
+    throw new UnconfirmedTransfer(
+      `Your wallet sent the transfer, but ${chain.name} has not confirmed it yet. Do not send it again. History shows it until it arrives.`,
+      { cause: e },
+    );
+  });
+  if (!isConfirmed) {
     onFailed(hash);
     throw new Error(`The transfer failed on ${chain.name}, and no USDC left your wallet.`);
   }
@@ -101,7 +114,7 @@ export async function waitForArrival(
     if (status && status.undelivered.length === 0 && !status.isConfirming) return;
     await new Promise((resolve) => setTimeout(resolve, ARRIVAL_POLL_MS));
   }
-  throw new Error(
+  throw new UnconfirmedTransfer(
     "The USDC is still on its way. History shows it, and you can convert it from your wallet once it arrives.",
   );
 }

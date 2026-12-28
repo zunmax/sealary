@@ -5,7 +5,7 @@ import { Wallet } from "@phosphor-icons/react/ssr";
 import { SOURCE_CHAINS, sourceChain, type SourceChain, type Transfer } from "@sealary/sdk";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { ProblemBanner } from "@/components/ui/ProblemBanner";
-import { bridgeAmountError, bridgeUsdc } from "@/lib/bridge-transfer";
+import { UnconfirmedTransfer, bridgeAmountError, bridgeUsdc } from "@/lib/bridge-transfer";
 import { formatStroops, parseUsdc } from "@/lib/format";
 import { useReadySession } from "@/lib/stellar/session";
 import { useAction } from "@/lib/stellar/use-action";
@@ -62,7 +62,11 @@ export function BridgeForm({ onSent, onFailed }: BridgeFormProps) {
     const error = bridgeAmountError(chain, amount, balance);
     if (error) return setFormError(error);
     void action.run(async (progress) => {
-      await bridgeUsdc(session, { source: connected, chain, amount, onSent, onFailed }, progress);
+      const order = { source: connected, chain, amount, onSent, onFailed };
+      await bridgeUsdc(session, order, progress).catch((e: unknown) => {
+        if (e instanceof UnconfirmedTransfer) setAmountText("");
+        throw e;
+      });
       setAmountText("");
     });
   };
