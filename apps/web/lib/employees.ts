@@ -3,6 +3,7 @@ import {
   contractExists,
   deployPayroll,
   visibleText,
+  type Activity,
   type Directory,
   type PersonInfo,
 } from "@sealary/sdk";
@@ -23,6 +24,14 @@ export function namesOf(people: Directory["people"]): Record<string, string> {
   }
   return names;
 }
+
+/** Everyone the company ever paid a salary, by their Stellar address, also those who are no longer on the payroll. */
+export const everPaid = (activity: Activity[]): Set<string> =>
+  new Set(
+    activity.flatMap(({ kind, counterparty }) =>
+      kind === "payroll" && counterparty ? [counterparty] : [],
+    ),
+  );
 
 /** Adds people to the directory, all of them in one transaction. */
 export async function saveEmployees(

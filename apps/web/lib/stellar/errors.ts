@@ -47,7 +47,12 @@ export function explain(error: unknown): string {
   /** A wallet answers this way while a request it showed earlier is still open in its own window. */
   if (/already pending/i.test(raw))
     return "Your wallet already has a request open. Answer it in the wallet first.";
-  if (/Failed to fetch|NetworkError|timed out|timeout/i.test(raw))
+  /** Each browser words a lost connection in its own way, and the Stellar SDK passes that on. */
+  if (
+    /Failed to fetch|\bLoad failed|NetworkError|timed out|timeout|status code (429|5\d\d)/i.test(
+      raw,
+    )
+  )
     return "Stellar testnet or Sealary's server did not answer. Check your connection and try again.";
   const [, refusal] = /HostError: Error\((\w+, \w+)\)/.exec(raw) ?? [];
   if (refusal) return `Stellar testnet could not run this request (${refusal}). Try again.`;

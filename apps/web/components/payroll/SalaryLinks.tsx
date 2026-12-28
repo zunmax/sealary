@@ -4,15 +4,25 @@ import { UsersThree } from "@phosphor-icons/react/ssr";
 import { readingKeyText } from "@sealary/sdk";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ListFrame } from "@/components/ui/ListFrame";
+import { everPaid } from "@/lib/employees";
+import { shortAddress } from "@/lib/format";
 import { salaryLink } from "@/lib/salary-link";
 import { useReadyCompany } from "@/lib/stellar/company";
 import { useReadySession } from "@/lib/stellar/session";
 import styles from "./SalaryLinks.module.css";
 
-/** A link for each employee that shows them their salaries, for when the relayer cannot pass their key on. */
+/** A link for each employee that shows them their salaries, for when the relayer cannot pass their key on. Someone who left
+the payroll keeps theirs until their key is passed on. */
 export function SalaryLinks() {
-  const { secrets } = useReadySession();
-  const { roster, person } = useReadyCompany();
+  const { secrets, activity } = useReadySession();
+  const { roster, people, person, keyState } = useReadyCompany();
+  const isWaitingForKey = (id: string) => ![undefined, "passed"].includes(keyState(id));
+  const rows = [
+    ...roster.map((id) => ({ id, name: person(id).name, role: person(id).role })),
+    ...[...everPaid(activity)]
+      .filter((id) => !people[id] && isWaitingForKey(id))
+      .map((id) => ({ id, name: shortAddress(id), role: "No longer on the payroll" })),
+  ];
   return (
     <section className="card" aria-label="Salary links">
       <div className="card-strip">Salary links</div>
@@ -29,13 +39,12 @@ export function SalaryLinks() {
         </div>
         <ListFrame
           rows={5.5}
-          count={roster.length}
+          count={rows.length}
           emptyIcon={UsersThree}
           emptyText="No employees yet"
           label="Salary links of your employees"
         >
-          {roster.map((id) => {
-            const { name, role } = person(id);
+          {rows.map(({ id, name, role }) => {
             const key = readingKeyText(secrets.root, secrets.address, id);
             return (
               <li key={id} className={styles.row}>

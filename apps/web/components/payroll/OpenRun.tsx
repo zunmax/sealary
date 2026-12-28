@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Run } from "@sealary/sdk";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { nowSeconds } from "@/lib/calendar";
 import { formatDateTime, formatStroops, shortAddress } from "@/lib/format";
-import { SCHEDULER_SECONDS, cancelRun, isSchedulerPaying, paymentsCost } from "@/lib/payroll-run";
-import { useReadyCompany } from "@/lib/stellar/company";
+import { cancelRun, isSchedulerPaying, isWithScheduler, paymentsCost } from "@/lib/payroll-run";
+import { useReadyCompany, type UnpaidRun } from "@/lib/stellar/company";
 import { useReadySession } from "@/lib/stellar/session";
 import type { useAction } from "@/lib/stellar/use-action";
 import { MainButton } from "./MainButton";
@@ -16,7 +15,7 @@ import { RunCard } from "./RunCard";
 const POLL_MS = 15_000;
 
 type OpenRunProps = {
-  run: Run;
+  run: UnpaidRun;
   action: ReturnType<typeof useAction>;
   /** Cancelling has its own action, so its progress shows on the Cancel run button, even beside the Pay button. */
   cancelling: ReturnType<typeof useAction>;
@@ -43,11 +42,13 @@ export function OpenRun({
   const unpaid = openPayees.filter(({ isPaid }) => !isPaid);
   const left = company.escrow ?? 0n;
   const due = paymentsCost(unpaid);
-  const isOnSchedule = run.isScheduled && now < run.opensAt + SCHEDULER_SECONDS;
+  const isOnSchedule = isWithScheduler(run, now);
+  /** Nobody pays the run by itself, and before its payday the contract lets nobody pay it here either. */
+  const isMissing = run.isScheduled && run.isHeld === false && now < run.opensAt;
   /** The scheduler pays from elsewhere, so its payments only show by reading the chain again. */
   const isWatching = isOnSchedule && now >= run.opensAt && !isBusy;
   const isOver = now > run.closesAt;
-  const canPay = !isOnSchedule && !isOver && left >= due;
+  const canPay = !isOnSchedule && !isMissing && !isOver && left >= due;
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -64,7 +65,13 @@ export function OpenRun({
 
   const back = `${formatStroops(left)} cUSDC`;
   let lead: string;
-  if (isOnSchedule)
+  if (isMissing)
+    lead = action.isBusy
+      ? "The run is open, and its payments are on their way to the scheduler. Keep this page open."
+      : `The payment scheduler does not have this run, so nobody is paid on ${formatDateTime(run.opensAt)}. Cancel the run to get ${back} back and schedule it again, or pay it here after that time.`;
+  else if (isOnSchedule && run.isHeld === null)
+    lead = `This run is due on ${formatDateTime(run.opensAt)}. The payment scheduler does not answer right now, so this page cannot tell whether the payments go out by themselves. Look again later.`;
+  else if (isOnSchedule)
     lead =
       now < run.opensAt
         ? `The payments go out by themselves on ${formatDateTime(run.opensAt)}, and you can close this page. Cancel the run to get ${back} back.`

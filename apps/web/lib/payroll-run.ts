@@ -3,6 +3,7 @@ import {
   SALARIES_PER_TRANSACTION,
   keyHandOver,
   salaryFees,
+  type Activity,
   type NewRun,
   type PayProgress,
   type Payment,
@@ -10,7 +11,7 @@ import {
   type RunPayment,
 } from "@sealary/sdk";
 import { nowSeconds } from "./calendar";
-import type { Company, ReadyCompany } from "./stellar/company";
+import type { Company, ReadyCompany, UnpaidRun } from "./stellar/company";
 import { loadJoined } from "./stellar/joined-store";
 import { handOverKeys } from "./stellar/key-hand-over";
 import { assertKeeperRoom, schedulePayments } from "./stellar/keeper";
@@ -27,11 +28,9 @@ const WINDOW_SECONDS = 7 * DAY_SECONDS;
 /** The last payday, in days from today. The payroll contract takes a window that ends within 170 days. */
 export const MAX_PAYDAY_DAYS = 162;
 /** How long after the payday the scheduler has the run to itself; paying by hand at the same time would make both fail. */
-export const SCHEDULER_SECONDS = 600;
+const SCHEDULER_SECONDS = 600;
 /** A run can be cancelled until this long before its payday, so the cancellation lands before the first payment. */
 const CANCEL_MARGIN_SECONDS = 120;
-/** A run's window starts this long before it is sent, so a clock ahead of the network's does not delay the payments. */
-const OPENING_MARGIN_SECONDS = 60;
 
 /** From when until when a run can be paid, in Unix seconds. */
 type RunWindow = Pick<NewRun, "opensAt" | "closesAt">;
@@ -46,9 +45,38 @@ export function paydayWindow(payday: string, time: string): RunWindow {
   return { opensAt, closesAt: opensAt + WINDOW_SECONDS };
 }
 
+/** Whether the scheduler has the run to itself, which ends ten minutes after the payday. While it does not answer, it counts
+as holding the run. */
+export const isWithScheduler = (
+  { isScheduled, isHeld, opensAt }: UnpaidRun,
+  now: number,
+): boolean => isScheduled && isHeld !== false && now < opensAt + SCHEDULER_SECONDS;
+
 /** Whether the scheduler is paying `run` or about to, so that nobody else can pay or cancel it. */
-export const isSchedulerPaying = ({ isScheduled, opensAt }: Run, now: number): boolean =>
-  isScheduled && now > opensAt - CANCEL_MARGIN_SECONDS && now < opensAt + SCHEDULER_SECONDS;
+export const isSchedulerPaying = (run: UnpaidRun, now: number): boolean =>
+  isWithScheduler(run, now) && now > run.opensAt - CANCEL_MARGIN_SECONDS;
+
+/** Whom the runs since the last complete one paid before they were cancelled, so that the next run can leave them out.
+`runs` is newest first. `null` while `activity` does not show all of these payments yet. */
+export function paidBeforeCancelling(
+  runs: Run[],
+  activity: Activity[],
+): ReadonlySet<string> | null {
+  /** By run id, as in `runTotals`. */
+  const paidBy: string[][] = [];
+  for (const { kind, counterparty } of activity) {
+    if (kind === "escrow") paidBy.push([]);
+    else if (kind === "payroll" && counterparty) paidBy.at(-1)?.push(counterparty);
+  }
+  const people = new Set<string>();
+  for (const { id, paid, payeeCount } of runs) {
+    if (paid === payeeCount) break;
+    const paidInRun = paidBy[id] ?? [];
+    if (paidInRun.length < paid) return null;
+    for (const person of paidInRun) people.add(person);
+  }
+  return people;
+}
 
 /** Sealary's fee for `salaries` salaries, in stroops of USDC. It is taken as each of them is paid. */
 export const feesFor = (salaries: number): bigint => salaryFees(DEPLOYMENT, salaries);
@@ -88,7 +116,7 @@ async function withKeys(
   }
   /** Someone missing from the list would be paid with a key that the relayer can read, so an older list counts only when it
   names everyone. */
-  const { passed } = await keyHandOver(history, secrets, people, loadJoined());
+  const { passed } = await keyHandOver(history, secrets, people, await loadJoined());
   if (!people.every((person) => passed.has(person)))
     throw new Error(
       "The list of who signed in could not be read completely, so nobody was paid. Try again in a moment.",
@@ -122,17 +150,20 @@ export async function payNow(
   progress: Progress,
   onPaid?: (paid: PayProgress) => void,
 ): Promise<number> {
-  const { actor, secrets, engine } = session;
+  const { client, actor, secrets, engine } = session;
   await prepareRun(company, payments.length, progress);
   const withKey = await withKeys(session, payments, progress);
   progress("Preparing the payments");
   const provers = await runProvers();
-  const now = nowSeconds();
+  /** The contract compares the window with the time of the ledger, which this computer's clock can be ahead of. */
+  const { closeTime } = await client.server.getLatestLedger();
+  const opensAt = Number(closeTime);
   const run = {
     payments: withKey,
-    opensAt: now - OPENING_MARGIN_SECONDS,
-    closesAt: now + WINDOW_SECONDS,
+    opensAt,
+    closesAt: opensAt + WINDOW_SECONDS,
     directoryHash: company.directoryHash,
+    runId: company.runs.length,
   };
   const report = reportPaid(progress, onPaid);
   return company.payroll.payNow(actor, secrets, engine, run, provers, report);
@@ -154,6 +185,7 @@ export async function scheduleRun(
     ...window,
     payments: await withKeys(session, payments, progress),
     directoryHash: company.directoryHash,
+    runId: company.runs.length,
   };
   progress("Preparing the payments");
   const { runId, prepared } = await company.payroll.scheduleRun(
@@ -219,7 +251,7 @@ export async function payRest(
 /** Cancels what `run` has not paid yet, which returns that money to the private balance. */
 export async function cancelRun(
   { session, company }: App,
-  run: Run,
+  run: UnpaidRun,
   progress: Progress,
 ): Promise<void> {
   const { actor, secrets } = session;

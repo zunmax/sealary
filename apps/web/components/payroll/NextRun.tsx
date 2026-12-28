@@ -14,7 +14,13 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { Icon } from "@/components/ui/Icon";
 import { addDays, formatDay, localDay } from "@/lib/calendar";
 import { formatStroops, parseUsdc, plainStroops } from "@/lib/format";
-import { MAX_PAYDAY_DAYS, feesFor, paydayWindow, scheduleRun } from "@/lib/payroll-run";
+import {
+  MAX_PAYDAY_DAYS,
+  feesFor,
+  paidBeforeCancelling,
+  paydayWindow,
+  scheduleRun,
+} from "@/lib/payroll-run";
 import { useReadyCompany } from "@/lib/stellar/company";
 import { KEEPER_URL } from "@/lib/stellar/config";
 import { explain } from "@/lib/stellar/errors";
@@ -61,7 +67,10 @@ export function NextRun({
     const { salary } = company.person(person);
     return typed[person] ?? (salary > 0n ? plainStroops(salary) : "");
   };
-  const included = company.roster.filter((person) => !leftOut[person]);
+  /** `null` until the history shows whom the last run paid before it was cancelled. */
+  const paidBefore = paidBeforeCancelling(company.runs, session.activity);
+  const isLeftOut = (person: string) => leftOut[person] ?? paidBefore?.has(person) ?? false;
+  const included = company.roster.filter((person) => !isLeftOut(person));
   const amounts = new Map(included.map((person) => [person, parseUsdc(amountText(person)) ?? 0n]));
   const fees = feesFor(included.length);
   /** What the run takes from the private balance: the salaries and Sealary's fee for each. */
@@ -71,7 +80,7 @@ export function NextRun({
 
   const people = company.roster.map((id): PlannedPerson => {
     const { name, role } = company.person(id);
-    return { id, name, role, amount: amountText(id), isIncluded: !leftOut[id] };
+    return { id, name, role, amount: amountText(id), isIncluded: !isLeftOut(id) };
   });
 
   const start = () => {
@@ -90,11 +99,17 @@ export function NextRun({
     });
   };
 
+  const paidAlready = company.roster.filter((id) => paidBefore?.has(id) && isLeftOut(id)).length;
+  const whyLeftOut =
+    paidAlready > 0
+      ? `Your cancelled run already paid ${count(paidAlready)}, so ${paidAlready === 1 ? "this person is" : "they are"} left out. `
+      : "";
   let lead: string;
   let isReady = false;
   if (company.roster.length === 0)
     lead = "Add employees on the Employees page before starting a run.";
-  else if (included.length === 0) lead = "Add at least one employee to this run.";
+  else if (!paidBefore) lead = "Reading whom your cancelled run paid.";
+  else if (included.length === 0) lead = `${whyLeftOut}Add at least one employee to this run.`;
   else if (included.length > MAX_PAYEES)
     lead = `A run can pay up to ${MAX_PAYEES} employees. Leave some out, and pay them in the next run.`;
   else if (withoutAmount > 0)
@@ -104,7 +119,8 @@ export function NextRun({
     lead = `This run needs ${formatStroops(total)} cUSDC with its fee, but ${formatStroops(spendable)} is spendable. Convert USDC to cUSDC on the Wallet page.`;
   else {
     isReady = true;
-    lead = isScheduled
+    lead = whyLeftOut;
+    lead += isScheduled
       ? `Prepares the pay of ${count(included.length)} now, so keep this page open. It goes out by itself on the payday, and you can cancel it until two minutes before.`
       : `Pays ${count(included.length)} now. Keep this page open until everyone is paid.`;
     lead += ` The total includes Sealary's fee of ${formatStroops(fees)} cUSDC, which comes off the fee when you next convert USDC.`;

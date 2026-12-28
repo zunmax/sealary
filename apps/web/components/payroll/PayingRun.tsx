@@ -12,6 +12,8 @@ type PayingRunProps = {
   paying: PayProgress;
   action: ReturnType<typeof useAction>;
   boardRef: React.Ref<HTMLDivElement>;
+  /** Reads again how far the run is, after an answer got lost. */
+  onCheck(): void;
   /** Leaves the run once everyone is paid. */
   onNext(): void;
   isShowingAmounts: boolean;
@@ -23,12 +25,14 @@ export function PayingRun({
   paying: { runId, payments, from, to },
   action,
   boardRef,
+  onCheck,
   onNext,
   isShowingAmounts,
   onShowAmounts,
 }: PayingRunProps) {
   const company = useCompany();
   const isPaid = from === payments.length;
+  const isUnknown = !isPaid && !action.isBusy;
   const cards = payments.map(({ employee, amount }, i): Payee => {
     const info = company.people[employee];
     return {
@@ -36,9 +40,15 @@ export function PayingRun({
       name: info?.name ?? shortAddress(employee),
       note: info?.role ?? "No longer on the payroll",
       amount: isShowingAmounts ? formatStroops(amount) : "••••••",
-      status: i < from ? "paid" : i < to ? "paying" : "waiting",
+      status: i < from ? "paid" : i < to && !isUnknown ? "paying" : "waiting",
     };
   });
+
+  let lead = `Keep this page open until everyone is paid. Up to ${SALARIES_PER_TRANSACTION} salaries go out together, with one proof made in this browser.`;
+  if (isPaid) lead = "Everyone in this run is paid.";
+  else if (isUnknown)
+    lead =
+      "The connection was lost while this run was being paid, so this page does not know who is paid. Check again before you pay anyone.";
 
   return (
     <RunCard
@@ -46,19 +56,15 @@ export function PayingRun({
       stage={isPaid ? "Paid" : "Pay"}
       isShowingAmounts={isShowingAmounts}
       onShowAmounts={onShowAmounts}
-      lead={
-        isPaid
-          ? "Everyone in this run is paid."
-          : `Keep this page open until everyone is paid. Up to ${SALARIES_PER_TRANSACTION} salaries go out together, with one proof made in this browser.`
-      }
+      lead={lead}
       buttons={
-        <MainButton step={action.step} onClick={onNext}>
-          Plan the next run
+        <MainButton step={action.step} onClick={isUnknown ? onCheck : onNext}>
+          {isUnknown ? "Check again" : "Plan the next run"}
         </MainButton>
       }
       error={action.error}
     >
-      <RunBoard payees={cards} isSending={!isPaid} boardRef={boardRef} />
+      <RunBoard payees={cards} isSending={!isPaid && !isUnknown} boardRef={boardRef} />
     </RunCard>
   );
 }

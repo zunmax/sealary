@@ -38,7 +38,8 @@ export function useAgentBudget() {
     const [budget, fees, receipts] = await Promise.all([
       reader.budget(),
       reader.fees(),
-      reader.receipts(),
+      /** All that the contract still keeps, which are those of about 90 days. */
+      reader.receipts(Infinity),
     ]);
     return { slot, budget, fees, receipts };
   }, [client, secrets]);

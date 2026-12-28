@@ -34,7 +34,7 @@ export function EmployeeImport({ onClose }: { onClose: () => void }) {
     setResult(
       file.size > MAX_FILE_BYTES
         ? { rows: [], problem: "The file is larger than 1 MB." }
-        : readEmployees(await file.text(), company),
+        : readEmployees(await file.arrayBuffer(), company),
     );
     dialogRef.current?.focus();
   };

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { AccountSecrets, Directory } from "@sealary/sdk";
+import { everPaid } from "@/lib/employees";
 import type { KeyState } from "@/lib/key-state";
 import { handOverKeys, type KeyStates } from "./key-hand-over";
 import { useSession } from "./session";
@@ -16,10 +17,7 @@ export function useKeyPassing(
 
   useEffect(() => {
     if (!secrets || !directory || !joined || joined.missing > 0) return;
-    const paid = activity.flatMap(({ kind, counterparty }) =>
-      kind === "payroll" && counterparty ? [counterparty] : [],
-    );
-    const people = [...Object.keys(directory.people), ...paid];
+    const people = [...Object.keys(directory.people), ...everPaid(activity)];
     const replaced = new AbortController();
     void handOverKeys({
       history,

@@ -29,6 +29,22 @@ function withIcon(module: ModuleInterface, file: string): ModuleInterface {
   return module;
 }
 
+/** What xBull's extension and the browser in its mobile app add to a page. */
+type XBullPage = {
+  xBullSDK?: unknown;
+  webkit?: { messageHandlers?: { cordova_iab?: unknown } };
+};
+
+/** xBull's module says it is always there, because it can open xBull's website instead. A cross-origin isolated page such as
+this one gets no answer from that window, so only the extension and the mobile app count. */
+function onlyInstalled(xbull: ModuleInterface): ModuleInterface {
+  xbull.isAvailable = async () => {
+    const { xBullSDK, webkit } = window as unknown as XBullPage;
+    return Boolean(xBullSDK ?? webkit?.messageHandlers?.cordova_iab);
+  };
+  return xbull;
+}
+
 let loaded: Promise<typeof StellarWalletsKit> | null = null;
 
 /** The wallet kit, loaded on first use in the browser. It offers only wallets that can sign messages: unlocking derives the
@@ -65,7 +81,7 @@ function walletKit(): Promise<typeof StellarWalletsKit> {
     kit.StellarWalletsKit.init({
       modules: [
         withIcon(new varial.VarialModule(), "varial"),
-        withIcon(new xbull.xBullModule(), "xbull"),
+        onlyInstalled(withIcon(new xbull.xBullModule(), "xbull")),
         withIcon(new lobstr.LobstrModule(), "lobstr"),
         withIcon(new hana.HanaModule(), "hana"),
         withIcon(new klever.KleverModule(), "klever"),
@@ -80,6 +96,8 @@ function walletKit(): Promise<typeof StellarWalletsKit> {
     });
     return kit.StellarWalletsKit;
   })();
+  /** A failed download is forgotten, so the next attempt loads it again. */
+  loaded.catch(() => (loaded = null));
   return loaded;
 }
 

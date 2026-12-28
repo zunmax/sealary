@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SealaryClient, type Activity, type History } from "@sealary/sdk";
 import type { KeyState } from "./key-state";
-import { oldSalaries } from "./old-salaries";
+import { oldSalaries, oldestEqual } from "./old-salaries";
 
 const history = { client: new SealaryClient() } as History;
 const YEAR = history.client.deployment.takeBackAfter;
@@ -42,6 +42,14 @@ test("a salary that was taken back is not offered again, and an equal later one 
     entry("c", "Maya", { kind: "salary_returned", at: PAID_AT + YEAR }),
   ];
   assert.deepEqual(idsAt(activity, PAID_AT + YEAR + 100), ["b"]);
+});
+
+test("of equal salaries the oldest is taken back first", () => {
+  const older = entry("a", "Maya");
+  const newer = entry("b", "Maya", { at: PAID_AT + 100 });
+  assert.equal(oldestEqual([older, newer], newer), older);
+  const other = entry("c", "Maya", { amount: 6n });
+  assert.equal(oldestEqual([older, other], other), other);
 });
 
 test("only people who are known not to have signed in are offered", () => {

@@ -60,6 +60,9 @@ export const recordTransfer = (address: string, transfer: Transfer, amount: bigi
 export const forgetTransfer = (address: string, hash: string): void =>
   change(address, (all) => all.filter((t) => t.hash !== hash));
 
+export const replaceHash = (address: string, hash: string, next: string): void =>
+  change(address, (all) => all.map((t) => (t.hash === hash ? { ...t, hash: next } : t)));
+
 export const markArrived = (address: string, hash: string): void =>
   change(address, (all) => all.map((t) => (t.hash === hash ? { ...t, hasArrived: true } : t)));
 

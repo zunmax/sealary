@@ -23,12 +23,17 @@ import {
 import { namesOf } from "@/lib/employees";
 import type { KeyState } from "@/lib/key-state";
 import { explain } from "./errors";
+import { holdsRun } from "./keeper";
 import { useSession } from "./session";
 import { useKeyPassing } from "./use-key-passing";
 import { WATCH_MS, useLatestRead } from "./use-latest-read";
 
 /** One salary of the open run. */
 export type RunPayee = RunPayment & { isPaid: boolean };
+
+/** The run that is not closed yet. `isHeld` says whether the scheduler has its payments; `null` when the run is not
+scheduled, or the scheduler did not answer. */
+export type UnpaidRun = Run & { isHeld: boolean | null };
 
 /** What the chain says about one payroll contract, and the company's decrypted directory. */
 type ChainData = {
@@ -40,6 +45,8 @@ type ChainData = {
   runs: Run[];
   escrow: bigint | null;
   openPayees: RunPayee[];
+  /** As in {@link UnpaidRun}, for the newest run. */
+  isHeld: boolean | null;
   /** `null` before anything was saved. */
   directory: LoadedDirectory | null;
 };
@@ -63,7 +70,7 @@ export type Company = {
   /** Newest first. */
   runs: Run[];
   /** The run that is not closed yet, if any. */
-  openRun: Run | null;
+  openRun: UnpaidRun | null;
   /** What is left of the escrow, read with the payroll's keys; `null` when nothing is escrowed or keys are locked. */
   escrow: bigint | null;
   /** Whom the open run pays; empty when no run is open. */
@@ -127,6 +134,7 @@ async function readChain(
     runs: [],
     escrow: null,
     openPayees: [],
+    isHeld: null,
     directory,
   };
   if (!isDeployed) return chain;
@@ -139,11 +147,12 @@ async function readChain(
   chain.isRegistered = isRegistered;
   const [newest] = chain.runs;
   if (!newest || newest.isClosed || !note) return chain;
-  const [payees, escrow] = await Promise.all([
+  const [payees, escrow, isHeld] = await Promise.all([
     payeesOf(payroll, newest, note),
     payroll.escrow(secrets),
+    newest.isScheduled ? holdsRun(id, newest.id) : null,
   ]);
-  if (payees) return { ...chain, openPayees: payees, escrow };
+  if (payees) return { ...chain, openPayees: payees, escrow, isHeld };
   if (attempt === READ_ATTEMPTS)
     throw new Error("Stellar did not return the list of the open run. Try again in a minute.");
   return readChain(payroll, secrets, attempt + 1);
@@ -201,6 +210,7 @@ export function CompanyProvider({ children }: { children: React.ReactNode }) {
   const keyState = useKeyPassing(current?.directory ?? null);
   const people = current?.directory?.people ?? {};
   const names = namesOf(people);
+  const openRun = current?.runs.find((run) => !run.isClosed);
   if (id && current?.directory?.company) names[id] = current.directory.company;
   const value: Company = {
     id,
@@ -212,7 +222,7 @@ export function CompanyProvider({ children }: { children: React.ReactNode }) {
     keyState,
     names,
     runs: current?.runs ?? [],
-    openRun: current?.runs.find((run) => !run.isClosed) ?? null,
+    openRun: openRun ? { ...openRun, isHeld: current?.isHeld ?? null } : null,
     escrow: current?.escrow ?? null,
     openPayees: current?.openPayees ?? [],
     people,

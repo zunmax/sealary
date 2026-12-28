@@ -99,8 +99,12 @@ export type Session = {
   /** Private balances, synced from chain events after unlocking. */
   state: AccountState | null;
   activity: Activity[];
-  /** XLM and USDC movements of the wallet, its Sealary account and their fee wallet, oldest first; read once unlocked. */
+  /** XLM and USDC movements of the wallet, its Sealary account and their fee wallet, oldest first; empty until read. */
   publicActivity: PublicActivity[];
+  /** Whether `publicActivity` was read, so that an empty one means that nothing moved. */
+  isPublicActivityRead: boolean;
+  /** Why the public movements in the history could not be read the last time, in plain words. */
+  historyError: string | null;
   /** XLM, in stroops, in the fee wallet that pays for the Sealary account; `null` until read. */
   feeBalance: bigint | null;
   /** How much lower the next shielding fees are, in stroops, because of the salaries the account paid; `null` until read. */
@@ -159,14 +163,16 @@ type Snapshot = Pick<Session, "account" | "isPostQuantum"> & {
   unlocked:
     | ({ state: AccountState; activity: Activity[] } & Pick<
         Session,
-        "publicActivity" | "feeBalance" | "shieldCredit" | "freeTransactions" | "accountBalances"
+        "feeBalance" | "shieldCredit" | "freeTransactions" | "accountBalances"
       >)
     | null;
-  /** Why reading private balances and history failed; the public reads above still apply. */
+  /** Why reading private balances and activity failed; the public reads above still apply. */
   unlockedError: string | null;
 };
 
 const SessionContext = createContext<Session | null>(null);
+
+const NO_MOVEMENTS: PublicActivity[] = [];
 
 /** Tells the other tabs of this browser that the wallet was disconnected. */
 const DISCONNECT_CHANNEL = "sealary:disconnect";
@@ -188,7 +194,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [secrets, setSecrets] = useState<AccountSecrets | null>(null);
   const [state, setState] = useState<AccountState | null>(null);
   const [activity, setActivity] = useState<Activity[]>([]);
-  const [publicActivity, setPublicActivity] = useState<PublicActivity[]>([]);
+  const [publicActivity, setPublicActivity] = useState<PublicActivity[] | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
   const [feeBalance, setFeeBalance] = useState<bigint | null>(null);
   const [shieldCredit, setShieldCredit] = useState<bigint | null>(null);
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
@@ -222,13 +229,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const isLinked = useMemo(() => {
     if (!secrets) return null;
     if (linkConsent !== null) return true;
+    if (!publicActivity) return null;
     const own = [secrets.address, feeWallet(secrets).publicKey()];
-    const isShown = publicActivity.some(
+    return publicActivity.some(
       ({ holder, counterparty }) =>
         holder === secrets.owner && counterparty !== null && own.includes(counterparty),
     );
-    return isShown || (state ? false : null);
-  }, [secrets, linkConsent, publicActivity, state]);
+  }, [secrets, linkConsent, publicActivity]);
   const actor = useMemo<Actor | null>(() => {
     if (!signer || !secrets || isSigningPostQuantum === null) return null;
     const own = {
@@ -254,7 +261,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setSecrets(null);
     setState(null);
     setActivity([]);
-    setPublicActivity([]);
+    setPublicActivity(null);
+    setHistoryError(null);
     setFeeBalance(null);
     setShieldCredit(null);
     setFreeLeft(null);
@@ -289,45 +297,18 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       unlocked: null,
       unlockedError: null,
     };
-    if (!engine || !secrets || !relayedActivity) return snapshot;
+    if (!engine || !secrets) return snapshot;
     try {
-      const fees = feeWallet(secrets).publicKey();
-      const publicEntries = async (wallet: string, holders?: string[]) => {
-        const log = await syncPublicActivity(
-          client,
-          wallet,
-          publicLogs.current.get(wallet) ?? emptyPublicActivityLog(),
-          holders,
-        );
-        publicLogs.current.set(wallet, log);
-        return log.entries;
-      };
-      const [
-        ofWallet,
-        ofAccount,
-        ofRelayer,
-        feeWalletBalances,
-        nextShieldCredit,
-        nextFreeLeft,
-        nextAccountBalances,
-        epoch,
-      ] = await Promise.all([
-        publicEntries(address),
-        publicEntries(fees, [fees, secrets.address]),
-        relayedActivity.read(),
-        walletBalances(client, fees),
-        feeCredit(client, secrets.address),
-        /** Someone without an account may be about to join, for which the relayer gets their wallet's address. Naming the
-        account in the same minute would tell it whose account this is. */
-        nextAccount ? freeTransactions(RELAYER_URL, secrets.address).catch(() => null) : null,
-        contractBalances(client, secrets.address),
-        nextAccount ? ownAuditor(client, secrets).then((auditor) => auditor.epoch) : 0,
-      ]);
-      /** What the wallet and the account sent each other is in both lists; the wallet's is kept. */
-      const nextPublicActivity = [
-        ...ofWallet,
-        ...[...ofAccount, ...ofRelayer].filter((a) => a.counterparty !== address),
-      ].sort((a, b) => a.at - b.at);
+      const [feeWalletBalances, nextShieldCredit, nextFreeLeft, nextAccountBalances, epoch] =
+        await Promise.all([
+          walletBalances(client, feeWallet(secrets).publicKey()),
+          feeCredit(client, secrets.address),
+          /** Someone without an account may be about to join, for which the relayer gets their wallet's address. Naming the
+          account in the same minute would tell it whose account this is. */
+          nextAccount ? freeTransactions(RELAYER_URL, secrets.address).catch(() => null) : null,
+          contractBalances(client, secrets.address),
+          nextAccount ? ownAuditor(client, secrets).then((auditor) => auditor.epoch) : 0,
+        ]);
       const ownSecrets = Array.from({ length: epoch + 1 }, (_, e) =>
         auditorSecret(secrets.root, e),
       );
@@ -336,13 +317,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         (from) => syncActivity(history, engine, secrets.address, address, ownSecrets, from),
         () => engine.sync(),
       );
-      await activityStore.save(secrets, log);
+      /** A browser without room for the activity reads it from Stellar on each visit. */
+      await activityStore.save(secrets, log).catch(() => undefined);
       return {
         ...snapshot,
         unlocked: {
           state: nextState,
           activity: log.entries,
-          publicActivity: nextPublicActivity,
           feeBalance: feeWalletBalances.xlm,
           shieldCredit: nextShieldCredit,
           freeTransactions: nextFreeLeft,
@@ -352,7 +333,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       return { ...snapshot, unlockedError: explain(e) };
     }
-  }, [address, client, engine, history, relayedActivity, secrets]);
+  }, [address, client, engine, history, secrets]);
 
   const apply = useCallback((snapshot: Snapshot | null) => {
     if (!snapshot) return;
@@ -362,7 +343,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     if (snapshot.unlocked) {
       setState(snapshot.unlocked.state);
       setActivity(snapshot.unlocked.activity);
-      setPublicActivity(snapshot.unlocked.publicActivity);
       setFeeBalance(snapshot.unlocked.feeBalance);
       setShieldCredit(snapshot.unlocked.shieldCredit);
       setFreeLeft(snapshot.unlocked.freeTransactions);
@@ -375,14 +355,51 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAccount = useLatestRead(read, apply, fail, WATCH_MS);
 
+  /** Read apart from the balances, which need neither Horizon nor the indexer. */
+  const readPublic = useCallback(async (): Promise<PublicActivity[] | null> => {
+    if (!address || !secrets || !relayedActivity) return null;
+    const publicEntries = async (wallet: string, holders?: string[]) => {
+      const log = await syncPublicActivity(
+        client,
+        wallet,
+        publicLogs.current.get(wallet) ?? emptyPublicActivityLog(),
+        holders,
+      );
+      publicLogs.current.set(wallet, log);
+      return log.entries;
+    };
+    const fees = feeWallet(secrets).publicKey();
+    const [ofWallet, ofAccount, ofRelayer] = await Promise.all([
+      publicEntries(address),
+      publicEntries(fees, [fees, secrets.address]),
+      relayedActivity.read(),
+    ]);
+    /** What the wallet and the account sent each other is in both lists; the wallet's is kept. */
+    return [
+      ...ofWallet,
+      ...[...ofAccount, ...ofRelayer].filter((a) => a.counterparty !== address),
+    ].sort((a, b) => a.at - b.at);
+  }, [address, client, relayedActivity, secrets]);
+  const applyPublic = useCallback((next: PublicActivity[] | null) => {
+    if (!next) return;
+    setPublicActivity(next);
+    setHistoryError(null);
+  }, []);
+  const failPublic = useCallback(
+    (e: unknown) =>
+      setHistoryError(`The public part of your history could not be read. ${explain(e)}`),
+    [],
+  );
+  const refreshPublic = useLatestRead(readPublic, applyPublic, failPublic, WATCH_MS);
+
   /** The last complete read, which the next one continues from. */
   const lastJoined = useRef<JoinedLog | null>(null);
   const readJoined = useCallback(async (): Promise<JoinedLog> => {
-    const next = await syncJoined(history, lastJoined.current ?? loadJoined());
+    const next = await syncJoined(history, lastJoined.current ?? (await loadJoined()));
     const isNewer = next.seen > (lastJoined.current?.seen ?? -1);
     if (next.missing === 0 && isNewer) {
       lastJoined.current = next;
-      saveJoined(next);
+      void saveJoined(next);
     }
     return next;
   }, [history]);
@@ -400,8 +417,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const refreshJoined = useLatestRead(readNeededJoined, applyJoined, failJoined, WATCH_MS);
 
   const refresh = useCallback(
-    () => Promise.all([refreshAccount(), refreshJoined()]),
-    [refreshAccount, refreshJoined],
+    () => Promise.all([refreshAccount(), refreshPublic(), refreshJoined()]),
+    [refreshAccount, refreshPublic, refreshJoined],
   );
 
   const connect = async (walletId: string) => switchTo(await requestConnect(walletId));
@@ -457,7 +474,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     engine,
     state,
     activity,
-    publicActivity,
+    publicActivity: publicActivity ?? NO_MOVEMENTS,
+    isPublicActivityRead: publicActivity !== null,
+    historyError,
     feeBalance,
     shieldCredit,
     freeTransactions: freeLeft,

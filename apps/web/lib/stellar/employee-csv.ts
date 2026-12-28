@@ -60,12 +60,34 @@ function parseRows(text: string, delimiter: string): string[][] {
   return [...rows, [...row, field]];
 }
 
+/** Numbers that are a thousand times more to a reader who takes their sign for a thousands separator than to one who takes
+it for the decimal sign. */
+const DOT_GROUP = /^[1-9]\d{0,2}\.\d{3}$/;
+const DOT_OR_COMMA_GROUP = /^[1-9]\d{0,2}[.,]\d{3}$/;
+
+/** What to correct in a salary that can mean two amounts, such as "1.500". */
+function twoMeanings(salary: string): string {
+  const whole = salary.replace(/[.,]/, "");
+  const decimal = Number(salary.replace(",", "."));
+  return `This can mean ${whole} or ${decimal}. Write it without a thousands separator, such as ${whole}.`;
+}
+
 /** Reads employees from a CSV file whose first row names its columns, in any order; a role may be missing. */
-export function readEmployees(text: string, company: Company): CsvResult {
-  const source = text.replace(/^\uFEFF/, "");
+export function readEmployees(file: ArrayBuffer, company: Company): CsvResult {
+  let source: string;
+  try {
+    source = new TextDecoder("utf-8", { fatal: true }).decode(file);
+  } catch {
+    return {
+      rows: [],
+      problem:
+        "The letters in this file cannot be read. Save it as CSV UTF-8 in your spreadsheet program, then choose it again.",
+    };
+  }
   const [headings = ""] = source.split("\n", 1);
   /** Excel separates with semicolons where the comma is the decimal sign. */
   const hasSemicolons = headings.includes(";") && !headings.includes(",");
+  const ambiguous = hasSemicolons ? DOT_OR_COMMA_GROUP : DOT_GROUP;
   const salaryText = (text: string) =>
     hasSemicolons ? text.replace(/^(\d+),(\d{1,2})$/, "$1.$2") : text;
   const [columnNames = [], ...rows] = parseRows(source, hasSemicolons ? ";" : ",");
@@ -91,6 +113,7 @@ export function readEmployees(text: string, company: Company): CsvResult {
       account: "",
     });
     const problems: CsvRow["problems"] = { ...errors };
+    if (ambiguous.test(salary)) problems.salary = twoMeanings(salary);
     const addressError = seen.has(address)
       ? "This address is in the file twice."
       : payAddressError(address, company);

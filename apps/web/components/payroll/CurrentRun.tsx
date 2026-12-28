@@ -13,6 +13,11 @@ import { PayingRun } from "./PayingRun";
 
 type OnPaid = (paid: PayProgress) => void;
 
+/** How a run stands after an error; `unknown` while Stellar does not answer. */
+type Outcome = "paid" | "unpaid" | "unknown";
+
+const CHECKING = "Checking who is paid";
+
 const allPaid = (paying: PayProgress): PayProgress => {
   const { length } = paying.payments;
   return { ...paying, from: length, to: length };
@@ -44,23 +49,44 @@ export function CurrentRun({ paying, onPaying }: CurrentRunProps) {
       shown.push(next);
       onPaying(next);
     };
+    let outcome = "unpaid" as Outcome;
     const isPaid = await action.run(async (progress) => {
-      await start(progress, show);
+      try {
+        await start(progress, show);
+      } catch (e) {
+        const last = shown.at(-1);
+        if (!last) throw e;
+        progress(CHECKING);
+        outcome = await outcomeOf(last);
+        if (outcome !== "paid") throw e;
+        show(allPaid(last));
+      }
     });
-    if (isPaid) return;
-    const last = shown.at(-1);
-    /** The last payment can land although its answer got lost. Planning a new run then would pay everyone twice. */
-    if (last && (await isPaidInFull(last))) {
-      action.clearError();
-      return show(allPaid(last));
-    }
-    /** The run as it now stands on the chain shows instead, with what is left to pay. */
-    onPaying(null);
+    /** The last payment can land although its answer got lost. While that is not known, a new plan could pay everyone twice.
+    Otherwise the run as it now stands on the chain shows instead, with what is left to pay. */
+    if (!isPaid && outcome !== "unknown") onPaying(null);
   };
 
-  const isPaidInFull = async ({ runId }: PayProgress): Promise<boolean> => {
+  const outcomeOf = async ({ runId }: PayProgress): Promise<Outcome> => {
     const run = await company.payroll.run(runId).catch(() => null);
-    return run !== null && run.isClosed && run.paid === run.payeeCount;
+    if (!run) return "unknown";
+    return run.isClosed && run.paid === run.payeeCount ? "paid" : "unpaid";
+  };
+
+  const check = async (last: PayProgress) => {
+    let outcome = "unknown" as Outcome;
+    await action.run(async (progress) => {
+      progress(CHECKING);
+      outcome = await outcomeOf(last);
+      if (outcome === "unknown")
+        throw new Error(
+          "Stellar did not answer, so it is still not known who is paid. Check your connection, then check again.",
+        );
+      if (outcome === "unpaid") return;
+      captureCards();
+      onPaying(allPaid(last));
+    });
+    if (outcome === "unpaid") onPaying(null);
   };
 
   if (paying)
@@ -68,6 +94,7 @@ export function CurrentRun({ paying, onPaying }: CurrentRunProps) {
       <PayingRun
         paying={paying}
         boardRef={boardRef}
+        onCheck={() => void check(paying)}
         onNext={() => {
           action.clearError();
           onPaying(null);

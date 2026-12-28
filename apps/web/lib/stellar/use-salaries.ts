@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import {
+  storageKey,
   syncSalaries,
   withReadingKey,
   type AccountSecrets,
@@ -16,17 +17,15 @@ import { salaryStore } from "./sealed-stores";
 import { useSession } from "./session";
 import { WATCH_MS, useLatestRead } from "./use-latest-read";
 
-/** The read before the next one. They take turns, so that none saves over a reading key that another one added. */
-let lastRead: Promise<unknown> = Promise.resolve();
-
 /** Finds the salaries of the wallet behind `secrets`, looking only at what is new since the last complete read in this
-browser. `passed` is a reading key that a company gave the person itself, which is kept when it opens a salary. */
+browser. `passed` is a reading key that a company gave the person itself, which is kept when it opens a salary. Reads in
+all tabs of this browser take turns, so that none saves over a reading key that another one added. */
 export function readSalaries(
   history: History,
   secrets: AccountSecrets,
   passed?: PassedKey,
 ): Promise<SalaryLog> {
-  const read = lastRead.then(async () => {
+  return navigator.locks.request(storageKey(secrets, "salaries"), async () => {
     const saved = await salaryStore.load(secrets);
     const start = passed ? withReadingKey(saved, passed) : saved;
     const log = await syncSalaries(history, secrets, start);
@@ -39,8 +38,6 @@ export function readSalaries(
     if (log.missing === 0) await salaryStore.save(secrets, log);
     return log;
   });
-  lastRead = read.catch(() => undefined);
-  return read;
 }
 
 /** Said when the history that the servers sent is shorter than the one on Stellar. */

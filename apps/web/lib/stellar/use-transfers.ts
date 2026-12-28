@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LOST_AFTER_SECONDS, transferStatus, type Transfer } from "@sealary/sdk";
 import { nowSeconds } from "@/lib/calendar";
 import { useStored } from "@/lib/use-stored";
+import { requestDelivery } from "./keeper";
 import { useReadySession } from "./session";
 import {
   deliver,
@@ -11,13 +12,15 @@ import {
   markArrived,
   parseTransfers,
   recordTransfer,
+  replaceHash,
   transfersKey,
   type SentTransfer,
 } from "./transfers";
 
-/** `late`: Circle signed it, and the keeper has not delivered it. `lost`: Circle never saw the transaction. */
+/** `unseen`: Circle should know the transaction by now, and does not. `late`: Circle signed it, and the keeper has not
+delivered it. `lost`: Circle never saw the transaction. */
 export type TransferView = SentTransfer & {
-  state: "confirming" | "delivering" | "late" | "lost" | "arrived";
+  state: "confirming" | "unseen" | "delivering" | "late" | "lost" | "arrived";
 };
 
 /** A transfer that has not arrived. */
@@ -29,6 +32,8 @@ export const isPending = (transfer: TransferView): transfer is PendingTransfer =
 const POLL_MS = 5_000;
 /** The keeper looks at a new transfer every few seconds, and at an old one once a minute. */
 const LATE_AFTER_MS = 75_000;
+/** Circle sees a transaction within minutes of its block. */
+const UNSEEN_AFTER_SECONDS = 10 * 60;
 
 /** The connected wallet's transfers from other chains, newest first, followed until they arrive. */
 export function useTransfers() {
@@ -52,8 +57,9 @@ export function useTransfers() {
         signedAt.current.set(transfer.hash, since);
         state = Date.now() - since > LATE_AFTER_MS ? "late" : "delivering";
       } else {
-        state =
-          !isSeen && nowSeconds() - transfer.sentAt > LOST_AFTER_SECONDS ? "lost" : "confirming";
+        const age = nowSeconds() - transfer.sentAt;
+        if (isSeen || age <= UNSEEN_AFTER_SECONDS) state = "confirming";
+        else state = age > LOST_AFTER_SECONDS ? "lost" : "unseen";
       }
       setStates((all) => ({ ...all, [transfer.hash]: state }));
     },
@@ -86,5 +92,23 @@ export function useTransfers() {
     add: (transfer: Transfer, amount: bigint) => recordTransfer(address, transfer, amount),
     remove: (hash: string) => forgetTransfer(address, hash),
     deliver: (transfer: Transfer) => deliver(client, signer, transfer),
+    /** Follows a transfer under the hash in `text`, which it got when its owner sped it up in the wallet. */
+    follow: async ({ domain, hash }: Transfer, text: string): Promise<void> => {
+      const next = /0x[0-9a-f]{64}(?![0-9a-f])/i.exec(text)?.[0].toLowerCase();
+      if (!next)
+        throw new Error(
+          "Paste the whole transaction hash. It starts with 0x and has 66 characters.",
+        );
+      if (sent.some((t) => t.hash.toLowerCase() === next))
+        throw new Error(
+          "Your history already has this transaction. Enter the new hash from your wallet.",
+        );
+      if (!(await transferStatus(client, { domain, hash: next })).isSeen)
+        throw new Error(
+          "Circle does not know this transaction. Check the hash, or try again in a few minutes.",
+        );
+      replaceHash(address, hash, next);
+      await requestDelivery({ domain, hash: next });
+    },
   };
 }

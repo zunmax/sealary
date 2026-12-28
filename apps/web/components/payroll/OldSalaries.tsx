@@ -8,8 +8,8 @@ import { Icon } from "@/components/ui/Icon";
 import { ListFrame } from "@/components/ui/ListFrame";
 import { ProblemBanner } from "@/components/ui/ProblemBanner";
 import { nowSeconds } from "@/lib/calendar";
-import { addressLabel, formatDateTime, formatStroops } from "@/lib/format";
-import { oldSalaries, takeBack } from "@/lib/old-salaries";
+import { addressLabel, formatDateTimeInFull, formatStroops } from "@/lib/format";
+import { oldSalaries, oldestEqual, takeBack } from "@/lib/old-salaries";
 import { useReadyCompany } from "@/lib/stellar/company";
 import { useReadySession } from "@/lib/stellar/session";
 import { useAction } from "@/lib/stellar/use-action";
@@ -29,10 +29,11 @@ export function OldSalaries() {
   if (salaries.length === 0) return null;
 
   const start = (salary: Activity) => {
+    const oldest = oldestEqual(salaries, salary);
     setConfirming(null);
-    setTaking(salary.id);
+    setTaking(oldest.id);
     void action
-      .run((progress) => takeBack({ session, company }, salary, progress))
+      .run((progress) => takeBack({ session, company }, oldest, progress))
       .finally(() => setTaking(null));
   };
 
@@ -66,7 +67,7 @@ export function OldSalaries() {
               <li key={salary.id} className={styles.row}>
                 <span className={styles.who}>
                   <b>{name}</b>
-                  <span>{salary.at !== null && `Paid ${formatDateTime(salary.at)}`}</span>
+                  <span>{salary.at !== null && `Paid ${formatDateTimeInFull(salary.at)}`}</span>
                 </span>
                 <span className={`num ${styles.amount}`}>{formatStroops(salary.amount)} cUSDC</span>
                 <ActionButton

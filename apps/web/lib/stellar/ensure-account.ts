@@ -34,17 +34,25 @@ async function arrival(isThere: () => Promise<boolean>): Promise<void> {
   throw new Error("Stellar testnet is slow right now. Try again in a minute.");
 }
 
-/** Gets free test XLM for the wallet at `address` when it does not exist on Stellar yet, so it can pay for something. */
+/** What a company's wallet needs to start, in stroops of XLM: the 10 XLM that its fee wallet gets first, and a margin. */
+const COMPANY_START_XLM = 110_000_000n;
+
+/** Gets free test XLM for the wallet at `address` when it does not exist on Stellar yet or has less than `needed` stroops of
+XLM to spare. */
 export async function ensureFunded(
   client: SealaryClient,
   address: string,
   progress: (step: string) => void,
+  needed = 0n,
 ): Promise<void> {
-  const isFunded = async () => (await walletBalances(client, address)).isFunded;
-  if (await isFunded()) return;
+  const canPay = async () => {
+    const { isFunded, spareXlm } = await walletBalances(client, address);
+    return isFunded && spareXlm >= needed;
+  };
+  if (await canPay()) return;
   progress("Getting test XLM");
   await friendbot(client.network, address);
-  await arrival(isFunded);
+  await arrival(canPay);
 }
 
 /** Makes sure that a company's account exists. Its fee wallet pays for that and for all that follows, so `wallet` is asked to
@@ -58,7 +66,7 @@ export async function ensureCompanyAccount(
   const { address } = secrets;
   progress("Looking for your account");
   if (await client.isRegistered(address)) return;
-  await ensureFunded(client, wallet.publicKey, progress);
+  await ensureFunded(client, wallet.publicKey, progress, COMPANY_START_XLM);
   progress("Creating your account");
   const own = { signer: wallet, account: address, auth: accountAuth(secrets.signing, true) };
   const { signer } = withFeeWallet(client, own, feeWallet(secrets), wallet);
