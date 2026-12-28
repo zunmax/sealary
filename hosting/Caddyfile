@@ -19,7 +19,7 @@
 # Waits while a part restarts. Caddy replaces the visitor's own X-Forwarded-For, which the request limits rely on.
 (part) {
 	reverse_proxy 127.0.0.1:{args[0]} {
-		lb_try_duration 15s
+		lb_try_duration 30s
 		flush_interval -1
 	}
 }
