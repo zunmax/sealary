@@ -56,7 +56,9 @@ export function WalletList({
         <>
           <Icon icon={hasFailed ? Warning : Wallet} size={28} />
           <span>
-            {hasFailed ? "The wallet list could not load" : "Looking for wallets in this browser"}
+            {hasFailed
+              ? "The wallet list could not load. If trying again does not help, reload this page."
+              : "Looking for wallets in this browser"}
           </span>
           {hasFailed && <RetryButton className="btn btn-sm" onRetry={reread} />}
         </>

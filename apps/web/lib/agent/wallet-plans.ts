@@ -111,12 +111,15 @@ export async function unshieldUsdc(
   const { session } = app;
   const payer = payerFor(app);
   const amount = privateAmount(app, input.amount, payer);
+  const fee = relayedUnshieldFee(amount);
+  if (payer === "relayer" && amount <= fee)
+    throw new Error(`This has to be more than the relayer's fee of ${usdc(fee)}.`);
   return {
     title: "Convert cUSDC to USDC",
     approve: `Convert ${cusdc(amount)}`,
     facts: [
       { label: "Amount", value: cusdc(amount) },
-      ...feeFacts(usdc(relayedUnshieldFee(amount)), payer),
+      ...feeFacts(usdc(fee), payer),
       { label: "Stays in your Sealary account", value: session.accountId },
     ],
     note: "It becomes public USDC, where anyone can see it.",

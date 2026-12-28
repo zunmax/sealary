@@ -7,9 +7,14 @@ import { ActionButton } from "@/components/ui/ActionButton";
 import { DateField } from "@/components/ui/DateField";
 import { ListFrame } from "@/components/ui/ListFrame";
 import { Switch } from "@/components/ui/Switch";
-import { MAX_BUDGET_LENGTH_DAYS, nextSlot, setAgentBudget } from "@/lib/agent-budget";
+import {
+  MAX_BUDGET_LENGTH_DAYS,
+  nextSlot,
+  returnAgentFees,
+  setAgentBudget,
+} from "@/lib/agent-budget";
 import { addDays, clampDay, localDay } from "@/lib/calendar";
-import { formatStroops, parseUsdc, plainStroops } from "@/lib/format";
+import { formatStroops, parseUsdc, plainStroops, wholeCents } from "@/lib/format";
 import { useReadyCompany } from "@/lib/stellar/company";
 import { useReadySession } from "@/lib/stellar/session";
 import type { BudgetView } from "@/lib/stellar/use-agent-budget";
@@ -54,6 +59,9 @@ export function BudgetForm({ view, action, onCancel, onSet }: BudgetFormProps) {
     return new Set(roster.filter((id) => paid.has(person(id).account ?? "")));
   });
   const [isNewKey, setIsNewKey] = useState(false);
+  /** XLM that is still in the agent's wallet after its budget ended. */
+  const unreturned = view && !budget ? wholeCents(view.fees) : 0n;
+  const [isReturning, setIsReturning] = useState(false);
 
   /** A budget pays Sealary accounts directly, and the company knows only those that employees told it. */
   const canBePaid = (id: string) => person(id).account !== null;
@@ -192,8 +200,32 @@ export function BudgetForm({ view, action, onCancel, onSet }: BudgetFormProps) {
           </li>
         ))}
       </ListFrame>
+      {view && unreturned > 0n && (
+        <div className={styles.option}>
+          <span>
+            <b>XLM of the last agent</b>
+            <span>
+              The agent&apos;s wallet still holds {formatStroops(unreturned)} XLM. A new budget with
+              the same key uses it. Return it to your gas before you make a new agent key.
+            </span>
+          </span>
+          <ActionButton
+            className="btn btn-sm"
+            step={isReturning ? action.step : null}
+            disabled={action.isBusy}
+            onClick={() => {
+              setIsReturning(true);
+              void action
+                .run((progress) => returnAgentFees({ session, company }, view.slot, progress))
+                .finally(() => setIsReturning(false));
+            }}
+          >
+            Return it
+          </ActionButton>
+        </div>
+      )}
       {view && !budget && (
-        <div className={styles.newKey}>
+        <div className={styles.option}>
           <span>
             <b>Make a new agent key</b>
             <span>
@@ -224,8 +256,8 @@ export function BudgetForm({ view, action, onCancel, onSet }: BudgetFormProps) {
         <ActionButton
           type="submit"
           className="btn btn-primary"
-          step={action.step}
-          disabled={problem !== null}
+          step={isReturning ? null : action.step}
+          disabled={problem !== null || isReturning}
         >
           {budget ? "Change budget" : "Set budget"}
         </ActionButton>

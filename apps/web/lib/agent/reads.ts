@@ -181,7 +181,9 @@ function payrollStatus({ session, company }: UnlockedApp) {
       pays_from: agentTime(run.opensAt),
       can_be_paid_until: agentTime(run.closesAt),
       window_over: nowSeconds() > run.closesAt,
-      pays_itself: run.isScheduled,
+      pays_itself:
+        run.isScheduled &&
+        (run.isHeld ?? "not known, because the payment scheduler did not answer"),
       paid: paid.map(nameOf),
       unpaid: unpaid.map(nameOf),
       still_due_with_fees: cusdc(due),
@@ -254,17 +256,24 @@ const UNLOCKED_READS: Reads<UnlockedReadName, UnlockedApp> = {
     };
   },
 
-  create_proof_request: async () => {
+  create_proof_request: async ({ canSeeDetails }) => {
     const open = parsePending(localStorage.getItem(PENDING_REQUEST_KEY));
     const pending = open ?? newProofRequest();
     if (!open) writeStored(PENDING_REQUEST_KEY, JSON.stringify(pending));
     return {
       request: JSON.stringify(pending.request),
-      next: "Send this request to the person. Check the proof they send back with check_payment_proof.",
+      next: canSeeDetails
+        ? "Send this request to the person. Check the proof they send back with check_payment_proof."
+        : "Send this request to the person. The user checks the proof they send back on Sealary's Verify page.",
     };
   },
 
-  check_payment_proof: async ({ session }, { proof }) => {
+  check_payment_proof: async ({ session, canSeeDetails }, { proof }) => {
+    /** A check uses up the request, so the user could not look at the hidden result anywhere else. */
+    if (!canSeeDetails)
+      throw new Error(
+        "The user keeps names and amounts hidden from agents, and a payment proof is made of them. The user can check this proof on the Verify page, where the request is still open. They can also turn on Show names and amounts on the AI agents page. The company behind the AI model then gets them too.",
+      );
     const pending = parsePending(localStorage.getItem(PENDING_REQUEST_KEY));
     if (!pending)
       throw new Error(

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { shortAddress } from "@/lib/format";
 import { cusdc, personRef, usdc } from "./app";
 import { hidePrivate } from "./privacy";
+import { readUnlocked } from "./reads";
 import { MAYA, OMAR, USDC, testCompany } from "./test-company";
 
 const app = testCompany();
@@ -37,6 +38,13 @@ test("addresses are hidden, whole or shortened, except the user's own wallet", (
 
 test("a name inside another word stays", () => {
   assert.equal(hidePrivate("Omarion paid", app), "Omarion paid");
+});
+
+test("a payment proof is not used up by an agent that may not see details", async () => {
+  await assert.rejects(
+    readUnlocked(testCompany({ canSeeDetails: false }), "check_payment_proof", { proof: "x" }),
+    /Verify page/,
+  );
 });
 
 test("a reference does not show whose it is", () => {

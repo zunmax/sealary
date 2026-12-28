@@ -24,8 +24,10 @@ export function readiness(
   if (side === "employer") {
     /** The wallet of a company pays for its account in public. One account serves both sides, so this would show whose the
     salaries in it are. */
-    if (account === null && hasJoined && !isLinked) return "unlinked";
+    if (account === null && hasJoined && isLinked === false) return "unlinked";
     if (account && isLinked === false) return "unlinked";
+    const canHaveSalaries = hasJoined || (account && joined?.missing !== 0);
+    if (canHaveSalaries && isLinked === null) return "reading";
     if (account === null) return "missing";
     return actor ? "ready" : "reading";
   }

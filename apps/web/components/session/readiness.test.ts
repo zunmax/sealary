@@ -36,6 +36,13 @@ test("a wallet that gets salaries is not used for a company before its owner agr
   assert.equal(readiness(signedIn({ account: ACCOUNT, isLinked: null }), "employer"), "ready");
 });
 
+test("a company page waits until it is known whether the wallet gets salaries", () => {
+  const unknown = { account: ACCOUNT, isLinked: null };
+  assert.equal(readiness(signedIn({ ...unknown, joined: JOINED }), "employer"), "reading");
+  assert.equal(readiness(signedIn({ ...unknown, joined: null }), "employer"), "reading");
+  assert.equal(readiness(signedIn({ joined: JOINED, isLinked: null }), "employer"), "reading");
+});
+
 test("an employee needs to have joined, not an account", () => {
   assert.equal(readiness(signedIn({}), "employee"), "missing");
   assert.equal(readiness(signedIn({ joined: JOINED }), "employee"), "ready");

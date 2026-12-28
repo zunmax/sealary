@@ -589,14 +589,24 @@ export async function endBudget(
   client: SealaryClient,
   actor: Actor,
   secrets: AccountSecrets,
-  { contract, agent }: BudgetKeys,
+  keys: BudgetKeys,
 ): Promise<void> {
   await new AccountClient(client, secrets.address).apply(
     actor,
-    [{ contract, method: "end", args: [] }],
+    [{ contract: keys.contract, method: "end", args: [] }],
     [],
     "Ending the budget",
   );
+  await returnAgentXlm(client, actor, keys);
+}
+
+/** Closes the agent's wallet and sends its XLM to the wallet that pays for `actor`. The agent's wallet pays the network
+fee. Does nothing when that wallet does not exist. */
+export async function returnAgentXlm(
+  client: SealaryClient,
+  actor: Actor,
+  { agent }: BudgetKeys,
+): Promise<void> {
   if (!(await walletBalances(client, agent.publicKey())).isFunded) return;
   const close = Operation.accountMerge({ destination: actor.signer.publicKey });
   await submitOperations(

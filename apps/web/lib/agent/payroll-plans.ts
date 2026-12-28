@@ -17,10 +17,11 @@ import {
 } from "@/lib/employees";
 import { formatDateTime, plainStroops, shortAddress } from "@/lib/format";
 import {
-  SCHEDULER_SECONDS,
   cancelRun,
   feesFor,
   isSchedulerPaying,
+  isWithScheduler,
+  paidBeforeCancelling,
   payNow,
   payRest,
   paydayWindow,
@@ -53,6 +54,10 @@ type Selected = {
   /** What the run takes from the private balance: the salaries and `fees`. */
   total: bigint;
   fees: bigint;
+  /** Those of `payments` that a cancelled run paid already, who are in this one because the agent named them. */
+  paidAlready: string[];
+  /** How many a cancelled run paid already and this run leaves out. */
+  leftOut: number;
 };
 
 const unique = (ids: string[]) => [...new Set(ids)];
@@ -68,9 +73,18 @@ function select(app: AgentApp & App, { employees, amounts }: Selection): Selecte
     throw new Error(
       "There are no employees on the payroll yet. Add them with add_employees first.",
     );
+  const paidBefore = paidBeforeCancelling(company.runs, session.activity);
+  if (!paidBefore)
+    throw new Error(
+      "The history does not show yet whom the cancelled run paid. Try again in a moment.",
+    );
   const chosen = employees
     ? unique(employees.map((text) => findEmployee(app, text)))
-    : company.roster;
+    : company.roster.filter((person) => !paidBefore.has(person));
+  if (chosen.length === 0)
+    throw new Error(
+      "The cancelled run already paid everyone on the payroll. Name the employees to pay them again.",
+    );
   const custom = new Map(
     (amounts ?? []).map((a) => [findEmployee(app, a.employee), amountOf(a.amount)]),
   );
@@ -106,7 +120,9 @@ function select(app: AgentApp & App, { employees, amounts }: Selection): Selecte
     throw new Error(
       `The salaries and their fee come to more than the spendable private balance. Needed: ${cusdc(total)}. Spendable: ${cusdc(spendable.v)}.${merge} shield_usdc with the amount "missing" turns enough public USDC into private cUSDC.`,
     );
-  return { payments, total, fees };
+  const paidAlready = chosen.filter((person) => paidBefore.has(person));
+  const leftOut = employees ? 0 : company.roster.length - chosen.length;
+  return { payments, total, fees, paidAlready, leftOut };
 }
 
 /** When the company last paid salaries, so that a second payday for the same month stands out. */
@@ -116,6 +132,19 @@ function lastRunFacts({ company }: App): Plan["facts"] {
   const opened = formatDay(localDay(new Date(last.opensAt * 1000)));
   return [{ label: "Last run", value: `${opened}, paid ${people(last.paid)}` }];
 }
+
+/** Who was paid by a cancelled run already, so that paying them twice or leaving them out stands out. */
+const paidBeforeFacts = ({ company }: App, { paidAlready, leftOut }: Selected): Plan["facts"] => [
+  ...(paidAlready.length > 0
+    ? [
+        {
+          label: "Already paid by the cancelled run",
+          value: paidAlready.map((id) => company.person(id).name).join(", "),
+        },
+      ]
+    : []),
+  ...(leftOut > 0 ? [{ label: "Left out, already paid", value: people(leftOut) }] : []),
+];
 
 /** What someone in a run does and, when they get another amount this time, what they usually get. */
 function payeeDetail({ role, salary }: PersonInfo, amount: bigint): string {
@@ -132,16 +161,14 @@ function addressOfNamesake({ people: known }: App["company"], id: string): strin
 }
 
 /** What every new run shows the owner before it starts. */
-const runView = (
-  app: App,
-  { payments, total, fees }: Selected,
-): Pick<Plan, "facts" | "people"> => ({
+const runView = (app: App, selected: Selected): Pick<Plan, "facts" | "people"> => ({
   facts: [
-    { label: "Total", value: cusdc(total) },
-    { label: "Of which Sealary's fee", value: cusdc(fees) },
+    { label: "Total", value: cusdc(selected.total) },
+    { label: "Of which Sealary's fee", value: cusdc(selected.fees) },
     ...lastRunFacts(app),
+    ...paidBeforeFacts(app, selected),
   ],
-  people: payments.map(({ employee, amount }) => ({
+  people: selected.payments.map(({ employee, amount }) => ({
     name: app.company.person(employee).name,
     detail: payeeDetail(app.company.person(employee), amount),
     amount: cusdc(amount),
@@ -155,6 +182,10 @@ const runResult = (runId: number, fees: bigint) => ({
   sealary_fee: usdc(fees),
 });
 
+/** What an agent learns about those whom a new run leaves out. */
+const leftOutResult = ({ leftOut }: Selected) =>
+  leftOut > 0 ? { left_out_because_already_paid: people(leftOut) } : {};
+
 export async function paySalaries(agentApp: AgentApp, input: Selection): Promise<Plan> {
   const app = needPayroll(agentApp);
   const selected = select(app, input);
@@ -167,6 +198,7 @@ export async function paySalaries(agentApp: AgentApp, input: Selection): Promise
     run: async (progress) => ({
       ...runResult(await payNow(app, selected.payments, progress), selected.fees),
       paid: people(count),
+      ...leftOutResult(selected),
     }),
   };
 }
@@ -199,6 +231,7 @@ export async function scheduleSalaries(
       ...runResult(await scheduleRun(app, window, selected.payments, progress), selected.fees),
       scheduled: people(selected.payments.length),
       payday: `${formatDay(payday)} at ${time}`,
+      ...leftOutResult(selected),
     }),
   };
 }
@@ -213,11 +246,17 @@ export async function payOpenRun(agentApp: AgentApp): Promise<Plan> {
     throw new Error(
       "This run can no longer pay anyone. Cancel it with cancel_payroll_run, then pay the others in a new run.",
     );
-  if (run.isScheduled && now < run.opensAt + SCHEDULER_SECONDS) {
+  const payday = formatDateTime(run.opensAt);
+  if (isWithScheduler(run, now))
     throw new Error(
-      `This run pays itself on ${formatDateTime(run.opensAt)}. If somebody is still unpaid ten minutes after that, pay them with this tool.`,
+      run.isHeld === null
+        ? `The payment scheduler does not answer, so it is not known whether this run pays itself on ${payday}. Look at get_status again later.`
+        : `This run pays itself on ${payday}. If somebody is still unpaid ten minutes after that, pay them with this tool.`,
     );
-  }
+  if (run.isScheduled && now < run.opensAt)
+    throw new Error(
+      `The payment scheduler does not have this run, so it does not pay itself. Cancel it with cancel_payroll_run and schedule it again, or pay it with this tool after ${payday}.`,
+    );
   const due = company.openPayees.filter(({ isPaid }) => !isPaid);
   const fees = feesFor(due.length);
   const total = paymentsCost(due);

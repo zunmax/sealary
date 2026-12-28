@@ -8,7 +8,7 @@ import { CodeBox } from "@/components/ui/CodeBox";
 import { Icon } from "@/components/ui/Icon";
 import { ProblemBanner } from "@/components/ui/ProblemBanner";
 import { parsePending, parseProof, requestCheckNumber } from "@/lib/disclosure";
-import { formatDateTime, formatStroops } from "@/lib/format";
+import { formatDateTimeInFull, formatStroops } from "@/lib/format";
 import { PENDING_REQUEST_KEY, checkProof, newProofRequest } from "@/lib/payment-proof";
 import { openHistory } from "@/lib/stellar/history";
 import { useAction } from "@/lib/stellar/use-action";
@@ -119,7 +119,9 @@ export function CheckProof() {
               </div>
               <div>
                 <dt>When</dt>
-                <dd>{checked.at ? formatDateTime(checked.at) : `Ledger ${checked.ledger}`}</dd>
+                <dd>
+                  {checked.at ? formatDateTimeInFull(checked.at) : `Ledger ${checked.ledger}`}
+                </dd>
               </div>
             </dl>
           </div>

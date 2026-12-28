@@ -7,7 +7,7 @@ import { ProblemBanner } from "@/components/ui/ProblemBanner";
 import { Select } from "@/components/ui/Select";
 import { parseRequest, requestCheckNumber } from "@/lib/disclosure";
 import { formatStroops } from "@/lib/format";
-import { provablePayments, provingStep } from "@/lib/provable-payments";
+import { proofShows, provablePayments, provingStep } from "@/lib/provable-payments";
 import { useReadySession } from "@/lib/stellar/session";
 import { useAction } from "@/lib/stellar/use-action";
 import { useSalaries } from "@/lib/stellar/use-salaries";
@@ -85,6 +85,7 @@ export function ProofForm() {
           clearProof();
         }}
       />
+      {payment && !payment.needsWallet && <p className={styles.help}>{proofShows(payment)}</p>}
       <ActionButton
         className={`btn btn-primary ${styles.build}`}
         step={action.step}

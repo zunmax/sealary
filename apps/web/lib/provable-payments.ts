@@ -60,3 +60,9 @@ export function provablePayments(
 /** What to say while the proof of `payment` is built. */
 export const provingStep = ({ needsWallet }: ProvablePayment): string =>
   needsWallet ? "Check your wallet" : "Building the proof";
+
+/** What the person who gets the proof of `payment` learns. */
+export const proofShows = ({ needsWallet }: Pick<ProvablePayment, "needsWallet">): string =>
+  needsWallet
+    ? "The proof shows this payment, its amount, who paid it and the address of your wallet, and no other payment."
+    : "The proof shows this payment, its amount, who paid it and the address of your private account. With that address, anyone can see when money moves in or out of the account, and how much of it you turn into public USDC.";

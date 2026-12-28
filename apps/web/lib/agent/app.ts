@@ -26,9 +26,9 @@ export type AgentApp = UnlockedApp & { session: ReadySession };
 export const READ_FAILED =
   "Sealary shows the user why. Try again in a moment, and change nothing to fix it.";
 
-/** Whether the account or the payroll could not be read the last time. */
+/** Whether the account, its public history or the payroll could not be read the last time. */
 export const hasFailedRead = ({ session, company }: UnlockedApp): boolean =>
-  (session.syncError ?? company.error) !== null;
+  (session.syncError ?? session.historyError ?? company.error) !== null;
 
 /** Throws while the owner lets agents only read. */
 export function needChanges({ isReadOnly }: UnlockedApp): void {

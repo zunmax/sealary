@@ -88,7 +88,10 @@ export async function deliverBridgeTransfer(
   const transfer = parseTransfers(localStorage.getItem(transfersKey(session.address))).find(
     (t) => t.hash.toLowerCase() === hash.toLowerCase() && !t.hasArrived,
   );
-  if (!transfer) throw new Error("No transfer on the way has this hash.");
+  if (!transfer)
+    throw new Error(
+      "No transfer on the way has this hash. If the user sped it up in their wallet, ask them to select Enter new hash beside the transfer in the history on the Wallet page.",
+    );
   return {
     title: "Deliver a transfer",
     approve: "Deliver now",

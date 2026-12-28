@@ -7,6 +7,7 @@ import {
   feeWallet,
   fundAgent,
   newestBudgetSlot,
+  returnAgentXlm,
   setBudget,
   type AgentBudget,
   type BudgetPerson,
@@ -101,6 +102,16 @@ export async function endAgentBudget(
   await company.prepareFees(1);
   progress("Ending the budget");
   await endBudget(client, actor, secrets, keys);
+}
+
+/** Returns the XLM that is left in the agent's wallet after its budget ended. That wallet pays the network fee. */
+export async function returnAgentFees(
+  { session: { client, actor } }: App,
+  { keys }: BudgetSlot,
+  progress: Progress,
+): Promise<void> {
+  progress("Returning the XLM");
+  await returnAgentXlm(client, actor, keys);
 }
 
 /** Fills up the XLM that pays the agent's network fees. */

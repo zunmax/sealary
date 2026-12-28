@@ -1,11 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Keypair } from "@stellar/stellar-sdk";
-import { addDays, formatDayInFull, localDay } from "@/lib/calendar";
-import { addEmployees, paySalaries, scheduleSalaries, updateEmployee } from "./payroll-plans";
+import { addDays, formatDayInFull, localDay, nowSeconds } from "@/lib/calendar";
+import {
+  addEmployees,
+  payOpenRun,
+  paySalaries,
+  scheduleSalaries,
+  updateEmployee,
+} from "./payroll-plans";
 import { MAYA, OMAR, USDC, testCompany } from "./test-company";
 
-const LAST_RUN = { id: 0, paid: 2, opensAt: new Date(2026, 11, 26, 0, 26).getTime() / 1000 };
+const LAST_RUN = {
+  id: 0,
+  paid: 2,
+  payeeCount: 2,
+  opensAt: new Date(2026, 11, 26, 0, 26).getTime() / 1000,
+};
+/** A run that was cancelled after its first payment. */
+const cancelledRun = (id: number) => ({ ...LAST_RUN, id, paid: 1, isClosed: true });
+const RUN_OPENED = { kind: "escrow" } as const;
+const RUN_CLOSED = { kind: "returned" } as const;
+const paid = (counterparty: string) => ({ kind: "payroll", counterparty }) as const;
 
 test("an approval to pay shows everyone, the total with the fee, and the last run", async () => {
   const plan = await paySalaries(testCompany({ runs: [LAST_RUN] }), {});
@@ -89,6 +105,54 @@ test("a run that cannot be right is refused before anyone is asked", async () =>
     }),
     /Omar, who is not in this run/,
   );
+});
+
+test("whom a cancelled run paid is left out of the next run, unless they are named", async () => {
+  const app = testCompany({
+    runs: [cancelledRun(0)],
+    activity: [RUN_OPENED, paid(MAYA), RUN_CLOSED],
+  });
+  const plan = await paySalaries(app, {});
+  assert.deepEqual(
+    plan.people?.map(({ name }) => name),
+    ["Omar"],
+  );
+  assert.deepEqual(plan.facts.at(-1), { label: "Left out, already paid", value: "1 employee" });
+  const again = await paySalaries(app, { employees: ["Maya Lin"] });
+  assert.deepEqual(again.facts.at(-1), {
+    label: "Already paid by the cancelled run",
+    value: "Maya Lin",
+  });
+});
+
+test("nobody is paid while the history lacks a payment of the cancelled run", async () => {
+  const app = testCompany({ runs: [cancelledRun(0)], activity: [RUN_OPENED, RUN_CLOSED] });
+  await assert.rejects(paySalaries(app, {}), /does not show yet/);
+});
+
+test("cancelled runs count back to the last complete one", async () => {
+  const activity = [RUN_OPENED, paid(MAYA), RUN_CLOSED, RUN_OPENED, paid(OMAR), RUN_CLOSED];
+  const both = testCompany({ runs: [cancelledRun(1), cancelledRun(0)], activity });
+  await assert.rejects(paySalaries(both, {}), /already paid everyone/);
+  const complete = { ...LAST_RUN, paid: 1, payeeCount: 1 };
+  const one = await paySalaries(testCompany({ runs: [cancelledRun(1), complete], activity }), {});
+  assert.deepEqual(
+    one.people?.map(({ name }) => name),
+    ["Maya Lin"],
+  );
+});
+
+test("a scheduled run is paid by hand only when the scheduler does not have it", async () => {
+  const opensAt = nowSeconds() + 3_600;
+  const payHeld = (isHeld: boolean | null) =>
+    payOpenRun(
+      testCompany({
+        openRun: { id: 3, isScheduled: true, isHeld, opensAt, closesAt: opensAt + 3_600 },
+      }),
+    );
+  await assert.rejects(payHeld(true), /pays itself on/);
+  await assert.rejects(payHeld(false), /does not have this run/);
+  await assert.rejects(payHeld(null), /does not answer/);
 });
 
 test("a payday on another weekday than the user said is refused", async () => {

@@ -89,7 +89,7 @@
   text-overflow: ellipsis;
 }
 
-.newKey {
+.option {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -97,7 +97,7 @@
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
-.newKey > span {
+.option > span {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -105,10 +105,13 @@
   line-height: 1.5;
   color: var(--muted);
 }
-.newKey b {
+.option b {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
+}
+.option > :global(.btn) {
+  flex: none;
 }
 
 .foot {

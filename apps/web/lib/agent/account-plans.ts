@@ -8,7 +8,8 @@ import {
   type AgentToolInput,
 } from "@sealary/sdk";
 import { parseRequest, requestCheckNumber } from "@/lib/disclosure";
-import { provablePayments, provingStep } from "@/lib/provable-payments";
+import { hasGas } from "@/lib/gas-balance";
+import { proofShows, provablePayments, provingStep } from "@/lib/provable-payments";
 import {
   WALLET_SIGNS,
   accountantRef,
@@ -19,11 +20,21 @@ import {
   type Plan,
 } from "./app";
 
+/** Throws for an employee without gas, because the relayer does not send this change. */
+function needGas({ session, side }: AgentApp): void {
+  if (side === "employee" && !hasGas(session.feeBalance))
+    throw new Error(
+      "This needs gas, and the user has none, because the relayer does not pay for it. Ask them to select Add beside their gas on the Wallet page and to send XLM to its address first.",
+    );
+}
+
 export async function shareLedger(
-  { session }: AgentApp,
+  app: AgentApp,
   input: AgentToolInput<"share_ledger">,
 ): Promise<Plan> {
+  const { session } = app;
   needCreatedAccount(session);
+  needGas(app);
   const code = input.access_code.trim();
   if (!decodeAccessCode(code))
     throw new Error("This is not an access code. It starts with sealary-access-1.");
@@ -48,10 +59,12 @@ export async function shareLedger(
 }
 
 export async function revokeLedgerAccess(
-  { session }: AgentApp,
+  app: AgentApp,
   input: AgentToolInput<"revoke_ledger_access">,
 ): Promise<Plan> {
+  const { session, company } = app;
   needCreatedAccount(session);
+  needGas(app);
   const { client, actor, secrets } = session;
   const wanted = input.name.trim().toLowerCase();
   const grant = (await listGrants(client, secrets)).find(
@@ -65,7 +78,9 @@ export async function revokeLedgerAccess(
     title: "Revoke an accountant",
     approve: "Revoke access",
     facts: [{ label: "Accountant", value: grant.label }],
-    note: "They read nothing new from now on. What they could read before stays readable to them.",
+    note: company.openRun
+      ? "They can still read the salaries of the payroll run that is open. To prevent that, cancel the run first and schedule it again after this. They read nothing else that is new, and what they could read before stays readable to them."
+      : "They read nothing new from now on. What they could read before stays readable to them.",
     run: async (progress) => {
       progress("Revoking");
       await revokeAccess(client, actor, secrets, grant.code);
@@ -74,10 +89,12 @@ export async function revokeLedgerAccess(
 }
 
 export async function switchPostQuantum(
-  { session }: AgentApp,
+  app: AgentApp,
   { on: isOn }: AgentToolInput<"set_post_quantum">,
 ): Promise<Plan> {
+  const { session } = app;
   needCreatedAccount(session);
+  needGas(app);
   if (session.isPostQuantum === isOn)
     throw new Error(`Post-quantum protection is already ${isOn ? "on" : "off"}.`);
   return {
@@ -125,7 +142,7 @@ export async function provePayment(
       { label: "When", value: payment.when },
       { label: "Check number of the request", value: requestCheckNumber(request) },
     ],
-    note: `Compare the check number with the one on the Verify page of the person who asked. Whoever made the request sees this payment, its amount and who got it, and nothing else.${payment.needsWallet ? ` ${WALLET_SIGNS}` : ""}`,
+    note: `Compare the check number with the one on the Verify page of the person who asked. ${proofShows(payment)}${payment.needsWallet ? ` ${WALLET_SIGNS}` : ""}`,
     run: async (progress) => {
       progress(provingStep(payment));
       return {

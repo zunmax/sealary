@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Trash, UsersThree } from "@phosphor-icons/react/ssr";
+import { Trash, UsersThree, Warning } from "@phosphor-icons/react/ssr";
 import {
   accessCheckNumber,
   decodeAccessCode,
@@ -13,9 +13,11 @@ import {
   type GrantRecord,
 } from "@sealary/sdk";
 import { ActionButton } from "@/components/ui/ActionButton";
+import { Icon } from "@/components/ui/Icon";
 import { ListFrame } from "@/components/ui/ListFrame";
 import { ProblemBanner } from "@/components/ui/ProblemBanner";
 import { formatDateTime } from "@/lib/format";
+import { GAS_NEEDED, hasGas } from "@/lib/gas-balance";
 import { sideOf } from "@/lib/nav";
 import { useCompany } from "@/lib/stellar/company";
 import { explain } from "@/lib/stellar/errors";
@@ -26,10 +28,12 @@ import styles from "./SharingCard.module.css";
 
 /** Who can read this account's ledger: grant with someone's access code, revoke with one click. */
 export function SharingCard({ secrets }: { secrets: AccountSecrets }) {
-  const { client, actor } = useReadySession();
-  const { refresh } = useCompany();
+  const { client, actor, feeBalance } = useReadySession();
+  const { refresh, openRun } = useCompany();
   /** Only an employer's ledger holds the names and salaries of a payroll. */
   const isEmployer = sideOf(usePathname()) === "employer";
+  /** A company's wallet is asked for gas that is missing. */
+  const isGasMissing = !isEmployer && !hasGas(feeBalance);
   const [shown, setShown] = useState<{
     address: string;
     grants: GrantRecord[];
@@ -108,6 +112,18 @@ export function SharingCard({ secrets }: { secrets: AccountSecrets }) {
           An accountant can read every amount{isEmployer && ", name and salary"} until you revoke
           access, but never move money.
         </p>
+        {isEmployer && openRun && (
+          <p className={styles.note}>
+            The salaries of your open payroll run stay readable even after you revoke access. To
+            prevent that, cancel the run first and schedule it again afterwards.
+          </p>
+        )}
+        {isGasMissing && (
+          <div className="warn-note" role="note">
+            <Icon icon={Warning} size={18} />
+            <span>{GAS_NEEDED}</span>
+          </div>
+        )}
         <ListFrame
           rows={3.5}
           count={grants.length}
@@ -130,7 +146,7 @@ export function SharingCard({ secrets }: { secrets: AccountSecrets }) {
                 aria-label={`Revoke access for ${grant.label}`}
                 step={withdrawing === grant.code ? rowAction.step : null}
                 icon={Trash}
-                disabled={rowAction.isBusy}
+                disabled={rowAction.isBusy || isGasMissing}
                 onClick={() => revoke(grant)}
               >
                 Revoke
@@ -172,7 +188,7 @@ export function SharingCard({ secrets }: { secrets: AccountSecrets }) {
             step={action.step}
             isDone={action.isDone}
             doneText="Access granted"
-            disabled={action.isBusy || !actor}
+            disabled={action.isBusy || !actor || isGasMissing}
           >
             Grant access
           </ActionButton>

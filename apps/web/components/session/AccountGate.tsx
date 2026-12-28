@@ -44,8 +44,9 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
   if (stage === "locked" || stage === "missing" || stage === "unlinked")
     return <SignInCard side={side} stage={stage} />;
   if (stage === "reading") {
-    return session.syncError ? (
-      <GateCard title="Could not read your account" text={session.syncError}>
+    const problem = session.syncError ?? session.historyError;
+    return problem ? (
+      <GateCard title="Could not read your account" text={problem}>
         <RetryButton className="btn btn-primary" onRetry={session.refresh} />
       </GateCard>
     ) : (

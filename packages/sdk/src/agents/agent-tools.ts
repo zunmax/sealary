@@ -92,7 +92,7 @@ export const AGENT_TOOLS = {
   check_payment_proof: tool(
     false,
     "Check a payment proof",
-    "Checks the proof that came back for the open request, and returns who paid whom, how much and when.",
+    "Checks the proof that came back for the open request, and returns who paid whom, how much and when. It needs Show names and amounts. Without it, the user checks the proof on the Verify page.",
     z.object({
       proof: z
         .string()
@@ -153,7 +153,7 @@ export const AGENT_TOOLS = {
   schedule_salaries: tool(
     true,
     "Schedule salaries",
-    "Has salaries paid by themselves on a payday, even when Sealary is closed. The money leaves the private balance now. Work out a payday such as Friday from the date and weekday in get_status.",
+    "Has salaries paid by themselves on a payday, even when Sealary is closed. The money leaves the private balance now. Work out a payday such as Friday from the date and weekday in get_status, which also says in pays_itself whether the payment scheduler has the run.",
     z.object({
       ...runSelection,
       payday: day,
@@ -258,7 +258,7 @@ export const AGENT_TOOLS = {
   share_ledger: tool(
     true,
     "Give an accountant access",
-    "Lets an accountant read every amount, name and salary until access is revoked. They can never move money.",
+    "Lets an accountant read every amount, name and salary until access is revoked, and the salaries that were scheduled before that. They can never move money.",
     z.object({
       name: label(1, 40).describe("The accountant's name"),
       access_code: z
@@ -270,7 +270,7 @@ export const AGENT_TOOLS = {
   revoke_ledger_access: tool(
     true,
     "Revoke an accountant",
-    "Stops an accountant from reading new entries of the ledger.",
+    "Stops an accountant from reading new entries of the ledger. They can still read salaries that are already scheduled. To prevent that, cancel the scheduled run first, revoke the access, then schedule the run again.",
     z.object({
       name: z
         .string()
@@ -295,7 +295,7 @@ export const AGENT_TOOLS = {
   prove_payment: tool(
     true,
     "Prove a payment",
-    "Builds a proof of one payment this user received, for whoever made the request, such as a bank. They make the request on Sealary's Verify page and send it to the user first. The proof shows them that payment and its amount, and nothing else.",
+    "Builds a proof of one payment this user received, for whoever made the request, such as a bank. They make the request on Sealary's Verify page and send it to the user first. The proof shows them that payment, its amount and date, who paid it and the address that got it. For a private payment that address is the private account of the user, whose public activity they can then follow on Stellar.",
     z.object({
       request: z
         .string()

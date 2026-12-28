@@ -1,4 +1,11 @@
-import { SealaryClient, secretsFromRoots, type PersonInfo, type Run } from "@sealary/sdk";
+import {
+  SealaryClient,
+  secretsFromRoots,
+  type Activity,
+  type PersonInfo,
+  type Run,
+} from "@sealary/sdk";
+import type { UnpaidRun } from "@/lib/stellar/company";
 import type { AgentApp } from "./app";
 
 export const MAYA = "GD467RGPZFRM2TXJYN535Y7YUHBHPYTWBL23DNM5AZCRV3QR7EQNHANX";
@@ -23,7 +30,9 @@ type Settings = Partial<Pick<AgentApp, "isReadOnly" | "canSeeDetails">> & {
   /** The spendable private balance, in stroops. */
   balance?: bigint;
   runs?: Partial<Run>[];
-  openRun?: Partial<Run> | null;
+  openRun?: Partial<UnpaidRun> | null;
+  /** The company's private history, oldest first. */
+  activity?: Partial<Activity>[];
   /** Where the user sent money before. */
   paid?: { counterparty: string; at: number; kind?: string }[];
 };
@@ -35,6 +44,7 @@ export function testCompany({
   balance = 20_000n * USDC,
   runs = [],
   openRun = null,
+  activity = [],
   paid = [],
 }: Settings = {}): AgentApp {
   const app = {
@@ -47,7 +57,7 @@ export function testCompany({
       state: { spendable: { v: balance }, receiving: { v: 0n } },
       feeBalance: 200n * USDC,
       balances: { spareXlm: 0n, usdc: 0n },
-      activity: [],
+      activity,
       publicActivity: paid.map((entry) => ({ kind: "sent", ...entry })),
     },
     company: {
