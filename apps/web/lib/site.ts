@@ -5,7 +5,7 @@ import { DOC_HREFS } from "./docs/pages";
 
 export const SITE_NAME = "Sealary";
 export const SITE_DESCRIPTION =
-  "Pay anyone in USDC on Stellar with just their address. Nobody else can see whom you paid, or how much.";
+  "Pay salaries in USDC on Stellar with just an address. Nobody else can see whom you paid, or how much.";
 
 const siteUrl = z.url({
   protocol: /^https?$/,

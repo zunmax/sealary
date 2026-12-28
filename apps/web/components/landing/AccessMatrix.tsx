@@ -18,7 +18,10 @@ const ROWS: { label: string; allowed: [boolean, boolean, boolean, boolean] }[] =
   { label: "Pay the team", allowed: [true, false, false, false] },
   { label: "Read every salary", allowed: [true, false, true, false] },
   { label: "Receive and spend pay", allowed: [false, true, false, false] },
-  { label: "See an employee's private balance", allowed: [false, true, false, false] },
+  {
+    label: "See an employee's private balance without their permission",
+    allowed: [false, true, false, false],
+  },
   { label: "Check a payment proof", allowed: [true, true, true, true] },
   { label: "Move money for the company", allowed: [true, false, false, false] },
 ];

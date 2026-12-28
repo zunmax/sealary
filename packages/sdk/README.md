@@ -19,6 +19,8 @@ npm install @sealary/sdk @stellar/stellar-sdk@17
 
 `@stellar/stellar-sdk` is a peer dependency, so that your program and this SDK use the same copy of it.
 
+`npm audit` may report the axios package, which is inside the Stellar SDK. To remove the report, add `"overrides": { "axios": "^1.22.0" }` to your `package.json` and install again.
+
 ## Open an account
 
 A Sealary account holds a private USDC balance. All of its keys come from one signature of a Stellar wallet, so the same wallet always gets the same account back.
@@ -122,6 +124,8 @@ The token contract keeps 0.25% of USDC that enters a private balance, and 0.20 U
 
 Each salary that a relayer adds brings 5 free relayed transactions. After those, a private payment or a transfer of public USDC costs 0.20 USDC, and unshielding costs 0.25%, but at least 0.20 USDC. An account that pays its own network fees in XLM pays none of the relayer's fees.
 
+USDC from another network costs 0.1% of what arrives, but at least 0.20 USDC, and Circle may take a small fee of its own. Send at least 1 USDC. On Arc, keep 0.1 USDC in the wallet, because it pays the network fees in USDC.
+
 ## What to import
 
 | Import                  | What it has                                                                                              |
@@ -134,7 +138,7 @@ Each salary that a relayer adds brings 5 free relayed transactions. After those,
 ## Configuration
 
 - Pass your own `Deployment` and `Network` to `SealaryClient` to use other contracts or another network. With no arguments it uses the live testnet deployment.
-- The Stellar RPC keeps events for about seven days. For older ones, run the indexer from the Sealary repository, and pass `{ client, indexerUrl }` instead of `{ client }` to `AccountEngine`, `syncSalaries` and `syncJoined`.
+- The Stellar RPC keeps events for about seven days. For older ones, pass `{ client, indexerUrl }` instead of `{ client }` to `AccountEngine`, `syncSalaries` and `syncJoined`. Use `https://sealary.xyz/api/indexer`, or run the indexer from the Sealary repository.
 - Functions that use a relayer, such as `relayJoin` and `relaySalary`, take its URL.
 - In a browser, serve `node_modules/@aztec/bb.js/dest/browser` from your site and load it with `setUltraHonkBackendLoader`. Proofs run in parallel only on cross-origin isolated pages.
 
@@ -145,6 +149,7 @@ Some failures have a class of their own, because a program can react to them:
 - `SignatureMismatch`: the signature does not fit the payment code that you passed to `unlockAccount`. Ask the wallet that joined with that code to sign.
 - `VaultConflict`: another device or tab changed the encrypted notes of the account in the meantime, so nothing was applied. Read them again and repeat the change.
 - `SimulationError`: a contract would refuse the call, so it was not sent. `contract` is the address of the contract that refused it.
+- `TransactionError`: a transaction was sent and did not succeed. `status` is `refused` when the network did not take it, `failed` when it failed and only cost its network fee, and `unknown` when it may have gone through. `hash` is its transaction hash, so look an `unknown` one up before you repeat it.
 - `Refusal`: the rules of an agent's budget do not allow a payment. Its message is safe to show to an agent.
 - `NotATransfer` and `TooManyBurns`: `transferStatus` got a transaction that sends nothing to Sealary's bridge, or one with more transfers than it takes at once.
 

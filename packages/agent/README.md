@@ -33,6 +33,8 @@ npx -y @sealary/agent@0.1.0 --version
    claude -p "Pay Ann 120 USDC for invoice 2041" --allowedTools "mcp__sealary-budget"
    ```
 
+A budget pays private addresses, which start with C. A person has one once they have added their first salary, and you ask them for it. Everyone can see on Stellar which of these addresses your budget can pay and when it paid them, but not how much. Pay with a payroll run when nobody should see that.
+
 A contract on Stellar enforces the total, the people, the last day, and that nobody is paid twice for the same reference. This program also refuses a payment that brings one person over the most you allow in a calendar month. The contract cannot check that limit, because amounts are encrypted. Whoever has the key can spend the whole budget, so set only as much as you would trust the agent with. End the budget in Sealary to stop it at once.
 
 Sealary takes no fee for these payments. The agent pays Stellar's network fees with 5 XLM that your company puts aside when you set the budget, which last for 15 payments or more. Fill them up on the AI agents page when they run low.

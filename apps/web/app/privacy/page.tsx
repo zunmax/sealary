@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage() {
     <LegalPage
       title="Privacy policy"
       lede={LEDE}
-      updated="2026-12-27"
+      updated="2026-12-29"
       sections={{
         "Who runs Sealary": (
           <p>
@@ -26,8 +26,8 @@ export default function PrivacyPolicyPage() {
             <li>
               Your keys, amounts and names are opened only in your browser. Sealary&apos;s servers
               cannot read them, with two exceptions: what an AI agent sends without encryption, and
-              the salaries of someone who has not signed in yet, because a server holds a locked key
-              to them.
+              the salaries of someone who does not have their company&apos;s own key yet, because a
+              server holds a locked key to them.
             </li>
             <li>What is written to Stellar is public and stays there. Nobody can delete it.</li>
           </ul>
@@ -37,12 +37,14 @@ export default function PrivacyPolicyPage() {
             <p>This stays on your device, until you clear the data of this site:</p>
             <ul>
               <li>Your choice of light or dark theme.</li>
-              <li>Which wallet you connected.</li>
+              <li>Which wallets you connected.</li>
+              <li>That you agreed to pay for your Sealary account with your wallet.</li>
               <li>
                 A copy of your private balance, your salaries with the keys that open them, your
                 history, and the keys of your AI agents, all encrypted with a key from your wallet.
               </li>
               <li>Your settings for AI agents, and which payments they made with your approval.</li>
+              <li>The numbers and times of your agent&apos;s latest encrypted requests.</li>
               <li>
                 Your last transfers from other networks, and an open request for a payment proof.
               </li>
@@ -96,8 +98,8 @@ export default function PrivacyPolicyPage() {
               they are sent or expire.
             </li>
             <li>
-              For its daily limit the keeper notes how many salaries a company scheduled, and it
-              keeps a transfer&apos;s hash for a day at most.
+              For its daily limit the keeper notes for about a day how many salaries a company
+              scheduled. It keeps a transfer&apos;s hash for about a day at most.
             </li>
             <li>
               <b>The relayer</b> writes your payment code to Stellar, creates your Sealary account,
@@ -194,7 +196,7 @@ export default function PrivacyPolicyPage() {
             <li>Clear the data of this site in your browser to delete everything kept there.</li>
             <li>
               Take an accountant&apos;s access back. They keep what they could already read, and
-              cannot read new entries.
+              cannot read new entries, except salaries that are already scheduled.
             </li>
             <li>Turn off AI agents, or make a new key to end every earlier connection.</li>
             <li>

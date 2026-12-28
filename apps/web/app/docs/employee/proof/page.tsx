@@ -19,7 +19,7 @@ export default function ProofPage() {
           <p>
             A landlord or a bank may ask what you earn. With a payment proof you show them one
             salary. They check it against Stellar themselves, so they do not have to trust a
-            screenshot, and they learn nothing about your other payments or your balance.
+            screenshot, and the proof tells them nothing about your other payments or your balance.
           </p>
         ),
         steps: (
@@ -52,15 +52,20 @@ export default function ProofPage() {
                   They paste the proof on the same page and select <b>Check proof</b>. They see the
                   amount, the two addresses and the time.
                 </p>
+                <p>
+                  For a salary, your address is the wallet that was paid. For any other payment it
+                  is your private account, and everyone can see on Stellar what that account
+                  unshields.
+                </p>
                 <Shot
                   image={verifyResult}
                   alt="The Verify a payment page after checking a proof of 25 cUSDC"
                 />
               </Step>
             </Steps>
-            <Callout>
-              A proof answers only the request it was made for. Nobody can reuse it to convince
-              someone else.
+            <Callout tone="warning">
+              A proof answers only the request it was made for. Whoever asked could still pass it on
+              and show others this payment, so send it only to people you trust with it.
             </Callout>
           </>
         ),

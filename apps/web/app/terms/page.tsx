@@ -12,7 +12,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of use"
       lede={LEDE}
-      updated="2026-12-27"
+      updated="2026-12-29"
       sections={{
         "Who runs Sealary": (
           <p>
@@ -103,12 +103,10 @@ export default function TermsPage() {
             <li>
               Sealary pays the network fee when an employee signs in for the first time, when the
               relayer or their employer&apos;s app passes them their keys, when their account is
-              created for a salary, and when a salary is added to it.
+              created for a salary, and when a salary is added to it. It limits how many people it
+              signs in and how many keys it passes on in a day.
             </li>
-            <li>
-              It also pays the network fee for 5 transactions after each salary that it adds, and it
-              limits how often it does this in a day.
-            </li>
+            <li>It also pays the network fee for 5 transactions after each salary that it adds.</li>
             <li>
               After those, Sealary pays the network fee and takes USDC for it: 0.20 USDC when you
               send, and 0.25% of the amount but at least 0.20 USDC when you unshield. If you choose

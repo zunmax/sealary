@@ -114,7 +114,7 @@ export default function HowItWorksPage() {
                   key: "spends",
                   cells: [
                     "A2 sends or unshields money",
-                    "The relayer sends what A2 signed. After each salary, 5 of these are free. Later ones cost a small fee.",
+                    "The relayer sends what A2 signed. After each salary that it added, 5 of these are free. Later ones cost a small fee.",
                   ],
                 },
               ]}

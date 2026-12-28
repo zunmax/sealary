@@ -27,14 +27,14 @@ export default function PaydayPage() {
               <Step title="Schedule it">
                 <p>
                   Select <b>Schedule</b>, with the total on the button. Keep the page open until the
-                  payments are prepared. After that you can close it, and the salaries go out by
-                  themselves on the payday.
+                  run says that its payments go out by themselves. After that you can close it.
                 </p>
               </Step>
             </Steps>
             <Callout tone="tip">
-              You can use Sealary as usual until the payday. The total is already in your payroll
-              contract, so nothing that you spend in between can stop the salaries.
+              The total is already in your payroll contract, so nothing that you spend until the
+              payday can stop the salaries. Only one run can be open, so you can start the next one
+              after this one is paid or cancelled.
             </Callout>
           </>
         ),
@@ -45,10 +45,16 @@ export default function PaydayPage() {
           </p>
         ),
         trouble: (
-          <p>
-            Ten minutes after the payday, the Payroll runs page lets you pay whoever is still
-            waiting. Select <b>Pay</b> and keep the page open. You have a week for that.
-          </p>
+          <>
+            <p>
+              If the page says that the payment scheduler does not have the run, cancel it and
+              schedule it again.
+            </p>
+            <p>
+              Ten minutes after the payday, the Payroll runs page lets you pay whoever is still
+              waiting. Select <b>Pay</b> and keep the page open. You have a week for that.
+            </p>
+          </>
         ),
       }}
     />

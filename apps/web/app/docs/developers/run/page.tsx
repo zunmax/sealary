@@ -19,8 +19,9 @@ export default function RunPage() {
       href="/docs/developers/run"
       intro={
         <p>
-          You need Node.js 22.22.1 or later. The commands that start with <code>pnpm</code> also
-          need pnpm 12. The contracts are already on Stellar testnet, so there is nothing to deploy.
+          You need Node.js 24 or later, or 22.22.1 or a later version of 22. The commands that start
+          with <code>pnpm</code> also need pnpm 12. The contracts are already on Stellar testnet, so
+          there is nothing to deploy.
         </p>
       }
       sections={{
@@ -119,7 +120,7 @@ export default function RunPage() {
               ),
               command(
                 "pnpm e2e",
-                "Checks accounts, payroll, accounting and the relayer on testnet, with its own services. It takes about 20 minutes.",
+                "Checks accounts, payroll, a run on a payday, accounting and the relayer on testnet, with its own services. It takes about 20 minutes.",
               ),
               command(
                 "pnpm e2e:budget",
@@ -127,7 +128,7 @@ export default function RunPage() {
               ),
               command(
                 "pnpm keep-alive",
-                "Extends the storage rent of the shared contracts to about 150 days.",
+                "Extends the storage rent of the shared contracts to about 150 days. Run it at least every 120 days.",
               ),
             ]}
           />

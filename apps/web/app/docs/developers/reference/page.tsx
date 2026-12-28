@@ -95,6 +95,10 @@ export default function ReferencePage() {
                 "ensureUsdcTrustline(client, signer)",
                 "Lets the signer's wallet hold USDC. Does nothing when it can already.",
               ],
+              [
+                "networkFeeReserve(chain)",
+                "What a wallet has to keep when it bridges USDC from that network: 0.10 USDC on Arc, which takes its fees in USDC.",
+              ],
             ]}
           />
         ),
@@ -116,7 +120,7 @@ export default function ReferencePage() {
               ["new PayrollClient(client, payrollId)", "Reads and runs one payroll contract."],
               [
                 "payroll.payNow(actor, secrets, engine, run, provers)",
-                "Opens a run, pays everyone in it, and returns its number.",
+                "Opens a run, pays everyone in it, and returns its number. With runCount() as the run's runId, it pays nobody when another run was opened since.",
               ],
               [
                 "payroll.pay(actor, secrets, runId, payments, prover)",
@@ -208,7 +212,7 @@ export default function ReferencePage() {
               ],
               [
                 "revokeAccess(client, actor, secrets, accessCode)",
-                "Ends the access to new entries. The holder can still read the earlier ones.",
+                "Ends the access to new entries. The holder can still read the earlier ones, and the salaries that are already scheduled.",
               ],
             ]}
           />
@@ -285,8 +289,8 @@ export default function ReferencePage() {
           <>
             <p>
               A relayer sends what an account signed and pays the network fee. Joining, creating an
-              account for a salary, and adding salaries are free. Each salary also brings 5 free
-              transactions, and the ones after that cost a fee in USDC.
+              account for a salary, and adding salaries are free. Each salary that the relayer adds
+              also brings 5 free transactions, and the ones after that cost a fee in USDC.
             </p>
             <Calls
               of={[

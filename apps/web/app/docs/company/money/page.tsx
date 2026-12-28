@@ -62,15 +62,17 @@ export default function CompanyMoneyPage() {
           <>
             <p>
               Sealary keeps 0.25% of the USDC that you convert to cUSDC, less what your company has
-              paid in salary fees since. For example, you pay 10 people 3,000 USDC each:
+              paid in salary fees since. For example, you pay 10 people 3,000 USDC each, and convert
+              just enough for it:
             </p>
             <Facts
               head={["", "First month", "Next month"]}
               rows={[
-                { key: "convert", cells: ["0.25% of 30,000", "75 USDC", "75 USDC"] },
+                { key: "amount", cells: ["You convert", "30,077.19 USDC", "30,075.19 USDC"] },
+                { key: "convert", cells: ["0.25% of it", "75.19 USDC", "75.19 USDC"] },
                 { key: "credit", cells: ["Salary fees of last month", "0", "2 USDC less"] },
                 { key: "salaries", cells: ["10 salaries at 0.20", "2 USDC", "2 USDC"] },
-                { key: "total", cells: ["You pay Sealary", "77 USDC", "75 USDC"] },
+                { key: "total", cells: ["You pay Sealary", "77.19 USDC", "75.19 USDC"] },
               ]}
             />
           </>
@@ -110,7 +112,7 @@ export default function CompanyMoneyPage() {
               <p>
                 Sealary takes 0.1% of what arrives, and at least 0.20 USDC, and then the usual
                 0.25%. Circle can take its own fee for a fast transfer. Your Ethereum wallet also
-                pays a network fee.
+                pays a network fee. Arc takes it in USDC, so leave at least 0.10 USDC there.
               </p>
             </Fold>
             <Fold title="I closed the page before it was done">

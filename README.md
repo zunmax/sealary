@@ -94,26 +94,27 @@ I built Sealary to solve all four together.
 
 **🏢 For companies**
 
-- **Pay anyone with only their Stellar address**, even if they have never opened Sealary. The salary waits for them, locked to that address.
-- **Pay up to 200 people with one click**, now or on a payday. On a payday the run is paid even while your browser is closed.
+- **Pay anyone with only their Stellar address**, even if they have never opened Sealary. The salary waits for them, locked to that address. If they never sign in, the company can take it back after a year.
+- **Pay up to 200 people with one click**, now or on a payday. On a payday the run is paid even while your browser is closed, once the page says that the payments go out by themselves.
 - **Import employees from a file**, and bring USDC from the testnets of Base, Ethereum, Arbitrum or Arc. A real transfer from there is not part of the tests yet.
 
 **👤 For employees**
 
 - **Take your money out without linking your main wallet.** Your wallet only signs messages. The salary goes to a separate private account, and the **relayer**, a small server that is part of Sealary, sends the transactions.
-- **Use it without XLM.** The relayer pays the network fees. Adding a salary is free, and so are 5 transactions after each one.
+- **Get paid without XLM.** The relayer pays the network fees for salaries and payments. Adding a salary is free, and so are 5 transactions after each one that the relayer adds. Only giving or ending an accountant's access and switching the post-quantum protection need a little XLM of your own.
 - **Spend only what you need.** Unshield a part of your cUSDC, which turns it into public USDC, and send it to any address. Only money that moves between the private account and your own wallet links the two.
 - **Prove one payment.** A landlord or a bank creates a request, for which they need no wallet. You paste it, choose one salary and select **Build proof**. They see its amount, the two addresses and the time, and no other payment.
 
 **🤖 For companies with AI agents**
 
-- **Let an agent pay from a budget.** You set the people, a total and a last day. Then Claude Code or Codex pays invoices on its own, for example "Pay Ann 120 USDC for invoice 2041". The contracts on Stellar refuse other people, anything over the total or after the last day, and the same invoice twice.
-- **Or approve each change.** An agent that is connected to your open Sealary page can do what you can do there, such as a payroll run. Nothing is paid or changed before you approve it in the page. Employees and accountants can connect an agent this way too.
+- **Let an agent pay from a budget.** You set the people, a total and a last day. Then Claude Code or Codex pays invoices on its own, for example "Pay Ann 120 USDC for invoice 2041". The contracts on Stellar refuse other people, anything over the total and anything after the last day. They also refuse a second payment to the same person with the same reference, which stops a repeated try, but not an agent that writes the reference in another way.
+- **Know what a budget shows.** An agent pays a person's private address, which exists once they have added their first salary, so you ask them for it. Everyone can see which addresses a budget can pay, and when it paid them. Use a payroll run when that matters.
+- **Or approve each change.** An agent that is connected to your open Sealary page can do most of what you can do there, such as a payroll run. Nothing is paid or changed before you approve it in the page. Employees and accountants can connect an agent this way too.
 
 **📒 For accountants**
 
 - **Read the books.** Once a company gives you access, you see every payment with its name and amount, and can export them as a file. You can do this for several companies.
-- **Never touch the money.** The access is only for reading, and the company can end it. You then see nothing new, but what you could read before stays readable.
+- **Never touch the money.** The access is only for reading, and the company can end it. You then see nothing new, except salaries that were already scheduled, and what you could read before stays readable.
 
 **🛠️ For developers**
 
@@ -132,7 +133,7 @@ Open [sealary.xyz](https://sealary.xyz). There is nothing to install.
 
 ### On your computer
 
-You need Node.js 22.22.1 or later, on Windows, macOS or Linux. Clone this repository, open its folder, and run one of these commands. Each one installs the packages first, and updates them after a `git pull`, so there is nothing else to set up.
+You need Node.js 24 or later, or 22.22.1 or a later version of 22, on Windows, macOS or Linux. Clone this repository, open its folder, and run one of these commands. Each one installs the packages first, and updates them after a `git pull`, so there is nothing else to set up.
 
 **Start the app**, with its four services. Then open <http://localhost:3000>. The guides, with screenshots, are at <http://localhost:3000/docs>.
 
@@ -183,14 +184,14 @@ The commands that start with `pnpm` need pnpm 12, which `npm install -g pnpm` in
 | `pnpm test`                                                       | Checks the rules of salaries, keys and agents, without a network                                                                                                                  |
 | `pnpm test:contracts`                                             | Contract tests (needs `rustup`)                                                                                                                                                   |
 | `pnpm test:agents`                                                | Attacks Claude with prompt injection while it uses Sealary's tools (needs Claude Code, signed in)                                                                                 |
-| `pnpm e2e`                                                        | The full check on testnet: accounts, payroll, paydays, accounting and the relayer. It starts its own services (about 20 minutes)                                                  |
+| `pnpm e2e`                                                        | The full check on testnet: accounts, payroll, a run that the keeper pays on its payday, accounting and the relayer. It starts its own services (about 20 minutes)                 |
 | `pnpm e2e:budget`                                                 | Lets an agent pay from a budget on testnet, and checks what it has to refuse (several minutes)                                                                                    |
 | `pnpm format:check`, `pnpm lint`, `pnpm check-types`, `pnpm knip` | Check the format, the code, the types, and that nothing is unused                                                                                                                 |
 | `pnpm build`                                                      | Builds the web app. Set `SITE_URL`, and the addresses of the services in `NEXT_PUBLIC_RELAYER_URL`, `NEXT_PUBLIC_KEEPER_URL`, `NEXT_PUBLIC_INDEXER_URL` and `NEXT_PUBLIC_MCP_URL` |
 | `pnpm build:contracts`                                            | Builds the contracts (needs `rustup` and the Stellar CLI)                                                                                                                         |
 | `pnpm compile-claim`                                              | Compiles the circuit. A changed circuit needs a new deployment                                                                                                                    |
-| `pnpm run deploy`, `pnpm run deploy:bridge`                       | Deploy new contracts to testnet. Set `TREASURY` to the address that gets the fees                                                                                                 |
-| `pnpm collect-fees`, `pnpm keep-alive`                            | Move the fees to the treasury, and extend the rent of the shared contracts                                                                                                        |
+| `pnpm run deploy`, `pnpm run deploy:bridge`                       | Deploy new contracts to testnet, after `pnpm build:contracts`. Set `TREASURY` to the address that gets the fees, which needs a USDC trustline                                     |
+| `pnpm collect-fees`, `pnpm keep-alive`                            | Move the fees to the treasury, and extend the rent of the shared contracts to about 150 days. Run the second one at least every 120 days                                          |
 
 </details>
 
@@ -236,22 +237,22 @@ The browser makes every key and every proof, and all keys come from one signatur
 
 Every transaction on Stellar shows who sent it and paid its fee. If an employee's wallet sent its own proof, the proof would hide which salary it is, but everyone would see the wallet. So the private account only signs, and the [relayer](apps/relayer) sends the transaction and pays the fee in XLM. It cannot change the amount or the recipient, because that would break the signature.
 
-The account and the wallet stay apart until money moves between them. Whoever wants to keep it that way sends their USDC to another address than the wallet they sign in with. An employee can also pay the network fees with their own XLM instead of using the relayer.
+The account and the wallet stay apart on Stellar until money moves between them. Whoever wants to keep it that way sends their USDC to another address than the wallet they sign in with. An employee can also pay the network fees with their own XLM instead of using the relayer.
 
 <a name="what-sealary-charges"></a>
 
 <h2 align="center">💵 What Sealary charges 💵</h2>
 
-| Who      | For what                                           | Fee                                                         |
-| -------- | -------------------------------------------------- | ----------------------------------------------------------- |
-| Company  | Converting USDC to cUSDC                           | 0.25%, less the salary fees it paid since                   |
-| Company  | Each salary                                        | 0.20 USDC                                                   |
-| Employee | Adding a salary, and 5 transactions after each one | Free                                                        |
-| Employee | Later transactions through the relayer             | 0.20 USDC to send, 0.25% but at least 0.20 USDC to unshield |
-| Employee | Shielding their own USDC, which makes it cUSDC     | 0.25%                                                       |
-| Anyone   | Bringing USDC from another chain                   | 0.1%, at least 0.20 USDC                                    |
+| Who      | For what                                                               | Fee                                                         |
+| -------- | ---------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Company  | Converting USDC to cUSDC                                               | 0.25%, less the salary fees it paid since                   |
+| Company  | Each salary                                                            | 0.20 USDC                                                   |
+| Employee | Adding a salary through the relayer, and 5 transactions after each one | Free                                                        |
+| Employee | Later transactions through the relayer                                 | 0.20 USDC to send, 0.25% but at least 0.20 USDC to unshield |
+| Employee | Shielding their own USDC, which makes it cUSDC                         | 0.25%                                                       |
+| Anyone   | Bringing USDC from another chain                                       | 0.1%, at least 0.20 USDC                                    |
 
-For example, a company pays 10 people 3,000 USDC each. In the first month it pays 77 USDC: 75 for converting 30,000 USDC, and 2 for the salaries. In the next month those 2 USDC come off the 75, so from then on it pays 75 USDC a month.
+For example, a company pays 10 people 3,000 USDC each. The 0.25% comes out of the USDC that it converts, so in the first month it converts about 30,077.19 USDC: 30,000 for the salaries, 75.19 for converting and 2 for the 10 salaries. In the next month those 2 USDC come off the 0.25%, so from then on it pays about 75.19 USDC a month.
 
 <a name="how-stellar-is-used"></a>
 
@@ -309,13 +310,14 @@ For example, three companies pay 50 people today. Everyone sees that 50 salaries
 
 ### What everyone can see, and what stays private
 
-| Everyone can see                                  | Stays private                                             |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| When a payroll contract paid, and how many people | Whom it paid, how much, and the company's name            |
-| That an account added a salary                    | Which salary it was, who paid it, and whose account it is |
-| Which wallets joined Sealary as employees         | Which companies pay them, or whether any does             |
-| Amounts that go in and out of the private balance | The private balance, and every payment from it            |
-| Whom an agent budget can pay, and when it paid    | How much, and what for                                    |
+| Everyone can see                                                                                     | Stays private                                                |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| When a payroll contract paid, and how many people                                                    | Whom it paid, how much, and the company's name               |
+| That an account added a salary                                                                       | Which salary it was, who paid it, and whose account it is    |
+| Which wallets joined Sealary as employees                                                            | Which companies pay them, or whether any does                |
+| Which salary a company took back, and the wallet it was meant for                                    | How much it was                                              |
+| Amounts that go in and out of the private balance, and when and between which accounts cUSDC is sent | The private balance, and the amount of every payment from it |
+| Whom an agent budget can pay, and when it paid                                                       | How much, and what for                                       |
 
 ### Limits
 
@@ -323,8 +325,10 @@ For example, three companies pay 50 people today. Everyone sees that 50 salaries
 - **The website has to be trusted.** A signed-in page holds every key, so a tampered page could take the money of anyone who signs in there.
 - **A salary hides only among those that wait.** With few users, it is easier to guess.
 - **The relayer could read some salaries.** This is possible until an employee has a key from the company itself. It can never take them.
-- **Ending an accountant's access does not erase what they could read.** The encrypted records stay on Stellar, so the time before stays readable to them.
-- **The proofs are not post-quantum.** The accounts also check a post-quantum signature, but the proofs rely on elliptic curves, as the token library does.
+- **The relayer could connect a wallet with its account.** It sees the internet address of both, and so do the Stellar servers that the browser asks. Sealary keeps no record of it, and a VPN hides it.
+- **An unclaimed salary does not wait forever.** After a year, the company can take it back if the person never signed in. Everyone can then see which wallet it was for.
+- **Ending an accountant's access does not erase what they could read.** The encrypted records stay on Stellar, so the time before stays readable to them. Salaries that are already scheduled stay readable too, unless the company cancels that run first and schedules it again after.
+- **The proofs and the encrypted amounts are not post-quantum.** The accounts also check a post-quantum signature, but the proofs and the encryption of the amounts rely on elliptic curves, as the token library does. A future quantum computer could read amounts that are on Stellar today.
 
 <a name="sdk"></a>
 
@@ -340,6 +344,8 @@ Both are on npm: [`@sealary/sdk`](https://www.npmjs.com/package/@sealary/sdk) an
 ```sh
 npm install @sealary/sdk @stellar/stellar-sdk@17
 ```
+
+npm may report the package axios, which is inside the Stellar SDK. Sealary never uses it, and [Install the SDK](https://sealary.xyz/docs/developers/install#know) shows how to remove the report.
 
 This program makes a new wallet and works out its private account. All keys of the account come from one signature of the wallet:
 

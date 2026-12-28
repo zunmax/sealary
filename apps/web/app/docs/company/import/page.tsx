@@ -5,13 +5,11 @@ import { Facts } from "@/components/docs/Facts";
 import { Shot } from "@/components/docs/Shot";
 import importCsv from "@/components/docs/shots/import-csv.webp";
 import { docMetadata } from "@/lib/docs/pages";
+import { CSV_TEMPLATE } from "@/lib/stellar/employee-csv";
 
 export const metadata = docMetadata("/docs/company/import");
 
-/** Nobody has the keys of these two wallets, so a copied row can never be paid. */
-const CSV = `name,role,salary,address
-Omar Reyes,Engineer,150,GBUNDD2BRSUJOFNSWRD7LFRIDXBOVZKDH42JBMMVPQOPBMVEDVQABYAL
-Maya Lin,Designer,120,GAF7GLQOBUWHPXKVKCWWQD5JZFS4EI7MJDIMFBVHIWB6KPCXRZKDLAXV`;
+const CSV = CSV_TEMPLATE.map((row) => row.join(",")).join("\n");
 
 export default function ImportPage() {
   return (
@@ -23,7 +21,7 @@ export default function ImportPage() {
             <p>
               On the Employees page, select the download button beside the import button to get a
               template. Replace its two examples with your own people, one row for each employee,
-              and keep the first row. A file saved by Excel works too.
+              and keep the first row. In Excel, save it as CSV UTF-8.
             </p>
             <CodeBlock title="employees.csv" language="text">
               {CSV}
@@ -43,7 +41,7 @@ export default function ImportPage() {
                   key: "salary",
                   cells: [
                     <code key="c">salary</code>,
-                    "The monthly salary in cUSDC, such as 1500 or 1500.25.",
+                    "The monthly salary in cUSDC, such as 1500 or 1500.25. A comma, as in 1500,25, works only in a file with semicolons between the columns.",
                   ],
                 },
                 {
@@ -74,9 +72,9 @@ export default function ImportPage() {
         problems: (
           <>
             <p>
-              Sealary marks each value to fix in red, such as a salary written as 1500,25. Point at
-              it, or tap it, to see what is wrong. A problem with an address shows on the
-              employee&apos;s name.
+              Sealary marks each value to fix in red, such as a salary written as 1.500, which can
+              mean 1500 or 1.5. Point at it, or tap it, to see what is wrong. A problem with an
+              address shows on the employee&apos;s name.
             </p>
             <p>
               Nobody is added until the whole file is right. Correct the file, then select{" "}

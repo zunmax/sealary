@@ -137,8 +137,8 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <b>You have to trust the website.</b> While you are signed in, the page holds your
-                keys, so a hacked website could move your money. The servers behind it cannot,
-                because they never get a key that moves money.
+                keys, so a hacked website could move your money. The services behind it never get
+                such a key, but on sealary.xyz they run on the same server as the pages.
               </li>
               <li>
                 <b>Sealary&apos;s relayer could read some salaries.</b> For each employee who has

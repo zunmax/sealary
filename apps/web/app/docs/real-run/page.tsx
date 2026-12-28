@@ -86,7 +86,7 @@ export default function RealRunPage() {
         ),
         refused: (
           <>
-            <p>The script also tried what must not work. The contracts refused each attempt.</p>
+            <p>The script also tried what must not work, and each attempt was refused.</p>
             <Facts
               head={["What was tried", "Why it failed"]}
               rows={recordedRun.refused.map((attempt) => ({

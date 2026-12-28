@@ -7,10 +7,14 @@ import { Step } from "@/components/docs/Step";
 import { Steps } from "@/components/docs/Steps";
 import { DOWNLOAD_PROGRAM, claudeProgram, codexProgram } from "@/lib/agent/setup-text";
 import { docMetadata } from "@/lib/docs/pages";
+import { MCP_HOSTED, MCP_URL } from "@/lib/stellar/config";
 
 export const metadata = docMetadata("/docs/agents/encrypt");
 
-const ENV = { SEALARY_URL: "https://sealary.example.com/agents", SEALARY_KEY: "private_..." };
+const ENV = {
+  SEALARY_URL: MCP_URL ?? "https://services.example.com/agents",
+  SEALARY_KEY: "private_...",
+};
 
 export default function EncryptPage() {
   return (
@@ -20,9 +24,9 @@ export default function EncryptPage() {
         when: (
           <>
             <p>
-              On a hosted Sealary, its server passes on what your agent asks and gets, and could
-              read it. If you do not want that, a small program called <code>@sealary/agent</code>{" "}
-              encrypts everything on your own computer.
+              {MCP_HOSTED ? "Sealary's server" : "On a hosted Sealary, its server"} passes on what
+              your agent asks and gets, and could read it. If you do not want that, a small program
+              called <code>@sealary/agent</code> encrypts everything on your own computer.
             </p>
             <Facts
               head={["", "Off", "On"]}

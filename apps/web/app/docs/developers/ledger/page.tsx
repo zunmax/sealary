@@ -17,7 +17,8 @@ export default function SdkLedgerPage() {
           <>
             <p>
               The accountant sends an access code, and the company grants access to it. Revoking
-              moves the account to a new key, so new entries can no longer be read.
+              moves the account to a new key, so new entries can no longer be read. Payments of a
+              run that is already scheduled are the exception.
             </p>
             <CodeBlock title="payroll.ts" language="ts">
               {SDK_SAMPLES.ledger}

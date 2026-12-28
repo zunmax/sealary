@@ -7,7 +7,7 @@ import styles from "./FaqList.module.css";
 const QUESTIONS = [
   {
     q: "Who can see how much someone is paid?",
-    a: "The company, the employee and the accountants that they choose. Everyone else sees only that a company paid some salaries, and not to whom.",
+    a: "The company, the employee and the accountants that they choose. Others see only that a company paid some salaries. For a new employee, whoever runs Sealary's relayer could find out too.",
   },
   {
     q: "Do employees have to sign up before they are paid?",
@@ -19,7 +19,7 @@ const QUESTIONS = [
   },
   {
     q: "How strong is the privacy today?",
-    a: "Amounts are encrypted, and the proofs reveal nothing about them. A salary hides among the others that wait, so more users hide it better. Until someone first signs in, whoever runs Sealary's relayer could find out what they are paid.",
+    a: "Amounts are encrypted, and the proofs reveal nothing about them. A salary hides among the others that wait, so more users hide it better. Until someone gets their company's own key after signing in, whoever runs Sealary's relayer could find out their pay.",
   },
   {
     q: "Is this real money?",
@@ -35,7 +35,7 @@ const QUESTIONS = [
   },
   {
     q: "Can an accountant move money?",
-    a: "No. They can only read your ledger. You can revoke their access at any time, and they then see no new payments.",
+    a: "No. They can only read your ledger. You can revoke their access at any time. They then see no new payments, except salaries that you already scheduled.",
   },
   {
     q: "Do AI agents see salaries?",
@@ -43,7 +43,7 @@ const QUESTIONS = [
   },
   {
     q: "Can Claude or Codex run payroll for you?",
-    a: "Yes. Approve each payment in Sealary, or set a budget and a list of people, and the agent pays by itself within them.",
+    a: "Yes. Approve each payment in Sealary, or set a budget and a list of people, and the agent pays by itself within them. Everyone can see which accounts a budget pays, but not how much.",
   },
 ];
 

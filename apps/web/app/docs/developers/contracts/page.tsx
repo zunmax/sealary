@@ -2,6 +2,7 @@ import { DocPage } from "@/components/docs/DocPage";
 import { Callout } from "@/components/docs/Callout";
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { Facts } from "@/components/docs/Facts";
+import { Fold } from "@/components/docs/Fold";
 import { Step } from "@/components/docs/Step";
 import { Steps } from "@/components/docs/Steps";
 import { docMetadata } from "@/lib/docs/pages";
@@ -93,7 +94,8 @@ export default function ContractsPage() {
                 </p>
                 <p>
                   <code>TREASURY</code> is the Stellar address that gets the fees. It needs a USDC
-                  trustline, and nobody can change it later. The bridge stays as it is.
+                  trustline, and nobody can change it later. The bridge stays as it is, unless you
+                  run <code>pnpm run deploy:bridge</code>.
                 </p>
                 <CodeBlock title="Terminal" language="sh">
                   TREASURY=G... pnpm run deploy
@@ -108,8 +110,35 @@ export default function ContractsPage() {
             </Steps>
             <Callout tone="warning">
               Accounts and payrolls belong to one set of contracts, so everyone starts from zero
-              with the new ones.
+              with the new ones. Let scheduled runs be paid or cancelled first, because the keeper
+              forgets them.
             </Callout>
+            <Fold title="After a reset of testnet">
+              <ol>
+                <li>
+                  Give the treasury XLM again and add its USDC trustline, because the reset deletes
+                  every account.
+                </li>
+                <li>
+                  Run <code>pnpm build:contracts</code>, then{" "}
+                  <code>TREASURY=G... pnpm run deploy</code>, then{" "}
+                  <code>pnpm run deploy:bridge</code>. The bridge takes the treasury from the first
+                  deployment.
+                </li>
+                <li>
+                  Set <code>ARCHIVE_URL</code> for the indexer to the new folder of Stellar&apos;s
+                  archive, which is named after the date of the reset.
+                </li>
+                <li>
+                  Build the app again and restart the services. Each new token starts with empty
+                  databases by itself.
+                </li>
+                <li>
+                  Publish new versions of <code>@sealary/sdk</code> and <code>@sealary/agent</code>,
+                  because the published ones hold the old addresses.
+                </li>
+              </ol>
+            </Fold>
           </>
         ),
       }}

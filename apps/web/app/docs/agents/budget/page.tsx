@@ -28,9 +28,10 @@ export default function BudgetPage() {
         limits: (
           <>
             <p>
-              You set the limits once, and the agent cannot change them, whatever it is told. A
-              contract on Stellar enforces all of them except the limit for one person. Sealary
-              takes no fee for setting a budget or for the payments from it.
+              You set the limits once, and the agent cannot raise them. A contract on Stellar
+              enforces the amount, the people and the last day, and the agent program keeps the
+              limit for one person. Sealary takes no fee for setting a budget or for the payments
+              from it.
             </p>
             <Facts
               head={["Limit", "How it works"]}
@@ -64,7 +65,7 @@ export default function BudgetPage() {
                   key: "twice",
                   cells: [
                     "Once per reference",
-                    "Every payment says what it is for. The same person is never paid twice for the same invoice number.",
+                    "The agent says what each payment is for. The same person is never paid twice for the same reference, but a tricked agent could pay an invoice again under another one.",
                   ],
                 },
               ]}
@@ -165,9 +166,9 @@ export default function BudgetPage() {
           <>
             <ul>
               <li>
-                <b>See what it paid.</b> The page lists the payments made with the current key and
-                what each was for. Your ledger keeps every payment, and your accountant sees them
-                too.
+                <b>See what it paid.</b> The page lists the payments made with the current key. It
+                shows for about 90 days what each was for, so note it elsewhere if you need it
+                longer. Your ledger keeps every payment, and your accountant sees them too.
               </li>
               <li>
                 <b>Change it.</b> Select <b>Change</b> to set a new amount, last day or list. The
@@ -214,11 +215,19 @@ export default function BudgetPage() {
                 key cannot pay anyone else, read your other payments or touch the rest of your
                 money.
               </p>
+              <p>
+                The agent signs with this one ordinary key, without the post-quantum signature that
+                your own account adds.
+              </p>
             </Fold>
             <Fold title="Someone else saw the key">
               <p>
                 End the budget at once. When you set the next one, turn on{" "}
                 <b>Make a new agent key</b> and connect your agent again.
+              </p>
+              <p>
+                With a new key, monthly limits and references start anew, so the agent could pay an
+                old invoice again. Tell it what was paid already.
               </p>
             </Fold>
           </>

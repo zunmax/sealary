@@ -230,7 +230,7 @@ const PAGES = {
   "/docs/employee/proof": {
     label: "Prove a payment",
     title: "Prove a payment",
-    lede: "Show a landlord or a bank one payment and its amount, and nothing else",
+    lede: "Show a landlord or a bank one payment, its amount and who paid it, and no other payment",
     icon: SealCheck,
     sections: { when: "When to use it", steps: "Prove one payment" },
   },

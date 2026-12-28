@@ -50,7 +50,9 @@ export default function SdkPaydayPage() {
             </ul>
             <p>
               Ask <code>GET /runs/room?payroll=C...&amp;salaries=12</code> before you schedule a
-              run, to know that the keeper will take it.
+              run, to know that the keeper will take it. Ask{" "}
+              <code>GET /runs?payroll=C...&amp;runId=3</code> afterwards, and it answers{" "}
+              <code>{'{ "isHeld": true }'}</code> while it holds the run.
             </p>
             <p>
               You can also send the payments yourself with <code>payroll.payScheduled</code> from

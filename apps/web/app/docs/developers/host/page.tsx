@@ -161,13 +161,25 @@ export default function HostPage() {
                 Stellar&apos;s public servers forget its older parts after about 7 days.
               </li>
               <li>
-                When <code>apps/indexer/.data</code> is lost, it comes back by itself, which takes
-                about 5 minutes for each day that Sealary has been running.
+                When <code>apps/indexer/.data</code> is lost, it comes back by itself. This usually
+                takes less than a minute for each day that Sealary has been running.
               </li>
               <li>
                 To find which old ledgers hold events, the indexer reads <code>EXPLORER_URL</code>{" "}
-                and <code>HORIZON_URL</code>, which point at Stellar Expert and Horizon and need no
-                change on testnet.
+                and <code>HORIZON_URL</code>, which need no change on testnet. When one of them does
+                not answer, it reads every ledger, which takes several minutes for each day.
+              </li>
+              <li>
+                It reads the old ledgers from <code>ARCHIVE_URL</code>. The folder there is named
+                after the last reset of testnet, so set the new address after each reset.
+              </li>
+              <li>
+                <b>Renew the contracts.</b> Run <code>pnpm keep-alive</code> at least every 120
+                days. It pays the storage rent of the shared contracts for about 150 days.
+              </li>
+              <li>
+                Otherwise your users&apos; transactions have to pay it, and the relayer could refuse
+                them as too expensive.
               </li>
               <li>
                 <b>Keep the clock right.</b> Scheduled payments and encrypted agent messages depend

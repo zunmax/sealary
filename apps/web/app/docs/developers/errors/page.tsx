@@ -57,6 +57,13 @@ export default function ErrorsPage() {
                   ],
                 },
                 {
+                  key: "TransactionError",
+                  cells: [
+                    <code key="c">TransactionError</code>,
+                    "A transaction was sent and did not succeed. The status field is refused when the network did not take it, failed when it only cost its network fee, and unknown when it may have gone through. The hash field finds it on Stellar.",
+                  ],
+                },
+                {
                   key: "VaultConflict",
                   cells: [
                     <code key="c">VaultConflict</code>,
@@ -159,12 +166,15 @@ export default function ErrorsPage() {
             <p>
               The indexer, keeper, relayer and MCP service answer a failed request with{" "}
               <code>application/problem+json</code> (RFC 9457). <code>detail</code> is a sentence
-              that you can show, and <code>instance</code> is an id that a service also writes to
-              its log.
+              that you can show, and <code>instance</code> is the id of this answer.
             </p>
             <CodeBlock title="Response body" language="json">
               {PROBLEM}
             </CodeBlock>
+            <p>
+              For an unexpected failure (HTTP 502), the indexer, keeper and relayer also write this
+              id to their log. They do not log requests that they refuse.
+            </p>
             <p>
               When the same request can succeed later, a <code>Retry-After</code> header says after
               how many seconds.
@@ -178,12 +188,14 @@ export default function ErrorsPage() {
               up to three times when the connection breaks or the server is busy.
             </p>
             <p>
-              A call that sends a transaction waits until Stellar has applied it or no longer can.
-              Meanwhile it may send the same signed transaction again, which never applies twice.
+              A call that sends a transaction waits until Stellar has applied it or no longer can,
+              which can take about three minutes. Meanwhile it may send the same signed transaction
+              again, which never applies twice.
             </p>
             <Callout tone="warning">
-              Calling the function again makes a new transaction, which can pay a second time. After
-              a network error, look at the balance or the history first.
+              Calling the function again makes a new transaction, which can pay a second time. When
+              the <code>status</code> of a <code>TransactionError</code> is <code>unknown</code>,
+              look up its <code>hash</code> first.
             </Callout>
           </>
         ),

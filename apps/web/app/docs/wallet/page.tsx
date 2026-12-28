@@ -96,9 +96,13 @@ export default function WalletPage() {
             </Fold>
             <Fold title="The wallet has too little XLM">
               <p>
-                An employee needs none. A company needs about 11 XLM: 10 go to its gas balance, and
-                Stellar keeps about 1 in the wallet. Free test XLM goes only to a new wallet, so
-                send some from another testnet account, or connect a new account.
+                An employee needs none in the connected wallet. A company needs about 11 XLM: 10 go
+                to its gas balance, and Stellar keeps about 1 in the wallet.
+              </p>
+              <p>
+                Sealary gets free test XLM for a wallet that has less when you set up the company.
+                If that does not work, send some from another testnet account, or connect a new
+                account.
               </p>
             </Fold>
           </>

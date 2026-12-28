@@ -41,7 +41,7 @@ const FEATURES: { art: FeatureArtKind; title: string; text: string }[] = [
   {
     art: "quantum",
     title: "Post-quantum accounts",
-    text: "Moving private money also needs a second signature, made to resist quantum computers.",
+    text: "By default, your account also needs a second signature to move money, made to resist quantum computers.",
   },
   {
     art: "verify",
@@ -84,7 +84,7 @@ export function LandingPage() {
               Private payroll on <Accent>Stellar</Accent>
             </h1>
             <p className={styles.lead}>
-              Pay anyone in USDC with just their address. Nobody else can see whom you paid, or how
+              Pay salaries in USDC with just an address. Nobody else can see whom you paid, or how
               much.
             </p>
             {/** Each role has its own section of the app; this is the only place to choose one. */}

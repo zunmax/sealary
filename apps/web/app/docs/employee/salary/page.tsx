@@ -82,7 +82,10 @@ export default function SalaryPage() {
                 { key: "add", cells: ["Get a salary and add it", "Nothing"] },
                 {
                   key: "free",
-                  cells: ["Your first 5 transactions after each salary", "Nothing"],
+                  cells: [
+                    "Your first 5 transactions after each salary that the relayer adds",
+                    "Nothing",
+                  ],
                 },
                 { key: "send", cells: ["Later, send privately or send USDC on", "0.20 USDC"] },
                 { key: "unshield", cells: ["Later, unshield", "0.25%, and at least 0.20 USDC"] },
@@ -91,11 +94,16 @@ export default function SalaryPage() {
               ]}
             />
             <p>
-              Free transactions that you do not use stay yours, and every salary adds 5 more. The
-              relayer always pays the network fee, unless you choose <b>Your gas</b> beside the fee.
+              Free transactions that you do not use stay yours, and every salary that the relayer
+              adds brings 5 more. The relayer always pays the network fee, unless you choose{" "}
+              <b>Your gas</b> beside the fee.
             </p>
             <p>
-              For that, select <b>Add</b> beside your gas, copy the address, and send XLM to it.
+              Giving or ending an accountant&apos;s access and switching the post-quantum protection
+              always use your own gas.
+            </p>
+            <p>
+              To add gas, select <b>Add</b> beside your gas, copy the address, and send XLM to it.
               Send it from an exchange, because everyone can see which address it comes from.
             </p>
           </>
@@ -136,7 +144,7 @@ export default function SalaryPage() {
                 Try again later first, because your salary stays safe in the shared list. If the
                 relayer stays down, copy the address of your gas under <b>Salary help</b>, send XLM
                 to it from an exchange, and select <b>Add with my gas</b>. It adds up to three
-                salaries at a time.
+                salaries at a time, and these bring no free transactions.
               </p>
               <p>
                 Do not send it from your connected wallet, because everyone could then see that the

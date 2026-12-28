@@ -40,8 +40,11 @@ const USDC = 10_000_000n;
 
 const client = new SealaryClient();
 const { token } = client.deployment;
-/** Stellar's RPC forgets events after about 7 days. An indexer has the older ones, such as the one that `npm start` runs. */
-const history = { client, indexerUrl: process.env.INDEXER_URL ?? "http://127.0.0.1:8787" };
+/** Stellar's RPC forgets events after about 7 days. This indexer has the older ones; set INDEXER_URL to use your own. */
+const history = {
+  client,
+  indexerUrl: process.env.INDEXER_URL ?? "https://sealary.xyz/api/indexer",
+};
 const signerOf = (wallet: Keypair): Signer =>
   keypairSigner(wallet.secret(), client.network.passphrase);
 

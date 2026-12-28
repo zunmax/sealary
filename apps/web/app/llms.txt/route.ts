@@ -14,7 +14,7 @@ A company pays up to 200 people at once, now or on a payday, and needs only thei
 - Sealary runs on Stellar testnet only, where USDC and XLM have no value. Its contracts are not audited, so do not use it with real money.
 - cUSDC is the private form of USDC inside Sealary. Each one is backed by one USDC.
 - A company pays 0.25% of the USDC it converts to cUSDC and 0.20 USDC for each salary, which comes off its next 0.25%.
-- Employees add a salary for free, and their next 5 transactions are free too. They need no XLM.
+- Adding a salary is free for employees, and so are 5 transactions after each one that the relayer adds. They need XLM only to give or end an accountant's access, or to switch the post-quantum protection.
 - An AI agent pays by itself only from a budget that a company gave it. Everything else waits for a person's approval in Sealary.`;
 
 const APP = section("App", [

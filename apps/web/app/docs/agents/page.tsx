@@ -7,6 +7,7 @@ import { Shot } from "@/components/docs/Shot";
 import agentAccess from "@/components/docs/shots/agent-access.webp";
 import { Icon } from "@/components/ui/Icon";
 import { docMetadata } from "@/lib/docs/pages";
+import { MCP_HOSTED } from "@/lib/stellar/config";
 
 export const metadata = docMetadata("/docs/agents");
 
@@ -37,7 +38,7 @@ export default function AgentsPage() {
                 cells: [
                   "What it can do",
                   "Pay the people you chose, up to your amount and your last day",
-                  "Everything you can do in Sealary",
+                  "Most of what you can do in Sealary. Agent budgets, salary links and taking back unclaimed salaries stay in the page.",
                 ],
               },
               {
@@ -57,7 +58,7 @@ export default function AgentsPage() {
                 cells: [
                   "Works with",
                   "Claude Code, Codex",
-                  "Claude Code, Codex, and Claude on the web when Sealary is hosted",
+                  `Claude Code, Codex, and Claude on the web${MCP_HOSTED ? "" : " when Sealary is hosted"}`,
                 ],
               },
             ]}
@@ -117,9 +118,9 @@ export default function AgentsPage() {
               Sealary&apos;s fee for what it did.
             </p>
             <p>
-              Turn on <b>Show names and amounts</b> if you want to ask questions about them. An
-              agent with a budget always sees the names, roles and salaries of the people it can
-              pay.
+              Turn on <b>Show names and amounts</b> if you want to ask questions about them, or let
+              the agent check a payment proof. An agent with a budget always sees the names, roles
+              and salaries of the people it can pay.
             </p>
             <Shot
               image={agentAccess}

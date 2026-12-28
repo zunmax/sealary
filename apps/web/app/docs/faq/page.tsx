@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DocPage } from "@/components/docs/DocPage";
 import { Fold } from "@/components/docs/Fold";
 import { docMetadata } from "@/lib/docs/pages";
+import { MCP_HOSTED } from "@/lib/stellar/config";
 
 export const metadata = docMetadata("/docs/faq");
 
@@ -34,8 +35,12 @@ export default function FaqPage() {
             </Fold>
             <Fold title="Why can a payment that arrived not be spent yet?">
               <p>
-                New private money has to be added to your balance first. Select <b>Add it</b> on the
-                Wallet page.
+                New private money has to be added to your balance first. A company selects{" "}
+                <b>Add it</b> on the Wallet page.
+              </p>
+              <p>
+                For an employee, the relayer adds it together with their next payment, so they can
+                send it right away.
               </p>
             </Fold>
             <Fold title="Can the money go to a bank?">
@@ -51,6 +56,10 @@ export default function FaqPage() {
               <p>
                 The company, the employee and the accountants that they choose. Everyone else sees
                 only that a company paid some salaries, and not to whom.
+              </p>
+              <p>
+                Whoever controls Sealary&apos;s relayer could also find it out for a new employee.{" "}
+                <Link href="/docs/privacy#limits">Before you rely on it</Link> says until when.
               </p>
             </Fold>
             <Fold title="Can others see that two salaries went to the same person?">
@@ -85,8 +94,8 @@ export default function FaqPage() {
             </Fold>
             <Fold title="Can Sealary read the salaries?">
               <p>
-                Not the names, and not what people who have signed in are paid. For someone who has
-                not signed in yet, Sealary&apos;s relayer holds a locked key.{" "}
+                Not the names, and not what people with their company&apos;s own key are paid. Until
+                someone gets that key after signing in, Sealary&apos;s relayer holds a locked one.{" "}
                 <Link href="/docs/privacy#limits">Before you rely on it</Link> says what that means.
               </p>
             </Fold>
@@ -99,7 +108,8 @@ export default function FaqPage() {
             <Fold title="Can a landlord check your salary?">
               <p>
                 Yes, if you want. <Link href="/docs/employee/proof">Prove a payment</Link> shows
-                them one payment and nothing else.
+                them one payment: its amount, its time, who paid it and the address that got it.
+                They see no other payment.
               </p>
             </Fold>
           </>
@@ -107,7 +117,10 @@ export default function FaqPage() {
         payroll: (
           <>
             <Fold title="How many people can you pay at once?">
-              <p>Up to 200 in one run. Pay the others in the next one.</p>
+              <p>
+                Up to 200 in one run. Only one run can be open at a time, so pay the others in the
+                next one, after the first is paid. You cannot schedule two runs for the same payday.
+              </p>
             </Fold>
             <Fold title="Can someone be paid twice by mistake?">
               <p>
@@ -118,7 +131,7 @@ export default function FaqPage() {
             <Fold title="Does your computer have to be on at the payday?">
               <p>
                 No. <Link href="/docs/company/payday">Pay on a payday</Link> prepares the payments
-                now, and they go out by themselves.
+                now. Once the page says that they go out by themselves, you can close it.
               </p>
             </Fold>
             <Fold title="Do your employees have to sign up before you pay them?">
@@ -140,18 +153,26 @@ export default function FaqPage() {
             </Fold>
             <Fold title="What if Sealary's servers are hacked?">
               <p>
-                They hold no key that moves money, so nobody can take any. A hacker could only stop
-                them, or learn whom you paid and how much for people not signed in yet.
+                The services hold no key that moves money, so nobody can take any with them. A
+                hacker could only stop them, or learn whom you paid and how much for people who do
+                not have their company&apos;s own key yet.
               </p>
               <p>
-                The website is different: it holds your keys while you are signed in.{" "}
+                The website is different: it holds your keys while you are signed in. On
+                sealary.xyz, the pages and the services run on one server, so whoever controls all
+                of it could change the pages too.{" "}
                 <Link href="/docs/privacy#limits">Before you rely on it</Link> explains this.
               </p>
             </Fold>
             <Fold title="Do your employees have to buy XLM?">
               <p>
-                No. Sealary&apos;s relayer pays their network fees. Adding a salary and the first 5
-                transactions after it are free, and later ones cost a small fee in USDC.
+                Not to get and use their salary. Sealary&apos;s relayer pays those network fees.
+                Adding a salary is free, and so are 5 transactions after each one that the relayer
+                adds. Later ones cost a small fee in USDC.
+              </p>
+              <p>
+                They need a little XLM as gas only to give or end an accountant&apos;s access, or to
+                switch the post-quantum protection.
               </p>
             </Fold>
             <Fold title="Can you revoke an accountant while salaries are scheduled?">
@@ -186,7 +207,8 @@ export default function FaqPage() {
             </Fold>
             <Fold title="Which agents work?">
               <p>
-                Claude Code and Codex, and Claude on the web when Sealary is hosted on the internet.{" "}
+                Claude Code and Codex, and Claude on the web
+                {MCP_HOSTED ? "" : " when Sealary is hosted on the internet"}.{" "}
                 <Link href="/docs/agents/connect">Connect an agent</Link> shows how.
               </p>
             </Fold>
