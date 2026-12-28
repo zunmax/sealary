@@ -1,5 +1,5 @@
 /** The program gets a key, so its exact version is named: a newer one runs only after its owner changes the settings. */
-const PROGRAM = { command: "npx", args: ["-y", "@sealary/agent@0.1.0"] };
+const PROGRAM = { command: "npx", args: ["-y", "@sealary/agent@0.1.1"] };
 
 /** Downloads the program before an agent starts it, because agents wait only a short time for a program. */
 export const DOWNLOAD_PROGRAM = [PROGRAM.command, ...PROGRAM.args, "--version"].join(" ");

@@ -1,6 +1,6 @@
 {
   "name": "@sealary/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Private payroll on Stellar: pay any address in USDC without showing who got which salary, or how much. With access for accountants, payment proofs and budgets for AI agents.",
   "keywords": [
     "stellar",
