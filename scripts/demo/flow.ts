@@ -15,7 +15,8 @@ import { addSalary, cashOut, join } from "./employee";
 import type { Reporter } from "./output";
 import { type Context, meetPeople } from "./people";
 
-const INDEXER_TIMEOUT_MS = 180_000;
+/** The older history grows every day, and a slow connection needs several minutes for it. */
+const INDEXER_TIMEOUT_MS = 600_000;
 const POLL_MS = 3000;
 /** The SDK reads the oldest ledgers that the network's server still has from the indexer too, as they may go any moment. */
 const OVERLAP_LEDGERS = 60;
