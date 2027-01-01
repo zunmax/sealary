@@ -12,11 +12,11 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of use"
       lede={LEDE}
-      updated="2026-12-29"
+      updated="2027-01-01"
       sections={{
         "Who runs Sealary": (
           <p>
-            Sealary is an experimental project, built for a hackathon on Stellar. In these terms,
+            Sealary is an open-source project, built for a hackathon on Stellar. In these terms,
             &quot;Sealary&quot; means the app, its servers and the team behind them.
           </p>
         ),
@@ -26,7 +26,7 @@ export default function TermsPage() {
             you may agree for that company. If you do not agree, do not use Sealary.
           </p>
         ),
-        "A test version": (
+        "Test money": (
           <>
             <p>
               Sealary runs on the Stellar test network. Its USDC, cUSDC and XLM are test money with

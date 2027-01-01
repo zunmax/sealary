@@ -73,8 +73,7 @@ export default function ImportPage() {
           <>
             <p>
               Sealary marks each value to fix in red, such as a salary written as 1.500, which can
-              mean 1500 or 1.5. Point at it, or tap it, to see what is wrong. A problem with an
-              address shows on the employee&apos;s name.
+              mean 1500 or 1.5. Point at it, or tap it, to see what is wrong.
             </p>
             <p>
               Nobody is added until the whole file is right. Correct the file, then select{" "}

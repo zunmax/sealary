@@ -138,9 +138,9 @@ USDC from another network costs 0.1% of what arrives, but at least 0.20 USDC, an
 ## Configuration
 
 - Pass your own `Deployment` and `Network` to `SealaryClient` to use other contracts or another network. With no arguments it uses the live testnet deployment.
-- The Stellar RPC keeps events for about seven days. For older ones, pass `{ client, indexerUrl }` instead of `{ client }` to `AccountEngine`, `syncSalaries` and `syncJoined`. Use `https://sealary.xyz/api/indexer`, or run the indexer from the Sealary repository.
+- The Stellar RPC keeps events for about seven days, and Sealary's live contracts are older. Pass `{ client, indexerUrl }` instead of `{ client }` to everything that reads the past, such as `AccountEngine`, `syncSalaries`, `syncJoined`, `proveClaim`, `takeBackSalary` and `verifyReceived`. Use `https://sealary.xyz/api/indexer`, or run the indexer from the Sealary repository.
 - Functions that use a relayer, such as `relayJoin` and `relaySalary`, take its URL.
-- In a browser, serve `node_modules/@aztec/bb.js/dest/browser` from your site and load it with `setUltraHonkBackendLoader`. Proofs run in parallel only on cross-origin isolated pages.
+- In a browser, serve `node_modules/@aztec/bb.js/dest/browser` from your site and load it with `setUltraHonkBackendLoader`. `SalariesProver` takes the same function as its second argument. Proofs run in parallel only on cross-origin isolated pages.
 
 ## Errors to handle
 
@@ -151,9 +151,10 @@ Some failures have a class of their own, because a program can react to them:
 - `SimulationError`: a contract would refuse the call, so it was not sent. `contract` is the address of the contract that refused it.
 - `TransactionError`: a transaction was sent and did not succeed. `status` is `refused` when the network did not take it, `failed` when it failed and only cost its network fee, and `unknown` when it may have gone through. `hash` is its transaction hash, so look an `unknown` one up before you repeat it.
 - `Refusal`: the rules of an agent's budget do not allow a payment. Its message is safe to show to an agent.
-- `NotATransfer` and `TooManyBurns`: `transferStatus` got a transaction that sends nothing to Sealary's bridge, or one with more transfers than it takes at once.
+- `NotATransfer` and `TooManyBurns`: `transferStatus` got a transaction that sends nothing to Sealary's bridge, or one with more transfers than the `most` that you passed.
+- `DisclosureVerifyError`, from `@sealary/sdk/token`: `verifyReceived` could not confirm a proof. `stage` says which check failed. After `resolve-event`, check once more, because a server may not have answered.
 
-Every other failure is a plain `Error` with a message that people can read. Where another error led to it, that one is in `cause`.
+Treat every other failure as a plain `Error` with a message that people can read. Where another error led to it, that one is in `cause`.
 
 ## Amounts and units
 

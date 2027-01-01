@@ -96,7 +96,7 @@ export function DocsHome() {
             Set up, add employees, pay them and share the ledger with an accountant.
           </Card>
           <Card href="/docs/employee/set-up" icon={UsersThree} title="Employees">
-            Sign in once to be paid, then use your salary and prove a payment.
+            Get paid at your normal address, then sign in, use your salary and prove a payment.
           </Card>
           <Card href="/docs/agents" icon={Robot} title="AI agents">
             Connect Claude or Codex, and see every tool that they can use.

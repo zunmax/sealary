@@ -133,8 +133,13 @@ export default function HostPage() {
                 not.
               </li>
               <li>
-                Everything else the relayer sends pays your treasury at least 0.20 USDC. It sends
-                three transactions at a time, and more with a higher <code>RELAYER_WALLETS</code>.
+                It writes a group of 8 sealed keys to Stellar every 10 minutes and whenever someone
+                joins, even when no key is due. This costs about 0.1 XLM a day.
+              </li>
+              <li>
+                Everything else the relayer sends pays at least 0.20 USDC to the treasury of the
+                contracts, which is yours only if you deployed your own. It sends three transactions
+                at a time, and more with a higher <code>RELAYER_WALLETS</code>.
               </li>
               <li>
                 <b>Keep and back up two folders.</b> <code>apps/keeper/.data</code> holds the
@@ -182,8 +187,7 @@ export default function HostPage() {
                 them as too expensive.
               </li>
               <li>
-                <b>Keep the clock right.</b> Scheduled payments and encrypted agent messages depend
-                on it.
+                <b>Keep the clock right.</b> The keeper pays scheduled salaries by it.
               </li>
             </ul>
             <Callout>

@@ -25,8 +25,8 @@ export default function SdkLedgerPage() {
             </CodeBlock>
             <Callout>
               Stellar&apos;s public servers keep events for about 7 days. The older ones come from
-              this site&apos;s indexer, which <code>indexerUrl</code> names. Leave it out when 7
-              days are enough.
+              this site&apos;s indexer, which <code>indexerUrl</code> in the <code>history</code> of
+              the Quickstart names.
             </Callout>
           </>
         ),

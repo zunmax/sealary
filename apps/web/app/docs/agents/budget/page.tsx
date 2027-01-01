@@ -6,13 +6,18 @@ import { Facts } from "@/components/docs/Facts";
 import { Fold } from "@/components/docs/Fold";
 import { Step } from "@/components/docs/Step";
 import { Steps } from "@/components/docs/Steps";
-import { DOWNLOAD_PROGRAM, claudeProgram, codexProgram } from "@/lib/agent/setup-text";
+import {
+  CODEX_PAYS_ALONE,
+  DOWNLOAD_PROGRAM,
+  claudeProgram,
+  codexProgram,
+} from "@/lib/agent/setup-text";
 import { docMetadata } from "@/lib/docs/pages";
 
 export const metadata = docMetadata("/docs/agents/budget");
 
 const ENV = { SEALARY_BUDGET: "budget_..." };
-const CODEX = `${codexProgram("sealary-budget", ENV)}\ndefault_tools_approval_mode = "approve"`;
+const CODEX = `${codexProgram("sealary-budget", ENV)}\n${CODEX_PAYS_ALONE}`;
 
 export default function BudgetPage() {
   return (
@@ -47,7 +52,7 @@ export default function BudgetPage() {
                   key: "person",
                   cells: [
                     "Most for one person a month",
-                    "The agent program refuses a payment that brings someone over this in a calendar month. Sealary suggests the highest salary among the people you choose. Leave it empty for no limit.",
+                    "The agent program refuses a payment that brings someone over this in a calendar month (UTC). Only the agent's own payments count, not your payroll runs. Sealary suggests the highest salary among the people you choose. Leave it empty for no limit.",
                   ],
                 },
                 {
@@ -58,7 +63,7 @@ export default function BudgetPage() {
                   key: "time",
                   cells: [
                     "Last day",
-                    "After it, the agent cannot pay. You can choose a day up to 169 days ahead.",
+                    "After it, the agent cannot pay. You can choose a day up to 168 days ahead.",
                   ],
                 },
                 {
@@ -152,7 +157,7 @@ export default function BudgetPage() {
                   key="codex"
                   title="Terminal"
                   language="sh"
-                >{`codex exec "Pay Ann 120 USDC for invoice 2041"`}</CodeBlock>,
+                >{`codex exec --skip-git-repo-check "Pay Ann 120 USDC for invoice 2041"`}</CodeBlock>,
               ]}
             />
             <Callout tone="warning">
@@ -180,7 +185,8 @@ export default function BudgetPage() {
               </li>
               <li>
                 <b>Stop it.</b> Select <b>End budget</b>. The agent cannot pay from that moment, and
-                what is left returns to your private balance.
+                what is left returns to your private balance. Stopping the agent&apos;s answer in
+                the chat does not stop payments that it has already started.
               </li>
               <li>
                 <b>Fill up its XLM.</b> The agent pays network fees with 5 XLM from your company,

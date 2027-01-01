@@ -18,7 +18,7 @@ const QUESTIONS = [
     a: "Yes. The money goes to a private account that nothing on Stellar connects to their wallet. Sealary warns them before they do something that would connect the two.",
   },
   {
-    q: "How strong is the privacy today?",
+    q: "How strong is the privacy?",
     a: "Amounts are encrypted, and the proofs reveal nothing about them. A salary hides among the others that wait, so more users hide it better. Until someone gets their company's own key after signing in, whoever runs Sealary's relayer could find out their pay.",
   },
   {
@@ -27,7 +27,7 @@ const QUESTIONS = [
   },
   {
     q: "Which wallets work?",
-    a: "Browser wallets that can sign messages, such as Varial, xBull, LOBSTR or Hana. Ledger and Trezor do not work, because they cannot sign one here.",
+    a: "Browser wallets that can sign messages, such as Varial, xBull or Hana. Ledger and Trezor do not work, because they cannot sign one here.",
   },
   {
     q: "Where are your private keys kept?",

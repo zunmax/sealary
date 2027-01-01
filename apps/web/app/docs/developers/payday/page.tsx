@@ -23,9 +23,9 @@ export default function SdkPaydayPage() {
               {SDK_SAMPLES.scheduled}
             </CodeBlock>
             <Callout>
-              The prepared payments stay valid when the company or an employee calls{" "}
-              <code>revokeAccess</code> before the payday. Whoever was revoked can still decrypt
-              these payments, but none that are prepared later.
+              The prepared payments stay valid when the company calls <code>revokeAccess</code>{" "}
+              before the payday. Whoever was revoked can still decrypt these payments, but none that
+              are prepared later.
             </Callout>
           </>
         ),

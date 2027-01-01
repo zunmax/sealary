@@ -65,12 +65,20 @@ await buyUsdc(client, company.signer, 500n * ONE, 2000n * ONE);
 await deposit(client, company.signer, company.secrets.address, 500n * ONE);
 await merge(client, actor);`,
 
-  balance: `import { AccountEngine, decimalAmount, type AccountSecrets } from "@sealary/sdk";
+  balance: `import {
+  AccountEngine,
+  decimalAmount,
+  type AccountSecrets,
+  type History,
+} from "@sealary/sdk";
 import { MemoryStore } from "@sealary/sdk/token";
+
+/** Stellar's servers keep events for about 7 days. The indexer has the older ones. */
+const history: History = { client, indexerUrl: "${INDEXER}" };
 
 /** Rebuilds a private balance from events that only the account's keys can open. */
 const engineOf = (secrets: AccountSecrets) =>
-  new AccountEngine({ client }, secrets, new MemoryStore());
+  new AccountEngine(history, secrets, new MemoryStore());
 
 const companyEngine = engineOf(company.secrets);
 const { spendable, receiving } = await companyEngine.sync();
@@ -118,6 +126,9 @@ await payroll.payNow(
   provers,
 );`,
 
+  end: `/** Provers keep their threads, so a program that made proofs does not end by itself. */
+process.exit();`,
+
   spend: `import {
   addSalary,
   emptyJoinedLog,
@@ -151,17 +162,16 @@ await join(client, signer, signed);
 /** The company sees who joined, and passes them the key to their salaries. Use a
 relayer for this in an app, because the time would show who works for whom. */
 const { token } = client.deployment;
-const joined = await syncJoined({ client }, emptyJoinedLog());
+const joined = await syncJoined(history, emptyJoinedLog());
 const people = [employeeAddress];
-const { due } = await keyHandOver({ client }, company.secrets, people, joined);
+const { due } = await keyHandOver(history, company.secrets, people, joined);
 for (const sealed of due.values()) {
   const args = [xdr.ScVal.scvBytes(sealed)];
   await invokeAs(client, actor, token, "pass_keys", args, "Passing a key");
 }
 
-/** Finds the salaries of this wallet. Pass an \`indexerUrl\` beside the client when
-the contracts are older than 7 days, because the whole list is needed. */
-const { salaries } = await syncSalaries({ client }, secrets, emptySalaryLog());
+/** Finds the salaries of this wallet in the shared list. */
+const { salaries } = await syncSalaries(history, secrets, emptySalaryLog());
 
 /** Adds them to a private account, which the employee's own wallet pays for here.
 Each proof says "one salary in the list is mine", and not which one. */
@@ -169,7 +179,7 @@ await setUpAccount(client, signer, secrets, register);
 const person = await actorFor(client, signer, secrets);
 const claimProver = new CircuitProver(claimCircuit, { zk: true });
 for (const salary of salaries) {
-  const claim = await proveClaim({ client }, secrets, salary, claimProver);
+  const claim = await proveClaim(history, secrets, salary, claimProver);
   await addSalary(client, person, claim);
 }
 
@@ -194,11 +204,7 @@ await sendPublic(client, person, "USDC", signer.publicKey, 50n * ONE);`,
   grantAccess,
   readSharedBooks,
   revokeAccess,
-  type History,
 } from "@sealary/sdk";
-
-/** Without an indexer, only the last 7 days or so can be read. */
-const history: History = { client, indexerUrl: "${INDEXER}" };
 
 /** An accountant's keys come from a wallet too. */
 const priya = await signIn(Keypair.random());
@@ -266,13 +272,19 @@ const answer = await fetch("${KEEPER}/runs", {
 });
 if (!answer.ok) throw new Error(await answer.text());`,
 
-  browser: `import { setUltraHonkBackendLoader } from "@sealary/sdk/token";
+  browser: `import { SalariesProver } from "@sealary/sdk";
+import { spenderTransferCircuit } from "@sealary/sdk/circuits";
+import { setUltraHonkBackendLoader } from "@sealary/sdk/token";
 
 /** Copy node_modules/@aztec/bb.js/dest/browser to your public folder as /bbjs first.
 A bundler breaks the path to its worker file, so the browser loads it directly. */
-setUltraHonkBackendLoader(async () => {
+const loadBackend = async () => {
   const url = "/bbjs/index.js";
   const bb = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url);
   return bb.UltraHonkBackend;
-});`,
+};
+
+/** Every CircuitProver uses this loader. The prover of payroll runs gets its own. */
+setUltraHonkBackendLoader(loadBackend);
+const salaries = new SalariesProver(spenderTransferCircuit, loadBackend);`,
 };

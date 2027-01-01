@@ -67,6 +67,10 @@ export default function AskPage() {
               can be tricked by what they contain. When the approval says <b>New address</b>,
               confirm it with the person another way than the message it came in.
             </Callout>
+            <Callout tone="warning">
+              Open Sealary in a browser that no agent controls. An agent that can click in the page
+              could press the approving button itself.
+            </Callout>
             <Callout>
               Some requests also need your wallet, such as converting USDC to cUSDC. Approve them in
               Sealary first and then in the wallet.

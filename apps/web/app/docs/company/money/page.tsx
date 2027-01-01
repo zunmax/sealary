@@ -41,8 +41,8 @@ export default function CompanyMoneyPage() {
               </Step>
               <Step title="Check your money">
                 <p>
-                  <b>Your money</b> lists everything your company has. Under cUSDC, it shows how
-                  many paydays your cUSDC is enough for.
+                  <b>Your money</b> lists everything your company has. Once you have added
+                  employees, it also shows under cUSDC how many paydays it is enough for.
                 </p>
               </Step>
             </Steps>
@@ -68,7 +68,7 @@ export default function CompanyMoneyPage() {
             <Facts
               head={["", "First month", "Next month"]}
               rows={[
-                { key: "amount", cells: ["You convert", "30,077.19 USDC", "30,075.19 USDC"] },
+                { key: "amount", cells: ["You convert", "30,077.20 USDC", "30,075.19 USDC"] },
                 { key: "convert", cells: ["0.25% of it", "75.19 USDC", "75.19 USDC"] },
                 { key: "credit", cells: ["Salary fees of last month", "0", "2 USDC less"] },
                 { key: "salaries", cells: ["10 salaries at 0.20", "2 USDC", "2 USDC"] },
@@ -97,11 +97,12 @@ export default function CompanyMoneyPage() {
               </Step>
               <Step title="Convert it">
                 <p>
-                  Enter at least 1 USDC and check the fee. Select <b>Convert to cUSDC</b> and
-                  approve the transfer in your Ethereum wallet.
+                  Enter at least 1 USDC and check the fee, then select <b>Convert to cUSDC</b>. If
+                  your Stellar wallet has never held USDC, it first asks you to add it. Your
+                  Ethereum wallet then asks you to allow the amount, and after that to send it.
                 </p>
               </Step>
-              <Step title="Approve it once more">
+              <Step title="Approve the last step in your Stellar wallet">
                 <p>
                   The USDC usually arrives in your Stellar wallet within two minutes. Keep the page
                   open until then, because your Stellar wallet asks you to approve the last step.

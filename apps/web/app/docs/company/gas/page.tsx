@@ -35,8 +35,8 @@ export default function GasPage() {
         ),
         withdraw: (
           <Callout>
-            The gas belongs to your company. Select <b>Withdraw</b> on the same page to take XLM out
-            at any time. Nobody else can. 2 XLM always stay.
+            The gas belongs to your company. Once your payroll is created, select <b>Withdraw</b> on
+            the same page to take XLM out at any time. Nobody else can. 2 XLM always stay.
           </Callout>
         ),
       }}

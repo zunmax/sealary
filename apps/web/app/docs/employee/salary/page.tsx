@@ -95,16 +95,18 @@ export default function SalaryPage() {
             />
             <p>
               Free transactions that you do not use stay yours, and every salary that the relayer
-              adds brings 5 more. The relayer always pays the network fee, unless you choose{" "}
+              adds brings 5 more. For these, the relayer pays the network fee, unless you choose{" "}
               <b>Your gas</b> beside the fee.
             </p>
             <p>
               Giving or ending an accountant&apos;s access and switching the post-quantum protection
-              always use your own gas.
+              always use your own gas. When you shield USDC of your own, your wallet pays the
+              network fee.
             </p>
             <p>
-              To add gas, select <b>Add</b> beside your gas, copy the address, and send XLM to it.
-              Send it from an exchange, because everyone can see which address it comes from.
+              To add gas, select <b>Add</b> beside your gas, and then <b>Get free test XLM</b>. To
+              add more later, copy the address and send XLM to it, but not from your connected
+              wallet, because everyone can see which address it comes from.
             </p>
           </>
         ),
@@ -124,9 +126,9 @@ export default function SalaryPage() {
               salaries, which companies paid them, how much they are, or that the account is yours.
             </p>
             <p>
-              Your salary hides among all salaries that nobody has added yet. While there are only a
-              few, the Wallet page tells you how many. If you want to hide better, wait until more
-              people have been paid.
+              Your salary hides among all salaries that nobody has added yet, and the Wallet page
+              tells you how many there are. If you want to hide better, wait until more people have
+              been paid.
             </p>
           </>
         ),
@@ -142,13 +144,13 @@ export default function SalaryPage() {
             <Fold title="Your salary cannot be added">
               <p>
                 Try again later first, because your salary stays safe in the shared list. If the
-                relayer stays down, copy the address of your gas under <b>Salary help</b>, send XLM
-                to it from an exchange, and select <b>Add with my gas</b>. It adds up to three
-                salaries at a time, and these bring no free transactions.
+                relayer stays down, select <b>Get free test XLM</b> under <b>Salary help</b>, and
+                then <b>Add with my gas</b>. It adds up to three salaries at a time, and these bring
+                no free transactions.
               </p>
               <p>
-                Do not send it from your connected wallet, because everyone could then see that the
-                account is yours.
+                Do not send XLM to your gas from your connected wallet, because everyone could then
+                see that the account is yours.
               </p>
             </Fold>
             <Callout tone="warning">

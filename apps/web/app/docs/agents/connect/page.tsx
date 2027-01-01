@@ -92,8 +92,9 @@ export default function ConnectPage() {
         key: (
           <>
             <p>
-              Open <b>AI agents</b> in Sealary, sign in and select <b>Connect an agent</b>. Wait
-              until the line says that the agent service is running.
+              Open <b>AI agents</b> in Sealary and sign in. A company selects{" "}
+              <b>With your approval</b> first. Then select <b>Connect an agent</b>, and wait until
+              the line says that the agent service is running.
             </p>
             <Callout tone="warning">
               Treat the key like a password. Whoever has it can read your account while the tab is

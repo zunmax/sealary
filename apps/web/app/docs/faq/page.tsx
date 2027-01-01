@@ -171,8 +171,9 @@ export default function FaqPage() {
                 adds. Later ones cost a small fee in USDC.
               </p>
               <p>
-                They need a little XLM as gas only to give or end an accountant&apos;s access, or to
-                switch the post-quantum protection.
+                They need a little XLM only to give or end an accountant&apos;s access, to switch
+                the post-quantum protection, to shield USDC from their own wallet, and to let that
+                wallet hold USDC for the first time.
               </p>
             </Fold>
             <Fold title="Can you revoke an accountant while salaries are scheduled?">

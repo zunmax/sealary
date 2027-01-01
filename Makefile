@@ -8,10 +8,10 @@ start: ## Run the web app and its four services
 demo: ## Run the demo on testnet
 	npm run demo
 
-verify: ## Run the checks, no network needed
+verify: ## Run the checks
 	npm run verify
 
 help: ## Show the available commands
 	@echo "make start  - run the web app and its four services"
 	@echo "make demo   - run the demo on testnet"
-	@echo "make verify - run the checks, no network needed"
+	@echo "make verify - run the checks"

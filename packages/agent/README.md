@@ -7,7 +7,7 @@ Connects Claude Code or Codex to [Sealary](https://sealary.xyz), private payroll
 
 Sealary runs on Stellar testnet only, and its contracts are not audited, so do not use it with real money. The [guides for AI agents](https://sealary.xyz/docs/agents) explain each step.
 
-You need Node.js 22.12 or later. Run this once, so that your agent does not have to wait for the download:
+You need Node.js 22.12 or later. Run this once, so that your agent does not have to wait for the download. In a copy of Sealary's repository, run it in the top folder, because `npx` would otherwise find the source there, which is not built.
 
 ```sh
 npx -y @sealary/agent@0.1.1 --version

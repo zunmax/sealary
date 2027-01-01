@@ -120,7 +120,7 @@ export default function PrivacyPage() {
           <>
             <ul>
               <li>
-                <b>Testnet only.</b> Nothing here has a real value yet.
+                <b>The money is test money.</b> The USDC and XLM here have no value.
               </li>
               <li>
                 <b>The contracts are not audited.</b> Do not use them with real money.
@@ -165,16 +165,6 @@ export default function PrivacyPage() {
               to, but other software may not, and that money would be lost.
             </Callout>
           </>
-        ),
-        not: (
-          <ul>
-            <li>It does not send USDC from Stellar to other networks or to a bank account.</li>
-            <li>
-              It does not let an AI agent pay outside the budget that a company gave it, or pay
-              anything without your approval when it has none.
-            </li>
-            <li>It does not let two people approve a run together.</li>
-          </ul>
         ),
       }}
     />

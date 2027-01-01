@@ -88,14 +88,21 @@ export default function ErrorsPage() {
                   key: "TooManyBurns",
                   cells: [
                     <code key="c">TooManyBurns</code>,
-                    "That transaction holds more transfers than transferStatus takes at once.",
+                    "That transaction holds more transfers than the limit that you passed to transferStatus as most.",
+                  ],
+                },
+                {
+                  key: "DisclosureVerifyError",
+                  cells: [
+                    <code key="c">DisclosureVerifyError</code>,
+                    "verifyReceived could not confirm a proof. The stage field says which check failed. After resolve-event, check once more, because a server may not have answered. From @sealary/sdk/token.",
                   ],
                 },
               ]}
             />
             <p>
-              Every other failure is a plain <code>Error</code>. Where another error led to it, that
-              one is in <code>cause</code>.
+              Treat every other failure as a plain <code>Error</code>. Where another error led to
+              it, that one is in <code>cause</code>.
             </p>
           </>
         ),
@@ -176,8 +183,8 @@ export default function ErrorsPage() {
               id to their log. They do not log requests that they refuse.
             </p>
             <p>
-              When the same request can succeed later, a <code>Retry-After</code> header says after
-              how many seconds.
+              When the service knows how long to wait, a <code>Retry-After</code> header says after
+              how many seconds you can send the same request again.
             </p>
           </>
         ),

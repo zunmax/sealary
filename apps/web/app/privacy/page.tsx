@@ -11,11 +11,11 @@ export default function PrivacyPolicyPage() {
     <LegalPage
       title="Privacy policy"
       lede={LEDE}
-      updated="2026-12-29"
+      updated="2027-01-01"
       sections={{
         "Who runs Sealary": (
           <p>
-            Sealary is an experimental project, built for a hackathon on Stellar. In this policy,
+            Sealary is an open-source project, built for a hackathon on Stellar. In this policy,
             &quot;Sealary&quot; means the app, its servers and the team behind them.
           </p>
         ),
@@ -159,8 +159,12 @@ export default function PrivacyPolicyPage() {
                 account, so they could connect the two.
               </li>
               <li>
-                Circle and the public servers of Base, Ethereum, Arbitrum and Arc, when you bridge
-                USDC.
+                Circle, for its fee when you open the Wallet page, and for your transfers when you
+                bridge USDC.
+              </li>
+              <li>
+                The public servers of Base, Ethereum, Arbitrum and Arc, once you connected an
+                Ethereum wallet, to read the USDC that it holds there.
               </li>
               <li>Aztec, for the public files that the proofs are made with.</li>
               <li>The wallet that you connect.</li>

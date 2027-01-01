@@ -88,6 +88,10 @@ export default function QuickstartPage() {
               </CodeBlock>
             </Step>
             <Step title="Run the program">
+              <p>End the file with this line, and put the code of the next guides above it.</p>
+              <CodeBlock title={FILE} language="ts">
+                {SDK_SAMPLES.end}
+              </CodeBlock>
               <p>
                 Node.js 22.18 and later run a TypeScript file directly, so there is no build step.
               </p>

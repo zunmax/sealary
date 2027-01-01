@@ -60,8 +60,9 @@ export default function EncryptPage() {
           <Steps>
             <Step title="Turn on the switch">
               <p>
-                On the AI agents page, turn on <b>Encrypt agent messages</b>. Sealary makes a new
-                key, because the server may know the old one.
+                Open the AI agents page. A company selects <b>With your approval</b> first. Then
+                turn on <b>Encrypt agent messages</b>. Sealary makes a new key, because the server
+                may know the old one.
               </p>
             </Step>
             <Step title="Download the agent program">

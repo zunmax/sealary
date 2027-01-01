@@ -103,13 +103,12 @@ const PAGES = {
   "/docs/privacy": {
     label: "Privacy and limits",
     title: "Privacy and limits",
-    lede: "What Stellar shows, what stays private and what Sealary cannot do yet",
+    lede: "What Stellar shows, what stays private and what to know before you rely on it",
     icon: Eye,
     sections: {
       see: "Who can see what",
       keys: "Your keys",
       limits: "Before you rely on it",
-      not: "What Sealary does not do",
     },
   },
   "/docs/faq": {

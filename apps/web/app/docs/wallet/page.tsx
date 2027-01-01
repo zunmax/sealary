@@ -24,9 +24,9 @@ export default function WalletPage() {
         choose: (
           <>
             <p>
-              You need a browser wallet that can sign messages, such as <b>Varial</b>, <b>xBull</b>,{" "}
-              <b>LOBSTR</b> or <b>Hana</b>. Ledger and Trezor do not work, because Sealary cannot
-              ask them to sign a message.
+              You need a browser wallet that can sign messages, such as <b>Varial</b>, <b>xBull</b>{" "}
+              or <b>Hana</b>. Ledger and Trezor do not work, because Sealary cannot ask them to sign
+              a message.
             </p>
             <ul>
               <li>Install the wallet from its official website and create an account in it.</li>
@@ -96,8 +96,9 @@ export default function WalletPage() {
             </Fold>
             <Fold title="The wallet has too little XLM">
               <p>
-                An employee needs none in the connected wallet. A company needs about 11 XLM: 10 go
-                to its gas balance, and Stellar keeps about 1 in the wallet.
+                An employee needs none in the connected wallet to get and use a salary. A company
+                needs about 11 XLM: 10 go to its gas balance, and Stellar keeps about 1 in the
+                wallet.
               </p>
               <p>
                 Sealary gets free test XLM for a wallet that has less when you set up the company.
