@@ -134,6 +134,9 @@ function loggedBytes(entry: LogEntry): Uint8Array {
 /** `SalaryLog` of `contracts/token`: how many entries there were, and a digest of them all. */
 const tokenLog = z.object({ events: z.number(), digest: bytes });
 
+/** How often the log is read on while new entries keep coming. A server that adds entries of its own fails after these. */
+const READ_ATTEMPTS = 5;
+
 /** The entries after `position`, and the position behind them. Throws when a server sent others than those in the token's
 own log. */
 export async function readSalaryLog(
@@ -143,17 +146,26 @@ export async function readSalaryLog(
   const { token } = history.client.deployment;
   const readLogged = async () =>
     tokenLog.parse(scValToNative(await history.client.simulate(token, "salary_log", [])));
-  /** Read before the events, so that an entry made in between does not count as missing. */
-  let logged = await readLogged();
   const topics = Object.entries(LOGGED_EVENTS).map(([name, people]) => [
     xdr.ScVal.scvSymbol(name).toXdr("base64"),
     ...Array.from({ length: people }, () => "*"),
   ]);
-  const { entries, cursor = position.cursor } = await new ContractLog(history, token, logEntry, {
-    topics,
-  }).readAfter(position.cursor);
-  const seen = position.seen + entries.length;
-  if (seen > logged.events) logged = await readLogged();
+  const log = new ContractLog(history, token, logEntry, { topics });
+  let { cursor } = position;
+  let entries: LogEntry[] = [];
+  let seen: number;
+  let logged: z.infer<typeof tokenLog>;
+  let attempt = 0;
+  /** The digest is read before the events, so that an entry made in between does not count as missing. The events then go
+  beyond the digest, so both are read on from there. */
+  do {
+    logged = await readLogged();
+    const next = await log.readAfter(cursor);
+    entries = [...entries, ...next.entries];
+    cursor = next.cursor ?? cursor;
+    seen = position.seen + entries.length;
+    attempt += 1;
+  } while (seen > logged.events && attempt < READ_ATTEMPTS);
   let digest = fromHex(position.digest);
   for (const entry of entries) digest = sha256(concatBytes(digest, loggedBytes(entry)));
   const isSame = seen < logged.events || toHex(digest) === toHex(logged.digest);
