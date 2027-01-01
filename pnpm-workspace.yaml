@@ -42,7 +42,8 @@ overrides:
   "axios@>=1 <1.22.0": "^1.22.0"
   "semver@>=7 <7.8.6": "^7.8.6"
 
-# Uses Stellar SDK 17 and noble 2 the way they work now. The files it changes are the compiled ones.
+# Uses Stellar SDK 17 and noble 2 the way they work now, and corrects a note about proofs that @sealary/sdk shows to developers.
+# The files it changes are the compiled ones.
 patchedDependencies:
   stellar-confidential-token-sdk: patches/stellar-confidential-token-sdk.patch
 

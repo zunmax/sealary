@@ -298,3 +298,17 @@ diff --git a/dist/crypto/sk-derivation.js b/dist/crypto/sk-derivation.js
  import { addressToField } from "./address.js";
  import { rejectionSample, toBytes32BE } from "./field.js";
  import { vkFromSk } from "./poseidon2.js";
+diff --git a/dist/proving/prover.d.ts b/dist/proving/prover.d.ts
+--- a/dist/proving/prover.d.ts
++++ b/dist/proving/prover.d.ts
+@@ -26,9 +26,7 @@
+ import type { NoirInputs } from "../witness/common.js";
+ export interface CircuitProverOptions {
+     /**
+-     * Prove and verify in the ZK flavour. Required for the disclosure circuits
+-     * (`circuits/disclosure/*.vk.json` records `"zk": true`); MUST stay off for
+-     * every circuit the on-chain verifier checks.
++     * Prove and verify in the ZK flavour. Sealary's verifier accepts no other proofs.
+      */
+     zk?: boolean;
+ }

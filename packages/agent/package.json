@@ -1,6 +1,6 @@
 {
   "name": "@sealary/agent",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Lets Claude Code and Codex pay people from a Sealary budget, or use an open Sealary tab through an end-to-end encrypted connection.",
   "keywords": [
     "mcp",

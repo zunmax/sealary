@@ -232,7 +232,7 @@ overrides:
   semver@>=7 <7.8.6: ^7.8.6
 
 patchedDependencies:
-  stellar-confidential-token-sdk: 253eaf98560c02f5929f9647be29c8fdb8c23e566f9da16f94e8d00176db2b33
+  stellar-confidential-token-sdk: 4f4f1920099cb5a29c7a4df369020e6b288d05a881ffb8ceeaeb501a66d93b2c
 
 importers:
 
@@ -307,7 +307,7 @@ importers:
         version: link:../../packages/service-kit
       stellar-confidential-token-sdk:
         specifier: 'catalog:'
-        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=253eaf98560c02f5929f9647be29c8fdb8c23e566f9da16f94e8d00176db2b33)(debug@4.4.3)
+        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=4f4f1920099cb5a29c7a4df369020e6b288d05a881ffb8ceeaeb501a66d93b2c)(debug@4.4.3)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -369,7 +369,7 @@ importers:
         version: link:../../packages/service-kit
       stellar-confidential-token-sdk:
         specifier: 'catalog:'
-        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=253eaf98560c02f5929f9647be29c8fdb8c23e566f9da16f94e8d00176db2b33)(debug@4.4.3)
+        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=4f4f1920099cb5a29c7a4df369020e6b288d05a881ffb8ceeaeb501a66d93b2c)(debug@4.4.3)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -418,7 +418,7 @@ importers:
         version: 0.0.1
       stellar-confidential-token-sdk:
         specifier: 'catalog:'
-        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=253eaf98560c02f5929f9647be29c8fdb8c23e566f9da16f94e8d00176db2b33)(debug@4.4.3)
+        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=4f4f1920099cb5a29c7a4df369020e6b288d05a881ffb8ceeaeb501a66d93b2c)(debug@4.4.3)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -508,7 +508,7 @@ importers:
         version: 22.20.8
       stellar-confidential-token-sdk:
         specifier: 'catalog:'
-        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=253eaf98560c02f5929f9647be29c8fdb8c23e566f9da16f94e8d00176db2b33)(debug@4.4.3)
+        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=4f4f1920099cb5a29c7a4df369020e6b288d05a881ffb8ceeaeb501a66d93b2c)(debug@4.4.3)
       tsdown:
         specifier: 'catalog:'
         version: 0.23.12(tsx@4.23.16)(typescript@6.0.3)
@@ -529,7 +529,7 @@ importers:
         version: 17.5.0(debug@4.4.3)
       stellar-confidential-token-sdk:
         specifier: 'catalog:'
-        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=253eaf98560c02f5929f9647be29c8fdb8c23e566f9da16f94e8d00176db2b33)(debug@4.4.3)
+        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=4f4f1920099cb5a29c7a4df369020e6b288d05a881ffb8ceeaeb501a66d93b2c)(debug@4.4.3)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -560,7 +560,7 @@ importers:
         version: 17.5.0(debug@4.4.3)
       stellar-confidential-token-sdk:
         specifier: 'catalog:'
-        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=253eaf98560c02f5929f9647be29c8fdb8c23e566f9da16f94e8d00176db2b33)(debug@4.4.3)
+        version: https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=4f4f1920099cb5a29c7a4df369020e6b288d05a881ffb8ceeaeb501a66d93b2c)(debug@4.4.3)
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -6518,7 +6518,7 @@ snapshots:
 
   stable-hash@0.0.5: {}
 
-  stellar-confidential-token-sdk@https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=253eaf98560c02f5929f9647be29c8fdb8c23e566f9da16f94e8d00176db2b33)(debug@4.4.3):
+  stellar-confidential-token-sdk@https://codeload.github.com/brozorec/stellar-confidential-token-sdk/tar.gz/aad17069714713bcb36fa376d0f2a87743e8e2a7(patch_hash=4f4f1920099cb5a29c7a4df369020e6b288d05a881ffb8ceeaeb501a66d93b2c)(debug@4.4.3):
     dependencies:
       '@aztec/bb.js': 0.87.0
       '@noble/curves': 2.5.2

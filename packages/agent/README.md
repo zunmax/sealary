@@ -10,7 +10,7 @@ Sealary runs on Stellar testnet only, and its contracts are not audited, so do n
 You need Node.js 22.12 or later. Run this once, so that your agent does not have to wait for the download. In a copy of Sealary's repository, run it in the top folder, because `npx` would otherwise find the source there, which is not built.
 
 ```sh
-npx -y @sealary/agent@0.1.1 --version
+npx -y @sealary/agent@0.1.2 --version
 ```
 
 ## Pay from a budget
@@ -22,7 +22,7 @@ npx -y @sealary/agent@0.1.1 --version
    "sealary-budget": {
      "type": "stdio",
      "command": "npx",
-     "args": ["-y", "@sealary/agent@0.1.1"],
+     "args": ["-y", "@sealary/agent@0.1.2"],
      "env": { "SEALARY_BUDGET": "budget_..." }
    }
    ```
@@ -60,7 +60,7 @@ Treat both keys like passwords.
 
 ## When it does not work
 
-- **The program stops at once.** A setting is missing or wrong. Copy the settings from the AI agents page again. To see which settings it expects, run `npx -y @sealary/agent@0.1.1 --help`.
+- **The program stops at once.** A setting is missing or wrong. Copy the settings from the AI agents page again. To see which settings it expects, run `npx -y @sealary/agent@0.1.2 --help`.
 - **Your agent says that the server took too long to start.** The package was still downloading. Run the one-time command above first, so the download finishes before your agent starts the program.
 - **A request took too long to arrive.** The clocks of the two computers differ by more than five minutes. Set both to the right time.
 
