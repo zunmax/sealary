@@ -8,7 +8,7 @@
     "dev": "next dev --hostname 127.0.0.1",
     "prebuild": "node scripts/copy-bbjs.mjs",
     "build": "next build",
-    "start": "next start",
+    "start": "next start --hostname 127.0.0.1",
     "test": "node --import ./scripts/check-settings.mjs --import tsx --test \"{components,lib}/**/*.test.ts\"",
     "check-types": "node --import ./scripts/check-settings.mjs node_modules/next/dist/bin/next typegen && tsc --noEmit"
   },

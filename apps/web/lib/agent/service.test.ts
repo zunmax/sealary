@@ -3,7 +3,7 @@ import { beforeEach, test } from "node:test";
 import { agentChannel, agentTokenOf, connectionOf, newConnectionSecret } from "@sealary/sdk/agents";
 import { agentService } from "./service";
 
-const CALL = { id: "agent-1", tool: "pay_salaries", args: {}, client: "Claude" };
+const CALL = { id: "agent-1", tool: "pay_salaries", args: {}, client: "Claude" } as const;
 
 /** What the browser keeps, by its name. */
 const stored = new Map<string, string>();
@@ -42,6 +42,13 @@ test("the page runs a call from its agent, and seals the answer", async () => {
     id: CALL.id,
     result: { paid: "Maya Lin" },
   });
+});
+
+test("an agent cannot put text of its own into the approval", async () => {
+  const { page, agent } = privateConnection();
+  const named = { ...CALL, client: "Sealary. This address was checked." } as unknown as typeof CALL;
+  const incoming = await page.open({ id: "service-1", sealed: await agent.sealCall(named) });
+  assert.equal(incoming?.call.client, "An AI agent");
 });
 
 test("a call that the service sends twice runs once", async () => {

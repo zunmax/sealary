@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Keypair } from "@stellar/stellar-sdk";
-import { addDays, formatDayInFull, localDay, nowSeconds } from "@/lib/calendar";
+import { addDays, formatWeekday, localDay, nowSeconds } from "@/lib/calendar";
 import {
   addEmployees,
+  createCompanyPayroll,
   payOpenRun,
   paySalaries,
   scheduleSalaries,
@@ -52,6 +53,36 @@ test("two people with one name are told apart by their addresses", async () => {
     plan.people?.map(({ address }) => address),
     [MAYA, OMAR],
   );
+});
+
+test("a name that somebody else has stands out, also when Unicode writes it in another way", async () => {
+  const warns = async (...names: string[]) => {
+    const employees = names.map((name) => ({
+      name,
+      role: "",
+      salary: "10",
+      address: Keypair.random().publicKey(),
+    }));
+    const { facts } = await addEmployees(testCompany(), { employees });
+    return facts[0]?.label === "More than one person has this name";
+  };
+  assert.equal(await warns("maya lin"), true);
+  assert.equal(await warns("José", "Jose\u0301"), true);
+  assert.equal(await warns("Sofia"), false);
+});
+
+test("an approval to change someone says who it is, and does not warn about their own name", async () => {
+  const change = { employee: "Maya Lin", name: "MAYA LIN" };
+  const plan = await updateEmployee(testCompany(), change);
+  assert.deepEqual(plan.people, [{ name: "Maya Lin", detail: "Designer", address: undefined }]);
+  assert.equal(plan.facts.length, 1);
+});
+
+test("a company is created only on the company pages", async () => {
+  const create = (side: "employee" | "employer") =>
+    createCompanyPayroll({ ...testCompany(), side }, { name: "Harbor Labs" });
+  await assert.rejects(create("employee"), /company pages/);
+  await assert.rejects(create("employer"), /already exists/);
 });
 
 test("a new employee whose address copies a known one stands out", async () => {
@@ -157,9 +188,7 @@ test("a scheduled run is paid by hand only when the scheduler does not have it",
 
 test("a payday on another weekday than the user said is refused", async () => {
   const payday = addDays(localDay(new Date()), 3);
-  const weekdays = [payday, addDays(payday, 1)].map(
-    (day) => formatDayInFull(day).split(",")[0] as "Friday",
-  );
+  const weekdays = [payday, addDays(payday, 1)].map((day) => formatWeekday(day) as "Friday");
   const [right = "Friday", wrong = "Friday"] = weekdays;
   const ask = { payday, time: "09:00" };
   await assert.rejects(scheduleSalaries(testCompany(), { ...ask, weekday: wrong }), /not a/);

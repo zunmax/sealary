@@ -11,6 +11,7 @@ import { connectedEthereumWallet } from "@/lib/ethereum-wallets";
 import {
   deliver,
   forgetTransfer,
+  markArrivals,
   parseTransfers,
   recordTransfer,
   transfersKey,
@@ -85,13 +86,15 @@ export async function deliverBridgeTransfer(
   { session }: AgentApp,
   { hash }: AgentToolInput<"deliver_bridge_transfer">,
 ): Promise<Plan> {
+  await markArrivals(session.client, session.address);
   const transfer = parseTransfers(localStorage.getItem(transfersKey(session.address))).find(
-    (t) => t.hash.toLowerCase() === hash.toLowerCase() && !t.hasArrived,
+    (t) => t.hash.toLowerCase() === hash.toLowerCase(),
   );
   if (!transfer)
     throw new Error(
       "No transfer on the way has this hash. If the user sped it up in their wallet, ask them to select Enter new hash beside the transfer in the history on the Wallet page.",
     );
+  if (transfer.hasArrived) throw new Error("This transfer has arrived already.");
   return {
     title: "Deliver a transfer",
     approve: "Deliver now",
@@ -103,6 +106,7 @@ export async function deliverBridgeTransfer(
     run: async (progress) => {
       progress("Delivering");
       await deliver(session.client, session.signer, transfer);
+      await markArrivals(session.client, session.address);
     },
   };
 }

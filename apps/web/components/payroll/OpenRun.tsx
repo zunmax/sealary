@@ -8,6 +8,7 @@ import { cancelRun, isSchedulerPaying, isWithScheduler, paymentsCost } from "@/l
 import { useReadyCompany, type UnpaidRun } from "@/lib/stellar/company";
 import { useReadySession } from "@/lib/stellar/session";
 import type { useAction } from "@/lib/stellar/use-action";
+import { useIsPayingRun } from "@/lib/use-paying-run";
 import { MainButton } from "./MainButton";
 import { RunBoard, type Payee } from "./RunBoard";
 import { RunCard } from "./RunCard";
@@ -39,6 +40,8 @@ export function OpenRun({
   const { refresh, openPayees } = company;
   const [now, setNow] = useState(nowSeconds);
   const isBusy = action.isBusy || cancelling.isBusy;
+  /** An agent pays the run in this tab, or this page did before the reader left it and came back. */
+  const isPaidElsewhere = useIsPayingRun() && !isBusy;
   const unpaid = openPayees.filter(({ isPaid }) => !isPaid);
   const left = company.escrow ?? 0n;
   const due = paymentsCost(unpaid);
@@ -65,7 +68,10 @@ export function OpenRun({
 
   const back = `${formatStroops(left)} cUSDC`;
   let lead: string;
-  if (isMissing)
+  if (isPaidElsewhere)
+    lead =
+      "Sealary is working on this run in this tab. Keep the tab open. The payments show here as Stellar confirms them.";
+  else if (isMissing)
     lead = action.isBusy
       ? "The run is open, and its payments are on their way to the scheduler. Keep this page open."
       : `The payment scheduler does not have this run, so nobody is paid on ${formatDateTime(run.opensAt)}. Cancel the run to get ${back} back and schedule it again, or pay it here after that time.`;
@@ -106,13 +112,13 @@ export function OpenRun({
           <ActionButton
             className="btn"
             step={cancelling.step}
-            disabled={isBusy || isSchedulerPaying(run, now)}
+            disabled={isBusy || isPaidElsewhere || isSchedulerPaying(run, now)}
             onClick={cancel}
           >
             Cancel run
           </ActionButton>
           {(canPay || action.isBusy) && (
-            <MainButton step={action.step} disabled={isBusy} onClick={onPay}>
+            <MainButton step={action.step} disabled={isBusy || isPaidElsewhere} onClick={onPay}>
               {`Pay ${unpaid.length} ${unpaid.length === 1 ? "employee" : "employees"}`}
             </MainButton>
           )}

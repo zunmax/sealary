@@ -36,3 +36,7 @@ export const codexProgram = (name: string, env: Env): string =>
       .join(", ")} }`,
     "startup_timeout_sec = 60",
   ].join("\n");
+
+/** Added to the section of a budget. Without `required`, a run of `codex exec` can ask the model before the program has
+started, and the model then has nothing to pay with. */
+export const CODEX_PAYS_ALONE = 'required = true\ndefault_tools_approval_mode = "approve"';

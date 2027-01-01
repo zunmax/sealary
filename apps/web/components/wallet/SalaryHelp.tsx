@@ -117,7 +117,7 @@ export function SalaryHelp({ salaries, moves }: SalaryHelpProps) {
               ? "No salary to add"
               : isGasReady
                 ? "Add with my gas"
-                : "Send XLM to your gas first"}
+                : "Your gas needs XLM first"}
           </ActionButton>
         </div>
       </div>

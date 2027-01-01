@@ -24,7 +24,11 @@ export function ProvePayment() {
             <div className="card-well">
               <ol className={styles.steps}>
                 <li>
-                  Ask them to create a request on the <Link href="/verify">Verify a payment</Link>{" "}
+                  Ask them to create a request on the{" "}
+                  {/** A new tab, because leaving the app locks the account. */}
+                  <Link href="/verify" target="_blank" prefetch={false}>
+                    Verify a payment
+                  </Link>{" "}
                   page. They need no wallet.
                 </li>
                 <li>Paste it into Their request, then choose one payment you received.</li>

@@ -426,7 +426,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   /** Every open tab holds the keys, so each of them has to forget them. */
   useEffect(() => {
     const channel = new BroadcastChannel(DISCONNECT_CHANNEL);
-    channel.onmessage = () => void switchTo(null);
+    channel.onmessage = () => {
+      void switchTo(null);
+      /** The wallet kit of this tab would otherwise store the address again when another wallet is chosen here. */
+      forgetWallet().catch(() => undefined);
+    };
     return () => channel.close();
   }, [switchTo]);
 

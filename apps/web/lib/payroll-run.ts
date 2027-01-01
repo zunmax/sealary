@@ -17,6 +17,7 @@ import { handOverKeys } from "./stellar/key-hand-over";
 import { assertKeeperRoom, schedulePayments } from "./stellar/keeper";
 import { prover, salariesProver } from "./stellar/provers";
 import type { ReadySession } from "./stellar/session";
+import { whilePaying } from "./use-paying-run";
 
 /** The unlocked wallet and its company, as the actions on them need both. */
 export type App = { session: ReadySession; company: ReadyCompany };
@@ -166,7 +167,9 @@ export async function payNow(
     runId: company.runs.length,
   };
   const report = reportPaid(progress, onPaid);
-  return company.payroll.payNow(actor, secrets, engine, run, provers, report);
+  return whilePaying(company.refresh, () =>
+    company.payroll.payNow(actor, secrets, engine, run, provers, report),
+  );
 }
 
 /** Proves `payments` now and hands them to the scheduler, which sends them once `window` starts. Returns the run's id. */
@@ -188,22 +191,20 @@ export async function scheduleRun(
     runId: company.runs.length,
   };
   progress("Preparing the payments");
-  const { runId, prepared } = await company.payroll.scheduleRun(
-    actor,
-    secrets,
-    engine,
-    run,
-    await runProvers(),
-    (done) =>
-      progress(
-        done < total
-          ? `Preparing ${groupText(done, Math.min(done + SALARIES_PER_TRANSACTION, total), total)}`
-          : "Saving the run",
-      ),
-  );
-  progress("Scheduling the payments");
-  await schedulePayments(company.id, runId, prepared);
-  return runId;
+  const provers = await runProvers();
+  const report = (done: number) =>
+    progress(
+      done < total
+        ? `Preparing ${groupText(done, Math.min(done + SALARIES_PER_TRANSACTION, total), total)}`
+        : "Saving the run",
+    );
+  return whilePaying(company.refresh, async () => {
+    const { payroll, id } = company;
+    const scheduled = await payroll.scheduleRun(actor, secrets, engine, run, provers, report);
+    progress("Scheduling the payments");
+    await schedulePayments(id, scheduled.runId, scheduled.prepared);
+    return scheduled.runId;
+  });
 }
 
 /** Pays everyone the open run `runId` still owes. */
@@ -232,19 +233,16 @@ export async function payRest(
   await company.prepareFees(payTransactions(due.length), { salaries: due.length });
   progress("Preparing the payments");
   const report = reportPaid(progress, onPaid);
-  await company.payroll.pay(
-    actor,
-    secrets,
-    runId,
-    due,
-    await salariesProver(),
-    ({ payments, from, to }) =>
+  const salaries = await salariesProver();
+  await whilePaying(company.refresh, () =>
+    company.payroll.pay(actor, secrets, runId, due, salaries, ({ payments, from, to }) =>
       report({
         runId,
         payments: [...paid, ...payments],
         from: paid.length + from,
         to: paid.length + to,
       }),
+    ),
   );
 }
 

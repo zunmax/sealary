@@ -187,6 +187,7 @@ export function Roster() {
                         {isShowingAmounts ? formatStroops(info.salary) : "••••••"}
                       </span>
                       <span className={styles.rowActions}>
+                        {/** Remove appears under the pointer, so the second click of a double click is ignored. */}
                         {confirming === person ? (
                           <button
                             type="button"
@@ -195,7 +196,7 @@ export function Roster() {
                             autoFocus
                             onBlur={() => setConfirming(null)}
                             onKeyDown={(event) => event.key === "Escape" && setConfirming(null)}
-                            onClick={() => remove(person)}
+                            onClick={(event) => event.detail <= 1 && remove(person)}
                           >
                             Remove
                           </button>

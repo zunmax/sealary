@@ -17,6 +17,7 @@ import {
 import type { EthereumConnection } from "./ethereum-wallets";
 import { formatStroops } from "./format";
 import type { Progress } from "./payroll-run";
+import { ensureFunded } from "./stellar/ensure-account";
 import { requestDelivery } from "./stellar/keeper";
 import type { ReadySession } from "./stellar/session";
 
@@ -60,6 +61,7 @@ export async function bridgeUsdc(
   progress: Progress,
 ): Promise<SentUsdc> {
   const { provider } = source.wallet;
+  await ensureFunded(client, address, progress);
   /** Without the trustline the USDC could not be paid out, so it comes before anything leaves the other chain. */
   progress("Checking the USDC trustline");
   await ensureUsdcTrustline(client, signer);

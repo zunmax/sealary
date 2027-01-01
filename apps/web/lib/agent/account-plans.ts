@@ -24,7 +24,7 @@ import {
 function needGas({ session, side }: AgentApp): void {
   if (side === "employee" && !hasGas(session.feeBalance))
     throw new Error(
-      "This needs gas, and the user has none, because the relayer does not pay for it. Ask them to select Add beside their gas on the Wallet page and to send XLM to its address first.",
+      "This needs gas, and the user has none, because the relayer does not pay for it. Ask them to select Add beside their gas on the Wallet page to get some first.",
     );
 }
 

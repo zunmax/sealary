@@ -6,11 +6,12 @@ const PRIVATE_AMOUNT = /-?[\d,]+(?:\.\d+)? cUSDC/g;
 /** A Stellar address, whole or as `shortAddress` writes it. */
 const ADDRESS = /\b[CG](?:[A-Z2-7]{55}|[A-Z2-7]{3}…[A-Z2-7]{4})\b/g;
 
-/** Matches `name` as whole words, in any case. */
+/** Matches `name` as whole words, in the case it was saved in. In any case, someone called May would show as the reference in
+"this may take a minute", which tells their name. */
 const wordsOf = (name: string) =>
   new RegExp(
     `(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`,
-    "giu",
+    "gu",
   );
 
 /** Applies `edit` to every text inside a result. */
@@ -30,13 +31,19 @@ export function hidePrivate<T>(
   value: T,
   { session, company }: Pick<UnlockedApp, "session" | "company">,
 ): T {
+  /** A name that several people have stands for any of them. */
+  const shownAs = new Map<string, string>();
+  for (const id of company.roster) {
+    const { name } = company.person(id);
+    const others = shownAs.get(name);
+    const reference = personRef(session.secrets, id);
+    shownAs.set(name, others ? `${others} or ${reference}` : reference);
+  }
+  if (company.name) shownAs.set(company.name, "the company");
   /** Longer names first, so one that contains another is replaced whole. */
-  const names = company.roster
-    .map((id) => [company.person(id).name, personRef(session.secrets, id)] as const)
-    .sort(([a], [b]) => b.length - a.length);
-  if (company.name) names.push([company.name, "the company"]);
-  const patterns = names
+  const patterns = [...shownAs]
     .filter(([name]) => name.trim() !== "")
+    .sort(([a], [b]) => b.length - a.length)
     .map(([name, shown]) => [wordsOf(name), shown] as const);
   return mapTexts(value, (text) =>
     patterns.reduce(

@@ -80,7 +80,12 @@ export function OldSalaries() {
                   step={taking === salary.id ? action.step : null}
                   disabled={action.isBusy}
                   onBlur={() => setConfirming(null)}
-                  onClick={() => (isConfirming ? start(salary) : setConfirming(salary.id))}
+                  onClick={(event) => {
+                    /** The button becomes Confirm under the pointer, so the second click of a double click is ignored. */
+                    if (event.detail > 1) return;
+                    if (isConfirming) start(salary);
+                    else setConfirming(salary.id);
+                  }}
                 >
                   {isConfirming ? "Confirm" : "Take back"}
                 </ActionButton>

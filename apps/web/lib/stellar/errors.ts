@@ -56,7 +56,8 @@ export function explain(error: unknown): string {
     return "Stellar testnet or Sealary's server did not answer. Check your connection and try again.";
   const [, refusal] = /HostError: Error\((\w+, \w+)\)/.exec(raw) ?? [];
   if (refusal) return `Stellar testnet could not run this request (${refusal}). Try again.`;
-  if (/queue full/i.test(raw)) return "Stellar testnet is busy right now. Try again in a minute.";
+  if (/queue full|queue limit|processing limit/i.test(raw))
+    return "Stellar testnet is busy right now. Try again in a minute.";
   const [firstLine = ""] = raw.split("\n", 1);
   return visibleText(firstLine, MAX_ERROR_LENGTH);
 }

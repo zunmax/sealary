@@ -1,11 +1,12 @@
 import {
   MAX_COMPANY_LENGTH,
   MAX_PAYEES,
+  agentTime,
   type AgentToolInput,
   type Payment,
   type PersonInfo,
 } from "@sealary/sdk";
-import { formatDay, formatDayInFull, localDay, nowSeconds } from "@/lib/calendar";
+import { formatDay, formatWeekday, localDay, nowSeconds } from "@/lib/calendar";
 import {
   companyName,
   createCompany,
@@ -15,7 +16,7 @@ import {
   saveEmployees,
   type EmployeeEntry,
 } from "@/lib/employees";
-import { formatDateTime, plainStroops, shortAddress } from "@/lib/format";
+import { plainStroops, shortAddress } from "@/lib/format";
 import {
   cancelRun,
   feesFor,
@@ -29,17 +30,23 @@ import {
   scheduleRun,
   type App,
 } from "@/lib/payroll-run";
-import { canRunPayroll } from "@/lib/stellar/company";
 import { KEEPER_URL } from "@/lib/stellar/config";
-import { checkDetails, payAddressError, type DetailTexts } from "@/lib/stellar/person-check";
+import {
+  checkDetails,
+  comparableName,
+  payAddressError,
+  type DetailTexts,
+} from "@/lib/stellar/person-check";
 import { privateBalance } from "@/lib/stellar/session";
 import {
+  ON_COMPANY_PAGES,
   amountOf,
   cusdc,
   findEmployee,
   nameInError,
   needPayroll,
   people,
+  readCompany,
   usdc,
   type AgentApp,
   type Plan,
@@ -153,9 +160,9 @@ function payeeDetail({ role, salary }: PersonInfo, amount: bigint): string {
 
 /** The address of `id` when somebody else on the payroll has the same name, since only that tells the two apart. */
 function addressOfNamesake({ people: known }: App["company"], id: string): string | undefined {
-  const name = known[id]?.name.toLowerCase();
+  const name = comparableName(known[id]?.name ?? "");
   const isShared = Object.entries(known).some(
-    ([other, info]) => other !== id && info.name.toLowerCase() === name,
+    ([other, info]) => other !== id && comparableName(info.name) === name,
   );
   return isShared ? id : undefined;
 }
@@ -214,10 +221,10 @@ export async function scheduleSalaries(
   const app = needPayroll(agentApp);
   const window = paydayWindow(payday, time);
   /** Agents miscount days, and an owner who asked for Friday may not notice another date. */
-  const actual = formatDayInFull(payday);
-  if (!actual.startsWith(weekday))
+  const actual = formatWeekday(payday);
+  if (actual !== weekday)
     throw new Error(
-      `${payday} is ${actual}, not a ${weekday}. Work out the date again from get_status, and ask the user if it is not clear which day they mean.`,
+      `${payday} is a ${actual}, not a ${weekday}. Work out the date again from get_status, and ask the user if it is not clear which day they mean.`,
     );
   const selected = select(app, input);
   const view = runView(app, selected);
@@ -230,7 +237,7 @@ export async function scheduleSalaries(
     run: async (progress) => ({
       ...runResult(await scheduleRun(app, window, selected.payments, progress), selected.fees),
       scheduled: people(selected.payments.length),
-      payday: `${formatDay(payday)} at ${time}`,
+      payday: `${payday} at ${time}`,
       ...leftOutResult(selected),
     }),
   };
@@ -246,7 +253,7 @@ export async function payOpenRun(agentApp: AgentApp): Promise<Plan> {
     throw new Error(
       "This run can no longer pay anyone. Cancel it with cancel_payroll_run, then pay the others in a new run.",
     );
-  const payday = formatDateTime(run.opensAt);
+  const payday = agentTime(run.opensAt);
   if (isWithScheduler(run, now))
     throw new Error(
       run.isHeld === null
@@ -315,11 +322,12 @@ export async function cancelPayrollRun(agentApp: AgentApp): Promise<Plan> {
 }
 
 export async function createCompanyPayroll(
-  { session, company }: AgentApp,
+  app: AgentApp,
   { name }: AgentToolInput<"create_company">,
 ): Promise<Plan> {
-  if (company.isDeployed === undefined || !canRunPayroll(company))
-    throw new Error("The payroll could not be read yet. Try again in a moment.");
+  const { session, side } = app;
+  if (side !== "employer") throw new Error(ON_COMPANY_PAGES);
+  const company = readCompany(app);
   if (company.isDeployed && company.isRegistered)
     throw new Error(`The payroll of ${company.name} already exists.`);
   const checked = companyName(name);
@@ -344,12 +352,28 @@ function detailsOf(text: DetailTexts): PersonInfo {
   return info;
 }
 
-/** A warning about each of the names in `infos` that someone else on the payroll has already. */
-function namesakeFacts({ people: known }: App["company"], infos: PersonInfo[]): Plan["facts"] {
-  const names = new Set(Object.values(known).map(({ name }) => name.toLowerCase()));
-  const taken = infos.filter(({ name }) => names.has(name.toLowerCase()));
+/** A warning about each of the names in `infos` that someone else has already, on the payroll or earlier in `infos`. `renamed`
+is the employee that the name is for, if they are on the payroll themselves. */
+function namesakeFacts(
+  { people: known }: App["company"],
+  infos: PersonInfo[],
+  renamed?: string,
+): Plan["facts"] {
+  const names = new Set(
+    Object.entries(known).flatMap(([id, { name }]) => (id === renamed ? [] : comparableName(name))),
+  );
+  const taken = infos.filter(({ name }) => {
+    const isTaken = names.has(comparableName(name));
+    names.add(comparableName(name));
+    return isTaken;
+  });
   return taken.length > 0
-    ? [{ label: "Name already on the payroll", value: taken.map(({ name }) => name).join(", ") }]
+    ? [
+        {
+          label: "More than one person has this name",
+          value: taken.map(({ name }) => name).join(", "),
+        },
+      ]
     : [];
 }
 
@@ -430,9 +454,14 @@ export async function updateEmployee(
     title: `Change ${before.name}`,
     approve: "Save changes",
     facts: [
-      ...changes.map(({ label, from, to }) => ({ label, value: `${from} → ${to}` })),
-      ...(isRenamed ? namesakeFacts(company, [info]) : []),
+      /** The unseen characters keep the arrow pointing from old to new between two names in Arabic or Hebrew. */
+      ...changes.map(({ label, from, to }) => ({
+        label,
+        value: `\u2068${from}\u2069 → \u2068${to}\u2069`,
+      })),
+      ...(isRenamed ? namesakeFacts(company, [info], id) : []),
     ],
+    people: [{ name: before.name, detail: before.role, address: addressOfNamesake(company, id) }],
     ...(changes.length === 0 && { note: "This is what is saved already, so nothing changes." }),
     run: async (progress) => {
       if (changes.length > 0) await editEmployee(app, id, before, info, progress);

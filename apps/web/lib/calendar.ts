@@ -59,5 +59,7 @@ export const formatDayInFull = dayFormat({
   month: "long",
   year: "numeric",
 });
+/** The weekday of a day, such as "Wednesday". */
+export const formatWeekday = dayFormat({ weekday: "long" });
 /** The month of a day, such as "December 2026". */
 export const formatMonth = dayFormat({ month: "long", year: "numeric" });

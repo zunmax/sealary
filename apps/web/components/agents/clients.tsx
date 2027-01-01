@@ -1,4 +1,5 @@
 import {
+  CODEX_PAYS_ALONE,
   DOWNLOAD_PROGRAM,
   claudeProgram,
   claudeService,
@@ -155,7 +156,7 @@ export const BUDGET_CLIENTS: Clients = [
         ),
         copy: "Copy settings",
         value: (key) =>
-          `${codexProgram("sealary-budget", { SEALARY_BUDGET: key })}\ndefault_tools_approval_mode = "approve"`,
+          `${codexProgram("sealary-budget", { SEALARY_BUDGET: key })}\n${CODEX_PAYS_ALONE}`,
       },
       {
         text: (
@@ -165,7 +166,7 @@ export const BUDGET_CLIENTS: Clients = [
           </>
         ),
         copy: "Copy example",
-        value: () => `codex exec "Pay Ann 120 USDC for invoice 2041"`,
+        value: () => `codex exec --skip-git-repo-check "Pay Ann 120 USDC for invoice 2041"`,
       },
     ],
   },

@@ -12,6 +12,7 @@ import { formatStroops } from "./format";
 import { hasGas } from "./gas-balance";
 import type { Side } from "./nav";
 import type { Progress } from "./payroll-run";
+import { ensureFunded } from "./stellar/ensure-account";
 import { relayed, type FeePayer } from "./stellar/relayer";
 import type { ReadySession } from "./stellar/session";
 import { sendPrivate } from "./wallet-actions";
@@ -127,6 +128,7 @@ export function publicBalances(
         ...toWallet,
         send: async (to, amount, progress, payer) => {
           if (to === address) {
+            await ensureFunded(client, address, progress);
             progress("Checking the USDC trustline");
             await ensureUsdcTrustline(client, signer);
           }

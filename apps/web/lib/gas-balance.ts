@@ -17,11 +17,11 @@ export const hasGas = (feeBalance: bigint | null): boolean =>
 
 /** What an employee reads who chose their own gas without having any. */
 export const GAS_MISSING =
-  "There is not enough gas for this. Select Add beside your gas, and send XLM to its address first.";
+  "There is not enough gas for this. Select Add beside your gas to get some first.";
 
 /** What an employee without gas reads beside an action that the relayer does not send. */
 export const GAS_NEEDED =
-  "This needs gas of your own, because the relayer does not pay for it. Select Add beside your gas on the Wallet page, and send XLM to its address first.";
+  "This needs gas of your own, because the relayer does not pay for it. Select Add beside your gas on the Wallet page to get some first.";
 
 /** Whether a fee wallet that holds `feeBalance` stroops should get more XLM soon. */
 export const isGasLow = (feeBalance: bigint): boolean => spareFees(feeBalance) < LOW_GAS;

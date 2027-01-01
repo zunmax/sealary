@@ -11,7 +11,7 @@ import {
 } from "@sealary/sdk";
 import { runTotals } from "@/lib/activity-view";
 import { balancesOf } from "@/lib/balances";
-import { formatDayInFull, localDay, nowSeconds } from "@/lib/calendar";
+import { formatWeekday, localDay, nowSeconds } from "@/lib/calendar";
 import { parsePending, parseProof } from "@/lib/disclosure";
 import { formatStroops } from "@/lib/format";
 import { hasNotJoined, keyStatus } from "@/lib/key-state";
@@ -21,12 +21,13 @@ import { isWaiting, totalOf, withPayers } from "@/lib/salary-view";
 import { readSharedLedger } from "@/lib/shared-ledger";
 import type { RunPayee } from "@/lib/stellar/company";
 import { isReady } from "@/lib/stellar/session";
-import { parseTransfers, transfersKey } from "@/lib/stellar/transfers";
+import { markArrivals, parseTransfers, transfersKey } from "@/lib/stellar/transfers";
 import { missingText } from "@/lib/stellar/use-salaries";
 import { writeStored } from "@/lib/use-stored";
 import { canMerge } from "@/lib/wallet-actions";
 import { gasEntries, privateEntries, walletHistory, type HistoryEntry } from "@/lib/wallet-history";
 import {
+  ON_COMPANY_PAGES,
   READ_FAILED,
   accountantRef,
   addressOf,
@@ -87,16 +88,17 @@ function inPeriod(entries: HistoryEntry[], { from_date: from, to_date: to }: Per
   };
 }
 
-/** What the entries of each type come to, which an agent could otherwise only add up itself. */
+/** What the entries of each type and direction come to, which an agent could otherwise only add up itself. */
 function totalsOf(entries: HistoryEntry[]) {
   const totals = new Map<string, HistoryEntry & { count: number }>();
   for (const entry of entries) {
-    const group = `${entry.kind} ${entry.unit}`;
+    const group = `${entry.kind} ${entry.unit} ${entry.direction}`;
     const { amount, count } = totals.get(group) ?? { amount: 0n, count: 0 };
     totals.set(group, { ...entry, amount: amount + entry.amount, count: count + 1 });
   }
   return [...totals.values()].map((total) => ({
     type: total.kind,
+    direction: total.direction ?? "between the user's own balances",
     entries: total.count,
     amount: amountForAgent(total),
   }));
@@ -148,10 +150,12 @@ function balanceTexts({ session, side }: UnlockedApp): Record<string, string> {
   };
 }
 
-function payrollStatus({ session, company }: UnlockedApp) {
-  if (!session.actor) return "The user has not set up a private account with this wallet.";
+function payrollStatus({ session, company, side, canSeeDetails }: UnlockedApp) {
+  if (!session.account) return "The user has not set up a private account with this wallet.";
   if (!company.isDeployed || !company.isRegistered)
-    return "Not created yet. create_company creates it.";
+    return side === "employer"
+      ? "Not created yet. create_company creates it."
+      : `The user runs no company with this wallet. ${ON_COMPANY_PAGES}`;
   const notJoined = company.roster.filter((person) => hasNotJoined(company.keyState(person)));
   const salaries = company.roster.reduce((sum, person) => sum + company.person(person).salary, 0n);
   const run = company.openRun;
@@ -159,8 +163,11 @@ function payrollStatus({ session, company }: UnlockedApp) {
   const unpaid = company.openPayees.filter(({ isPaid }) => !isPaid);
   const due = paymentsCost(unpaid);
   const last = company.runs.find((r) => r.isClosed && r.paid > 0);
+  /** A reference tells apart two people with one name, which a hidden name cannot. */
   const nameOf = ({ employee }: RunPayee) =>
-    company.names[employee] ?? "someone no longer on the payroll";
+    !canSeeDetails && company.roster.includes(employee)
+      ? personRef(session.secrets, employee)
+      : (company.names[employee] ?? "someone no longer on the payroll");
   return {
     company: company.name,
     employees: company.roster.length,
@@ -198,8 +205,9 @@ const UNLOCKED_READS: Reads<UnlockedReadName, UnlockedApp> = {
     const incoming = session.state?.receiving.v ?? 0n;
     const isMergeable = isReady(session) && canMerge(session, app.side);
     const today = localDay(new Date());
+    await markArrivals(session.client, session.address);
     return {
-      today: `${today} (${formatDayInFull(today)})`,
+      today: `${today}, a ${formatWeekday(today)}`,
       time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       network: "Stellar testnet",
       changes_allowed: app.isReadOnly
@@ -317,9 +325,8 @@ const ACCOUNT_READS: Reads<AccountReadName, AgentApp> = {
         const { name, role, salary, account } = company.person(person);
         return {
           reference: personRef(session.secrets, person),
-          name,
           monthly_salary: cusdc(salary),
-          ...(canSeeDetails && { role, wallet_address: person }),
+          ...(canSeeDetails && { name, role, wallet_address: person }),
           ...(canSeeDetails && account && { private_address: account }),
           status: keyStatus(company.keyState(person)).text,
         };
@@ -352,6 +359,7 @@ const ACCOUNT_READS: Reads<AccountReadName, AgentApp> = {
       ? withPayers(session.activity, (await app.salaries()).salaries)
       : session.activity;
     const feeAddress = feeWallet(secrets).publicKey();
+    await markArrivals(session.client, address);
     let entries: HistoryEntry[];
     if (only === "gas") {
       needPayroll(app);

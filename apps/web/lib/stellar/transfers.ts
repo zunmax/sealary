@@ -66,6 +66,20 @@ export const replaceHash = (address: string, hash: string, next: string): void =
 export const markArrived = (address: string, hash: string): void =>
   change(address, (all) => all.map((t) => (t.hash === hash ? { ...t, hasArrived: true } : t)));
 
+/** Looks at the transfers of `address` that are on their way, and marks those that arrived. A look that fails leaves its
+transfer as it is. */
+export async function markArrivals(client: SealaryClient, address: string): Promise<void> {
+  const onTheWay = parseTransfers(localStorage.getItem(transfersKey(address))).filter(
+    (t) => !t.hasArrived,
+  );
+  await Promise.allSettled(
+    onTheWay.map(async (transfer) => {
+      const { undelivered, isConfirming } = await transferStatus(client, transfer);
+      if (undelivered.length === 0 && !isConfirming) markArrived(address, transfer.hash);
+    }),
+  );
+}
+
 /** Delivers a signed transfer from the connected wallet, which pays the network fee. */
 export async function deliver(
   client: SealaryClient,

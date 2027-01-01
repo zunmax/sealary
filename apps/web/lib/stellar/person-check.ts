@@ -12,6 +12,9 @@ export type DetailErrors = { name?: string; salary?: string; account?: string };
 /** What was typed or imported for someone. An empty `account` is one that they did not tell the company. */
 export type DetailTexts = { name: string; role: string; salary: string; account: string };
 
+/** `name` in the form in which two names that look the same are equal. Unicode can write "é" as one character or as two. */
+export const comparableName = (name: string): string => name.normalize("NFKC").toLowerCase();
+
 /** Checks `text`, and returns it as the directory stores it. */
 export function checkDetails(text: DetailTexts): { errors: DetailErrors; info: PersonInfo } {
   const name = visibleText(text.name);

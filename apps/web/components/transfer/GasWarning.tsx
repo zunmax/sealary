@@ -7,8 +7,8 @@ export function GasWarning() {
     <div className="warn-note" role="note">
       <Icon icon={Warning} size={18} />
       <span>
-        Everyone can see which address sends XLM to your gas. Send it from an exchange, because your
-        connected wallet would show that this account is yours.
+        Everyone can see which address sends XLM to your gas. Do not send it from your connected
+        wallet, because that would show that this account is yours.
       </span>
     </div>
   );

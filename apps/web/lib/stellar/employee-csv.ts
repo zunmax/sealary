@@ -1,6 +1,6 @@
 import type { PersonInfo } from "@sealary/sdk";
 import type { Company } from "./company";
-import { checkDetails, payAddressError } from "./person-check";
+import { checkDetails, comparableName, payAddressError } from "./person-check";
 
 const COLUMNS = ["name", "role", "salary", "address"] as const;
 const REQUIRED = ["name", "salary", "address"] as const;
@@ -101,7 +101,9 @@ export function readEmployees(file: ArrayBuffer, company: Company): CsvResult {
 
   const read: CsvRow[] = [];
   const seen = new Set<string>();
-  const knownNames = new Set(Object.values(company.people).map((info) => info.name.toLowerCase()));
+  const knownNames = new Set(
+    Object.values(company.people).map((info) => comparableName(info.name)),
+  );
   for (const row of rows) {
     if (row.every((field) => field.trim() === "")) continue;
     const field = (column: (typeof COLUMNS)[number]) => row[place[column]]?.trim() ?? "";
@@ -114,12 +116,12 @@ export function readEmployees(file: ArrayBuffer, company: Company): CsvResult {
     });
     const problems: CsvRow["problems"] = { ...errors };
     if (ambiguous.test(salary)) problems.salary = twoMeanings(salary);
-    const addressError = seen.has(address)
-      ? "This address is in the file twice."
-      : payAddressError(address, company);
+    const addressError =
+      payAddressError(address, company) ??
+      (seen.has(address) ? "This address is in the file twice." : undefined);
     if (addressError) problems.address = addressError;
     seen.add(address);
-    const isKnownName = knownNames.has(info.name.toLowerCase());
+    const isKnownName = knownNames.has(comparableName(info.name));
     read.push({ name, salary, address, info, problems, isKnownName });
   }
   return {

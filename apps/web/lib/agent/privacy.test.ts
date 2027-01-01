@@ -17,7 +17,7 @@ test("private amounts are hidden, and public ones are not", () => {
 test("names become references everywhere in a result", () => {
   const result = {
     title: "Salary to Maya Lin",
-    people: [{ name: "OMAR", note: "Omar's salary: 5,250 cUSDC" }],
+    people: [{ name: "Omar", note: "Omar's salary: 5,250 cUSDC" }],
     company: "Harbor Labs",
   };
   assert.deepEqual(hidePrivate(result, app), {
@@ -38,6 +38,29 @@ test("addresses are hidden, whole or shortened, except the user's own wallet", (
 
 test("a name inside another word stays", () => {
   assert.equal(hidePrivate("Omarion paid", app), "Omarion paid");
+});
+
+/** The made-up company, in which Omar has another name. */
+function withOmarAs(name: string): typeof app {
+  const { company } = app;
+  const person: typeof company.person = (id) =>
+    id === OMAR ? { ...company.person(id), name } : company.person(id);
+  return { ...app, company: { ...company, person } };
+}
+
+test("two people with one name are never shown as one of them", () => {
+  const either = `${refOf(MAYA)} or ${refOf(OMAR)}`;
+  assert.equal(hidePrivate("Salary to Maya Lin", withOmarAs("Maya Lin")), `Salary to ${either}`);
+});
+
+test("a name that is also a word does not show in Sealary's own sentences", () => {
+  const text = "Some steps may already have finished.";
+  assert.equal(hidePrivate(text, withOmarAs("May")), text);
+});
+
+test("a company named after an employee is hidden whole", () => {
+  const named = { ...app, company: { ...app.company, name: "Maya Lin Studio" } };
+  assert.equal(hidePrivate("Maya Lin Studio", named), "the company");
 });
 
 test("a payment proof is not used up by an agent that may not see details", async () => {

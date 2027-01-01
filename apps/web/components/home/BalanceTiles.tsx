@@ -9,8 +9,10 @@ import { SummaryTile } from "./SummaryTile";
 
 /** The private and the public USDC balance, as the first two of the summary tiles. */
 export function BalanceTiles() {
-  const { state, balances, activity } = useSession();
+  const { state, balances, accountBalances, activity } = useSession();
   const total = (state?.spendable.v ?? 0n) + (state?.receiving.v ?? 0n);
+  /** Unshielded USDC stays in the private account, apart from what the connected wallet has. */
+  const publicUsdc = (balances?.usdc ?? 0n) + (accountBalances?.USDC ?? 0n);
   return (
     <>
       <SummaryTile
@@ -33,7 +35,7 @@ export function BalanceTiles() {
         label="Public USDC"
         icon={Eye}
         tone="blue"
-        value={roundedStroops(balances?.usdc ?? 0n)}
+        value={roundedStroops(publicUsdc)}
         unit="USDC"
         note="Visible on Stellar"
       />

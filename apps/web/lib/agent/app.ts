@@ -3,7 +3,7 @@ import { formatStroops, parseUsdc } from "@/lib/format";
 import type { Side } from "@/lib/nav";
 import type { App, Progress } from "@/lib/payroll-run";
 import { isStellarAddress } from "@/lib/stellar/address";
-import { canRunPayroll, type Company } from "@/lib/stellar/company";
+import { canRunPayroll, type Company, type ReadyCompany } from "@/lib/stellar/company";
 import { isReady, type ReadySession, type UnlockedSession } from "@/lib/stellar/session";
 
 /** What an agent's tools work with once the keys are unlocked: the account as it was just read from the chain. */
@@ -148,12 +148,25 @@ export function findEmployee(app: Employees, text: string): string {
   return person;
 }
 
+/** What an agent reads on the pages of an employee or accountant. Creating a company connects its wallet with the account for
+everyone to see, and only the company pages warn about that. */
+export const ON_COMPANY_PAGES =
+  "A company is created on Sealary's company pages. Ask the user to open them and sign in there.";
+
+/** The company, once it is known whether its payroll exists. Without an account that is never read. */
+export function readCompany({ session, company }: AgentApp): ReadyCompany {
+  if (company.isDeployed !== undefined && canRunPayroll(company)) return company;
+  needCreatedAccount(session);
+  throw new Error("The payroll could not be read yet. Try again in a moment.");
+}
+
 /** Throws unless the company can run payroll. */
 export function needPayroll(app: AgentApp): AgentApp & App {
-  const { company } = app;
-  if (company.isDeployed === undefined || !canRunPayroll(company))
-    throw new Error("The payroll could not be read yet. Try again in a moment.");
+  const { side } = app;
+  const company = readCompany(app);
   if (!company.isDeployed || !company.isRegistered)
-    throw new Error("The company payroll does not exist yet. Create it with create_company first.");
+    throw new Error(
+      `The company payroll does not exist yet. ${side === "employer" ? "Create it with create_company first." : ON_COMPANY_PAGES}`,
+    );
   return { ...app, company };
 }

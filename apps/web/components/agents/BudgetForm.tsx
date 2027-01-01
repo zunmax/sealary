@@ -58,7 +58,10 @@ export function BudgetForm({ view, action, onCancel, onSet }: BudgetFormProps) {
     const paid = new Set(budget?.people.map(({ address }) => address));
     return new Set(roster.filter((id) => paid.has(person(id).account ?? "")));
   });
-  const [isNewKey, setIsNewKey] = useState(false);
+  /** The number of the key to replace. When setting a budget fails after the contract of the new key was created, `view` shows
+  the new one, and the next try goes on with it instead of creating another. */
+  const [replacedKey, setReplacedKey] = useState<number | null>(null);
+  const isNewKey = view !== null && replacedKey === view.slot.number;
   /** XLM that is still in the agent's wallet after its budget ended. */
   const unreturned = view && !budget ? wholeCents(view.fees) : 0n;
   const [isReturning, setIsReturning] = useState(false);
@@ -238,7 +241,7 @@ export function BudgetForm({ view, action, onCancel, onSet }: BudgetFormProps) {
             isOn={isNewKey}
             icon={Key}
             disabled={action.isBusy}
-            onChange={setIsNewKey}
+            onChange={(isOn) => setReplacedKey(isOn ? view.slot.number : null)}
           />
         </div>
       )}

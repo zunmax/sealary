@@ -18,8 +18,9 @@ import type { App, Progress } from "./payroll-run";
 import { prover } from "./stellar/provers";
 import type { ReadySession } from "./stellar/session";
 
-/** The last day a budget can end on, in days from today; it ends when that day does. */
-export const MAX_BUDGET_LENGTH_DAYS = MAX_BUDGET_DAYS - 1;
+/** The last day a budget can end on, in days from today. It ends when that day does, which the end of summer time makes an
+hour later. */
+export const MAX_BUDGET_LENGTH_DAYS = MAX_BUDGET_DAYS - 2;
 
 /** Whether the time of `budget` has passed, so its agent can no longer pay. */
 export const isBudgetOver = (budget: AgentBudget): boolean => budget.expiresAt < nowSeconds();
