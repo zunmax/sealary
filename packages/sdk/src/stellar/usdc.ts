@@ -81,9 +81,9 @@ export async function friendbot(network: Network, account: string): Promise<void
     () => fetch(url, { signal: AbortSignal.timeout(30_000) }),
     (e) => e instanceof TypeError,
   );
-  if (!r.ok && !(await r.text()).includes("createAccountAlreadyExist")) {
+  /** Friendbot refuses an account that it funded before, such as by a request whose answer was lost. */
+  if (!r.ok && !/createAccountAlreadyExist|already funded/.test(await r.text()))
     throw new Error(`Friendbot could not fund the account (HTTP ${r.status}).`);
-  }
 }
 
 const usdcAsset = ({ deployment: { usdc } }: SealaryClient): Asset =>

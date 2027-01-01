@@ -8,8 +8,7 @@ import { reasonOf } from "./reason";
 const ATTEMPTS = 10;
 const RETRY_MS = 3_000;
 
-/** A new wallet with test XLM, whose key exists only in this process. Each attempt uses a new key, since Friendbot
-refuses one that it funded without its answer arriving. */
+/** A new wallet with test XLM, whose key exists only in this process. Each attempt uses a new key. */
 export async function fundedSigner(network: Network, attempt = 1): Promise<Signer> {
   const key = Keypair.random();
   try {

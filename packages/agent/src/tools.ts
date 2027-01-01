@@ -10,6 +10,7 @@ import {
   BUDGET_INSTRUCTIONS,
   BUDGET_TOOLS,
   visibleText,
+  type AgentName,
 } from "@sealary/sdk/agents";
 import { z } from "zod";
 
@@ -49,7 +50,7 @@ function toResult({ id, step, outcome }: Settled): CallToolResult {
 }
 
 /** What the approval in Sealary calls the agent, from the names its client sends. */
-function clientName(names: string): string {
+function clientName(names: string): AgentName {
   if (/claude/i.test(names)) return "Claude";
   if (/codex|openai|chatgpt/i.test(names)) return "Codex";
   return "An AI agent";

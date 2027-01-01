@@ -149,6 +149,47 @@ test("a read waits for a server that has seen the last confirmed transaction", a
   assert.equal(answers.length, 0);
 });
 
+/** An HTTP client that answers with these, one after the other, and repeats lost reads. */
+function answering(answers: object[]): rpc.Server["httpClient"] {
+  const http = {
+    makeRequest: async () => ({ data: answers.shift() }),
+  } as unknown as rpc.Server["httpClient"];
+  repeatLostReads(http);
+  return http;
+}
+
+test("a read that the server was too busy for is asked again", async (t) => {
+  skipPauses(t);
+  const busy = { error: { code: -32001, message: "request exceeded processing limit threshold" } };
+  const good = { result: { latestLedger: 9 } };
+  const ask = (answers: object[], method: string) =>
+    answering(answers).makeRequest<unknown>({ url: "", method: "post", data: { method } });
+  assert.deepEqual((await ask([busy, good], "getLedgerEntries")).data, good);
+  await assert.rejects(ask([busy, busy, busy, busy, good], "getHealth"), (error: unknown) => {
+    return error instanceof Error && /processing limit/.test(error.message);
+  });
+  const wrong = { error: { code: -32602, message: "invalid parameters" } };
+  await assert.rejects(ask([wrong, good], "getEvents"), /invalid parameters/);
+  /** The transaction may have arrived, so only its sender decides what to do. */
+  assert.deepEqual((await ask([busy, good], "sendTransaction")).data, busy);
+});
+
+test("events are asked for again when the server is behind, but not when it forgot them", async (t) => {
+  skipPauses(t);
+  const range = { code: -32600, message: "startLedger must be within the ledger range: 5 - 9" };
+  const good = { result: { latestLedger: 10 } };
+  const from = (params: object) =>
+    answering([{ error: range }, good]).makeRequest<unknown>({
+      url: "",
+      method: "post",
+      data: { method: "getEvents", params },
+    });
+  const cursor = `${10n << 32n}-0000000001`;
+  assert.deepEqual((await from({ pagination: { cursor } })).data, good);
+  assert.deepEqual((await from({ startLedger: 10 })).data, good);
+  await assert.rejects(from({ startLedger: 4 }), /ledger range/);
+});
+
 test("a simulation error names itself and keeps the contract that failed", () => {
   const error = new SimulationError("Paying failed: refused", "CABC");
   assert.equal(error.name, "SimulationError");

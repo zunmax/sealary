@@ -10,7 +10,7 @@ export const BUDGET_TOOLS = {
   get_budget: tool(
     false,
     "Read the budget",
-    "Returns what is left of the budget, until when it can be used, and everyone it can pay. It also has the most one person can get in a month, and each person's role, usual pay and what they got this month. Call it before you pay anyone.",
+    "Returns what is left of the budget, until when it can be used, and everyone it can pay. It also has the most one person can get in a month, and each person's role, usual pay and what you paid them this month, which leaves out payroll runs and the owner's own payments. Call it before you pay anyone.",
     noInput,
   ),
   pay_from_budget: tool(

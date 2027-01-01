@@ -41,11 +41,15 @@ export class Room {
   check(opener: Opener, payroll: string, salaries: number, balance: bigint): void {
     const now = nowSeconds();
     const upcoming = new Set(this.store.upcoming(now).map(nameOf));
-    const isToday = ({ at }: Taken) => at > now - DAY_SECONDS;
-    this.taken = this.taken.filter((run) => isToday(run) || upcoming.has(nameOf(run)));
+    const accepted = new Set(this.store.accepted(now).map(nameOf));
+    this.taken = this.taken.filter((run) => accepted.has(nameOf(run)) || upcoming.has(nameOf(run)));
+    /** The next run of a payroll replaces the one that waits. */
+    const isReplaced = (run: Taken) => run.payroll === payroll && upcoming.has(nameOf(run));
+    const others = this.taken.filter((run) => !isReplaced(run));
 
     const today = new Tally(sharesOf(this.salariesADay));
-    for (const run of this.taken.filter(isToday)) today.add(run.opener, run.salaries);
+    for (const run of others.filter((r) => accepted.has(nameOf(r))))
+      today.add(run.opener, run.salaries);
     if (!today.add(opener, salaries))
       throw new Refused(
         429,
@@ -56,8 +60,7 @@ export class Room {
     const affordable = Number(balance / SALARY_COST);
     const waitingSalaries = new Tally(sharesOf(affordable));
     const waitingRuns = new Tally(WAITING_RUNS);
-    /** The next run of a payroll replaces the one that waits. */
-    for (const run of this.taken.filter((r) => r.payroll !== payroll && upcoming.has(nameOf(r)))) {
+    for (const run of others.filter((r) => upcoming.has(nameOf(r)))) {
       waitingSalaries.add(run.opener, run.salaries);
       waitingRuns.add(run.opener, 1);
     }

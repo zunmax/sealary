@@ -320,6 +320,34 @@ test("a visitor can neither send much at once nor open many tabs", async () => {
   await Promise.all(tabs.map((open) => open.close()));
 });
 
+test("one visitor cannot fill the memory with calls that wait", async () => {
+  const connection = newConnection();
+  const tab = await openTab(connection, () => null);
+  const call = (padding: number) =>
+    fetch(`${service}/mcp`, {
+      method: "POST",
+      headers: {
+        ...bearer(connection.agentKey),
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "get_status", arguments: {}, padding: "x".repeat(padding) },
+      }),
+    });
+  const waiting = Array.from({ length: 4 }, () => call(480_000));
+  while (tab.seen.length < 4) await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal((await call(480_000)).status, 429);
+  await tab.close();
+  assert.deepEqual(
+    (await Promise.all(waiting)).map(({ status }) => status),
+    [200, 200, 200, 200],
+  );
+});
+
 test("when the tab closes, a running call ends and says so", async () => {
   const connection = newConnection();
   const tab = await openTab(connection, () => {

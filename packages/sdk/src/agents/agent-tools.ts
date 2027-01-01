@@ -356,12 +356,19 @@ export const AGENT_INSTRUCTIONS = [
   'Amounts and addresses shown as "hidden" and references such as @p-3fa92b are private to the person. Use a reference as it is. They can show you names and amounts with the switch on the AI agents page.',
 ].join(" ");
 
-/** One message from the MCP server to the open Sealary tab: run this tool. `client` names the agent that asks. */
+/** What an approval can call the agent that asks for it. */
+export const AGENT_NAMES = ["Claude", "Codex", "An AI agent"] as const;
+export type AgentName = (typeof AGENT_NAMES)[number];
+
+/** One message from the MCP server to the open Sealary tab: run this tool. `client` names the agent that asks. Any other
+text in it is replaced, because the owner would read that under the title of the approval. */
 export const agentCall = z.object({
   id: z.string(),
   tool: z.string(),
   args: z.unknown(),
-  client: z.string(),
+  client: z
+    .string()
+    .transform((sent) => AGENT_NAMES.find((name) => name === sent) ?? ("An AI agent" as const)),
 });
 export type AgentCall = z.infer<typeof agentCall>;
 

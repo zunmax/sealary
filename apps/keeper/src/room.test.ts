@@ -25,10 +25,10 @@ const runOf = (payroll: string, salaries: number, inDays: number): ScheduledRun 
 
 const opener = (visitor: string, site: string) => ({ visitor, site });
 
-/** A keeper that takes 100,000 salaries a day, and how many runs of `salaries` it takes from `who`, one after another. */
-function keeper(balance: bigint) {
+/** A keeper that takes `salariesADay`, and how many runs of `salaries` it takes from `who`, one after another. */
+function keeper(balance: bigint, salariesADay = 100_000) {
   const store = new Store(":memory:");
-  const room = new Room(store, 100_000);
+  const room = new Room(store, salariesADay);
   let payrolls = 0;
   const fill = (who: ReturnType<typeof opener>, salaries: number): number => {
     for (let taken = 0; ; taken++) {
@@ -66,4 +66,15 @@ test("a cancelled run makes room for its visitor again", () => {
   assert.throws(() => room.check(who, "company", 200, 1000n * XLM), Refused);
   store.remove({ payroll: "payroll 0", runId: 0 }, false);
   assert.doesNotThrow(() => room.check(who, "company", 200, 1000n * XLM));
+});
+
+test("only runs that were not cancelled count toward the share of a day", () => {
+  /** With 5,000 salaries a day, one visitor gets 1,000 of them. */
+  const { store, fill, room } = keeper(10_000n * XLM, 5_000);
+  const who = opener("a", "one");
+  assert.equal(fill(who, 200), 5);
+  store.remove({ payroll: "payroll 0", runId: 0 }, true);
+  assert.throws(() => room.check(who, "company", 200, 10_000n * XLM), Refused);
+  store.remove({ payroll: "payroll 1", runId: 0 }, false);
+  assert.doesNotThrow(() => room.check(who, "company", 200, 10_000n * XLM));
 });

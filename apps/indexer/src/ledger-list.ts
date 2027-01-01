@@ -1,5 +1,6 @@
 /** Which old ledgers hold events to store. The archive has one file per ledger and about 17,000 ledgers a day, so reading
 only these takes seconds instead of minutes for each day. */
+import { setTimeout as pause } from "node:timers/promises";
 import { z } from "zod";
 
 import { EXPLORER_URL, HORIZON_URL } from "./config";
@@ -9,12 +10,33 @@ import { cursorLedger, endOfLedger } from "./paging-token";
 /** The most records that both servers give at once. */
 const PAGE_LIMIT = 200;
 const REQUEST_TIMEOUT_MS = 30_000;
+/** How long to wait before each new try. */
+const PAUSES_MS = [1_000, 3_000, 10_000];
 
 /** Both servers page in the same way, and their ids start with the ledger, as the RPC's do. */
 const pageSchema = z.object({
   _links: z.object({ next: z.object({ href: z.string() }) }),
   _embedded: z.object({ records: z.array(z.object({ id: z.string() })) }),
 });
+
+const isTimeout = (error: unknown) =>
+  error instanceof DOMException && error.name === "TimeoutError";
+
+/** The page at `url`. One lost answer would make the indexer read every old ledger, so it asks again. It does not after a
+timeout, because the server had 30 seconds already. */
+async function pageAt(url: URL): Promise<z.infer<typeof pageSchema>> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+      if (!res.ok) throw new Error(`${url.host} answered with HTTP ${res.status}.`);
+      return pageSchema.parse(await res.json());
+    } catch (e) {
+      const wait = PAUSES_MS[attempt];
+      if (wait === undefined || isTimeout(e)) throw e;
+      await pause(wait);
+    }
+  }
+}
 
 /** The ledgers from `first` to `last` of the records at `url`. */
 async function ledgersOf(url: string, first: number, last: number): Promise<number[]> {
@@ -26,9 +48,7 @@ async function ledgersOf(url: string, first: number, last: number): Promise<numb
     cursor: endOfLedger(first - 1),
   }).toString();
   for (;;) {
-    const res = await fetch(next, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-    if (!res.ok) throw new Error(`${next.host} answered with HTTP ${res.status}.`);
-    const { _links: links, _embedded: page } = pageSchema.parse(await res.json());
+    const { _links: links, _embedded: page } = await pageAt(next);
     const found = page.records.map(({ id }) => cursorLedger(id));
     ledgers.push(...found.filter((ledger) => ledger <= last));
     if (found.length < PAGE_LIMIT || found.some((ledger) => ledger > last)) return ledgers;

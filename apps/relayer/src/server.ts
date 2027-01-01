@@ -89,6 +89,12 @@ const FAILURE_ANSWERS: Record<
       "The relayer could not confirm this, and it may have gone through. Look at your history before you send money again.",
   },
 };
+/** The answer to any other failure, such as a read from Stellar that is needed before a transaction is sent. */
+const NO_ANSWER = {
+  status: 502,
+  detail: "The network did not answer. Try again in a moment.",
+  retryAfter: 5,
+};
 
 function parseClaim(text: string | undefined): xdr.ScVal {
   try {
@@ -314,7 +320,7 @@ export function relayerServer(
         return;
       }
       const { status, detail, retryAfter } =
-        FAILURE_ANSWERS[e instanceof TransactionError ? e.status : "unknown"];
+        e instanceof TransactionError ? FAILURE_ANSWERS[e.status] : NO_ANSWER;
       const id = sendProblem(res, status, detail, { retryAfter });
       console.error(`relayer: request ${id} failed: ${reasonOf(e)}`);
     }

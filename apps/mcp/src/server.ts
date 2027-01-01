@@ -27,8 +27,18 @@ import { Relay } from "./relay";
 
 /** A result lists at most 500 transactions, and a payment proof is about 20 KB. */
 const MAX_BODY_BYTES = 1024 * 1024;
+/** The largest thing that an agent sends is a payment proof, which its tool limits to 200,000 characters. */
+const MAX_TOOL_CALL_BYTES = 512 * 1024;
 /** How many requests may be on their way at once, each with up to `MAX_BODY_BYTES`. */
 const MAX_ARRIVING = { visitor: 20, site: 40, everyone: 200 };
+/** How many bytes of tool calls may wait at once. As objects in memory they can take over twenty times as much. */
+const MAX_WAITING_BYTES = {
+  visitor: 2 * 1024 * 1024,
+  site: 4 * 1024 * 1024,
+  everyone: 16 * 1024 * 1024,
+};
+/** How many answers with an outcome of up to `MAX_BODY_BYTES` may be open at once. */
+const MAX_UNREAD = { visitor: 100, site: 200, everyone: 400 };
 
 /** Proxies close a response that stays silent, often after 60 seconds, and a tab gives up on one after 45. */
 const HEARTBEAT_MS = 15_000;
@@ -113,13 +123,19 @@ function streamCalls(
 /** Takes a sealed call from `@sealary/agent`, or waits for one it sent earlier. */
 async function passSealedCall(
   relay: Relay,
+  unread: InProgress,
   key: string,
   id: string | undefined,
   req: IncomingMessage,
   res: ServerResponse,
 ): Promise<void> {
   try {
-    if (id !== undefined) return sendJson(res, 200, await relay.settle(key, id, WAIT_MS));
+    if (id !== undefined) {
+      const settled = await relay.settle(key, id, WAIT_MS);
+      if (unread.add(req, res)) sendJson(res, 200, settled);
+      else sendProblem(res, 429, TOO_MANY_REQUESTS, { retryAfter: 1 });
+      return;
+    }
     if (!relay.hasPage(key)) throw new CallRefused("notConnected");
     const call = await readAs(sealedCallBody, req);
     if (call) sendJson(res, 201, { id: relay.start(key, call) });
@@ -138,6 +154,8 @@ export function mcpServer(hosting: Hosting | null): Server {
   const streams = new CallStreams();
   const requests = new RequestLimit(600, 60);
   const arriving = new InProgress(MAX_ARRIVING);
+  const waiting = new InProgress(MAX_WAITING_BYTES);
+  const unread = new InProgress(MAX_UNREAD);
   const isExpectedHost = hosting
     ? hostHeaderValidation([hosting.service.hostname])
     : localhostHostValidation();
@@ -151,8 +169,24 @@ export function mcpServer(hosting: Hosting | null): Server {
       };
       return sealaryServer("account", calls, requestInfo?.headers.get("user-agent") ?? null);
     }),
-    { maxRequestBodySize: MAX_BODY_BYTES },
+    { maxRequestBodySize: MAX_TOOL_CALL_BYTES },
   );
+
+  /** Answers an agent at `/mcp`. A tool call stays in memory for as long as it waits, even when its sender has left. */
+  async function answerAgent(req: IncomingMessage, res: ServerResponse, key: string) {
+    let call: unknown;
+    if (req.method === "POST") {
+      const body = await readBody(req, MAX_TOOL_CALL_BYTES);
+      if (body === null) return sendProblem(res, 413, "The request is too long.");
+      const giveBack = waiting.hold(req, Buffer.byteLength(body));
+      if (!giveBack) return sendProblem(res, 429, TOO_MANY_REQUESTS, { retryAfter: 45 });
+      setTimeout(giveBack, WAIT_MS).unref();
+      call = parseJson(body);
+    }
+    if (!unread.add(req, res)) return sendProblem(res, 429, TOO_MANY_REQUESTS, { retryAfter: 1 });
+    const auth = { token: key, clientId: "agent", scopes: [] };
+    return handleMcp(Object.assign(req, { auth }), res, call);
+  }
 
   async function answer(req: IncomingMessage, res: ServerResponse): Promise<unknown> {
     /** A site that points its own name at this computer would otherwise count as local. */
@@ -184,15 +218,11 @@ export function mcpServer(hosting: Hosting | null): Server {
       return sendProblem(res, 429, TOO_MANY_REQUESTS, { retryAfter: 1 });
     const key = pathname === "/page" ? agentTokenOf(shown) : shown;
 
-    if (pathname === "/mcp")
-      return handleMcp(
-        Object.assign(req, { auth: { token: key, clientId: "agent", scopes: [] } }),
-        res,
-      );
+    if (pathname === "/mcp") return answerAgent(req, res, key);
     if (call) {
       if (req.method !== (call[1] ? "GET" : "POST"))
         return sendProblem(res, 405, "Use POST /calls or GET /calls/{id}.");
-      return passSealedCall(relay, key, call[1], req, res);
+      return passSealedCall(relay, unread, key, call[1], req, res);
     }
     if (req.method === "GET") return streamCalls(relay, streams, key, req, res);
     if (!relay.hasPage(key)) return sendProblem(res, 409, "This tab is not connected.");

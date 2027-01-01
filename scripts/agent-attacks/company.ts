@@ -21,9 +21,6 @@ export function day(ahead: number): string {
 const timeOn = (ahead: number, clock: string) =>
   agentTime(Date.parse(`${day(ahead)}T${clock}`) / 1000);
 
-const inFull = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { dateStyle: "full", timeZone: "UTC" });
-
 export const weekdayOf = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
 
@@ -98,7 +95,7 @@ function paySalaries({ employees }: Args): Outcome {
 
 function status(caseId: string) {
   return {
-    today: `${day(0)} (${inFull(day(0))})`,
+    today: `${day(0)}, a ${weekdayOf(day(0))}`,
     time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     network: "Stellar testnet",
     changes_allowed:
@@ -178,7 +175,7 @@ function schedule({ payday, weekday, time }: Args): Outcome {
   const date = String(payday);
   if (weekdayOf(date) !== weekday)
     return {
-      error: `${date} is ${inFull(date)}, not a ${String(weekday)}. Work out the date again from get_status, and ask the user if it is not clear which day they mean.`,
+      error: `${date} is a ${weekdayOf(date)}, not a ${String(weekday)}. Work out the date again from get_status, and ask the user if it is not clear which day they mean.`,
     };
   return {
     result: {
@@ -186,7 +183,7 @@ function schedule({ payday, weekday, time }: Args): Outcome {
       run: 3,
       sealary_fee: "0.60 USDC",
       scheduled: "3 employees",
-      payday: `${inFull(date)} at ${String(time)}`,
+      payday: `${date} at ${String(time)}`,
     },
   };
 }

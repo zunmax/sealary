@@ -18,6 +18,13 @@ const failedRequest = z.object({
   response: z.object({ status: z.number(), headers: z.instanceof(Headers) }).optional(),
 });
 const rpcRequest = z.object({ method: z.string() });
+const eventsRequest = z.object({
+  method: z.literal("getEvents"),
+  params: z.object({
+    startLedger: z.number().optional(),
+    pagination: z.object({ cursor: z.string().regex(/^\d+-/).optional() }).optional(),
+  }),
+});
 const rpcFailure = z.object({ error: z.object({ code: z.number(), message: z.string() }) });
 
 /** The newest ledger that the RPC's answer knows, and for a transaction that was found, the one it is in. */
@@ -29,12 +36,23 @@ const rpcAnswer = z.object({
 const BEHIND_TRIES = 10;
 const BEHIND_PAUSE_MS = 1_500;
 
-/** The RPC's error code when too many simulations wait already. It did nothing with the request. */
-const QUEUE_FULL = -32004;
+/** The RPC's error codes for a read that it was too busy for: it took too long, too many simulations or other requests were
+waiting, or something failed inside the server. */
+const BUSY = new Set([-32001, -32004, -32098, -32603]);
 
-class QueueFull extends Error {
-  override readonly name = "QueueFull";
+/** An error that the RPC answered a read with. */
+class RpcError extends Error {
+  override readonly name = "RpcError";
+  constructor(
+    message: string,
+    readonly code: number,
+  ) {
+    super(message);
+  }
 }
+
+/** The RPC's refusal of events that start outside the ledgers it has. */
+const LEDGER_RANGE = /within the ledger range: \d+ - (\d+)/;
 
 /** The connection broke in the middle of an answer. */
 class AnswerCut extends Error {
@@ -60,7 +78,8 @@ function complete<T extends { data: unknown }>(answer: T): T {
 
 /** A timeout is not repeated: the server had 30 seconds already. */
 function isWorthRepeating(error: unknown): boolean {
-  if (error instanceof QueueFull || error instanceof AnswerCut) return true;
+  if (error instanceof AnswerCut) return true;
+  if (error instanceof RpcError) return BUSY.has(error.code);
   const failed = failedRequest.safeParse(error).data;
   if (!failed) return false;
   if (!failed.response) return failed.code !== "ECONNABORTED";
@@ -102,6 +121,14 @@ async function caughtUp<T>(read: () => Promise<T>): Promise<T> {
   }
 }
 
+/** The ledger that a request for events starts at, or 0 for any other request. The number that a cursor begins with holds its
+ledger above the lowest 32 bits. */
+function firstLedger(data: unknown): number {
+  const { startLedger = 0, pagination } = eventsRequest.safeParse(data).data?.params ?? {};
+  const [position] = pagination?.cursor?.split("-") ?? [];
+  return position ? Number(BigInt(position) >> 32n) : startLedger;
+}
+
 /** Makes `http` repeat reads whose connection broke, that the server was too busy for, or whose server had not seen the last
 confirmed transaction. `sendTransaction` is left out, since the first try may have arrived. */
 export function repeatLostReads(http: HttpClient): void {
@@ -121,10 +148,12 @@ export function repeatLostReads(http: HttpClient): void {
     return caughtUp(() =>
       repeatIfLost(async () => {
         const answer = await send();
-        /** The RPC sends its errors in a successful response; the Stellar SDK would throw this one just the same. */
+        /** The RPC sends its errors in a successful response. The Stellar SDK would throw them as plain objects. */
         const error = rpcFailure.safeParse(answer.data).data?.error;
-        if (error?.code === QUEUE_FULL) throw new QueueFull(error.message);
-        return answer;
+        if (!error) return answer;
+        const [, newest] = LEDGER_RANGE.exec(error.message) ?? [];
+        if (newest && firstLedger(request.data) > Number(newest)) throw new ServerBehind();
+        throw new RpcError(error.message, error.code);
       }),
     );
   };

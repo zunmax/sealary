@@ -140,6 +140,14 @@ export class Store {
     return { ...taken, waiting };
   }
 
+  /** The runs that were taken in the last day and still count, which a run that was cancelled before its payday does not. */
+  accepted(now: number): RunId[] {
+    const rows = this.db
+      .prepare("select payroll, run_id from accepted where at > ?")
+      .all(now - DAY_SECONDS);
+    return rows.map((r) => ({ payroll: String(r.payroll), runId: Number(r.run_id) }));
+  }
+
   /** Forgets what was taken more than a day ago, which no limit counts any longer. */
   forgetAccepted(now: number): void {
     this.db.prepare("delete from accepted where at <= ?").run(now - DAY_SECONDS);

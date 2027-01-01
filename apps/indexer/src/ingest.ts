@@ -12,6 +12,8 @@ import type { Store } from "./store";
 const PAGE_LIMIT = 1000;
 /** Ledgers read from the archive at once and stored together. */
 const ARCHIVE_BATCH = 64;
+/** How many ledgers are read one by one, about four hours of them, before asking again which ones hold events. */
+const UNLISTED_PART = 3_000;
 /** The RPC drops its oldest ledgers all the time, so the archive is read a little into what the RPC still holds. */
 const RETENTION_MARGIN = 60;
 
@@ -39,8 +41,7 @@ async function catchUpFromArchive(
     const first = cursor === null ? fromLedger : cursorLedger(cursor);
     const { oldestLedger } = await server.getHealth();
     if (first >= oldestLedger) return;
-    const last = oldestLedger + RETENTION_MARGIN - 1;
-    const ledgers = await ledgersToRead(filter, first, last);
+    const { ledgers, last } = await nextPart(filter, first, oldestLedger + RETENTION_MARGIN - 1);
     console.log(
       `indexer: reading ${ledgers.length} of the ledgers ${first} to ${last} from the archive`,
     );
@@ -54,14 +55,19 @@ async function catchUpFromArchive(
   }
 }
 
-/** The ledgers from `first` to `last` that hold events, or all of them when nobody can say which do. That takes far longer,
-and stores the same events. */
-async function ledgersToRead(filter: EventFilter, first: number, last: number): Promise<number[]> {
+/** The ledgers from `first` to `end` that hold events. When nobody can say which do, it is every ledger of a shorter part,
+which ends at `last`. That takes far longer and stores the same events. */
+async function nextPart(
+  filter: EventFilter,
+  first: number,
+  end: number,
+): Promise<{ ledgers: number[]; last: number }> {
   try {
-    return await ledgersWithEvents(filter, first, last);
+    return { ledgers: await ledgersWithEvents(filter, first, end), last: end };
   } catch (e) {
     console.error(`indexer: could not list the ledgers with events: ${reasonOf(e)}`);
-    return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+    const last = Math.min(first + UNLISTED_PART - 1, end);
+    return { ledgers: Array.from({ length: last - first + 1 }, (_, i) => first + i), last };
   }
 }
 

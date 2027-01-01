@@ -9,7 +9,12 @@ import {
   type AgentChannel,
 } from "./agent-channel";
 
-const CALL = { id: "call-1", tool: "pay_salaries", args: { employees: ["Ann"] }, client: "Claude" };
+const CALL = {
+  id: "call-1",
+  tool: "pay_salaries",
+  args: { employees: ["Ann"] },
+  client: "Claude",
+} as const;
 
 const newAgentKey = (isPrivate: boolean): string =>
   connectionOf(newConnectionSecret(isPrivate)).agentKey;
